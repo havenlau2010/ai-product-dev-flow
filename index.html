@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 产品从 0 到 1 零基础开发指南中心</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --border: #E2E8F0;
+    --text: #0F172A;
+    --muted: #475569;
+    --subtle: #64748B;
+    --tencent: #059669;
+    --tencent-bg: #ECFDF5;
+    --tencent-bd: #A7F3D0;
+    --google: #1A73E8;
+    --google-bg: #EFF6FF;
+    --google-bd: #BFDBFE;
+    --bytedance: #EA580C;
+    --bytedance-bg: #FFF7ED;
+    --bytedance-bd: #FED7AA;
+    --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    padding-bottom: 64px;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 55%, #1E3A5F 100%);
+    color: #fff;
+    padding: 46px 20px 42px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);
+    padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    margin-bottom: 14px; color: #E2E8F0;
+  }
+  .hero h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 10px; }
+  .hero p { font-size: 15px; color: #CBD5E1; max-width: 760px; }
+
+  .picker-strip {
+    margin-top: -20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .picker-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13.5px; color: var(--muted);
+  }
+  .picker-dot {
+    width: 10px; height: 10px; border-radius: 50%; margin-top: 7px; flex-shrink: 0;
+  }
+  .picker-item strong { color: var(--text); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 22px;
+    margin-top: 26px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .tag.tencent { background: var(--tencent-bg); color: var(--tencent); border: 1px solid var(--tencent-bd); }
+  .tag.google { background: var(--google-bg); color: var(--google); border: 1px solid var(--google-bd); }
+  .tag.bytedance { background: var(--bytedance-bg); color: var(--bytedance); border: 1px solid var(--bytedance-bd); }
+  .stat { font-size: 12.5px; color: var(--subtle); font-weight: 600; }
+
+  .card h2 { font-size: 20px; font-weight: 800; }
+  .card-desc { font-size: 14px; color: var(--muted); }
+
+  .highlights {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 7px;
+    background: #F8FAFC; border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px;
+    font-size: 13.5px; color: #334155;
+  }
+
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 700;
+    text-decoration: none; cursor: pointer; border: 1px solid var(--border);
+    background: #fff; color: var(--text); transition: all .15s;
+  }
+  .btn:hover { background: #F1F5F9; transform: translateY(-1px); }
+  .btn.tencent-primary { background: var(--tencent); color: #fff; border-color: var(--tencent); }
+  .btn.tencent-primary:hover { background: #047857; }
+  .btn.google-primary { background: var(--google); color: #fff; border-color: var(--google); }
+  .btn.google-primary:hover { background: #1557B0; }
+  .btn.bytedance-primary { background: var(--bytedance); color: #fff; border-color: var(--bytedance); }
+  .btn.bytedance-primary:hover { background: #C2410C; }
+  .btn.secondary { background: #F8FAFC; }
+
+  .sub-links-label {
+    font-size: 12px; font-weight: 700; color: var(--subtle);
+    text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px;
+  }
+  .pill-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    background: #F1F5F9; color: #334155; text-decoration: none;
+    border: 1px solid transparent; transition: all .15s;
+  }
+  .pill-link:hover { background: #E2E8F0; border-color: #CBD5E1; color: #0F172A; }
+
+  .guide-box {
+    margin-top: 26px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .guide-box h3 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+  table.fmt-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.fmt-table th, table.fmt-table td {
+    text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border);
+  }
+  table.fmt-table th { color: var(--subtle); font-weight: 700; background: #F8FAFC; }
+  table.fmt-table tr:last-child td { border-bottom: none; }
+  code {
+    background: #F1F5F9; color: #0F172A; padding: 2px 6px; border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px;
+  }
+
+  /* Offline Markdown Reader Modal */
+  .modal-backdrop {
+    --reader-accent: var(--tencent);
+    --reader-accent-bg: var(--tencent-bg);
+    --reader-accent-bd: var(--tencent-bd);
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px); z-index: 80;
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-backdrop[data-theme="google"] {
+    --reader-accent: var(--google);
+    --reader-accent-bg: var(--google-bg);
+    --reader-accent-bd: var(--google-bd);
+  }
+  .modal-backdrop[data-theme="bytedance"] {
+    --reader-accent: var(--bytedance);
+    --reader-accent-bg: var(--bytedance-bg);
+    --reader-accent-bd: var(--bytedance-bd);
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    width: 100%; max-width: 1140px; height: 90vh;
+    background: #fff; border-radius: 16px; overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+  }
+  .modal-head {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: #F8FAFC;
+  }
+  .modal-head h3 { font-size: 15.5px; font-weight: 800; }
+  .modal-actions { display: flex; align-items: center; gap: 8px; }
+  .toc-toggle-btn { cursor: pointer; font-family: inherit; }
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+    background: #fff; cursor: pointer; font-size: 18px; color: var(--muted);
+  }
+  .modal-close:hover { background: #F1F5F9; color: var(--text); }
+  .modal-main {
+    display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative;
+  }
+  .modal-toc {
+    width: 256px; flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    background: #F8FAFC;
+    overflow-y: auto;
+    padding: 14px 10px 36px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .modal-toc.collapsed { display: none; }
+  .toc-title {
+    font-size: 11.5px; font-weight: 700; color: var(--subtle);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 4px 10px 8px;
+  }
+  .toc-link {
+    display: block; text-decoration: none;
+    padding: 6px 10px; border-radius: 7px;
+    border-left: 3px solid transparent;
+    font-size: 12.8px; line-height: 1.45; color: var(--muted);
+    transition: all .12s;
+  }
+  .toc-link.lvl-2 { font-weight: 700; color: #1E293B; margin-top: 4px; }
+  .toc-link.lvl-3 { padding-left: 20px; font-size: 12.2px; }
+  .toc-link:hover { background: #E2E8F0; color: var(--text); }
+  .toc-link.active {
+    background: var(--reader-accent-bg);
+    color: var(--reader-accent);
+    border-left-color: var(--reader-accent);
+    font-weight: 700;
+  }
+  .modal-body {
+    padding: 26px 32px 48px; overflow-y: auto; flex: 1;
+    font-size: 14.5px; line-height: 1.75; color: #1E293B;
+    scroll-behavior: smooth;
+  }
+  .md-content h1 { font-size: 24px; font-weight: 800; margin: 8px 0 14px; padding-bottom: 10px; border-bottom: 2px solid var(--border); }
+  .md-content h2 { font-size: 19px; font-weight: 800; margin: 26px 0 10px; color: #0F172A; scroll-margin-top: 14px; }
+  .md-content h3 { font-size: 16px; font-weight: 700; margin: 18px 0 8px; color: #1E293B; scroll-margin-top: 14px; }
+  .md-content h4 { font-size: 14.5px; font-weight: 700; margin: 14px 0 6px; color: var(--reader-accent); }
+  .md-content p { margin: 8px 0; }
+  .md-content ul, .md-content ol { margin: 8px 0 12px 22px; }
+  .md-content ul ul, .md-content ol ul, .md-content ul ol, .md-content ol ol { margin: 4px 0 6px 20px; }
+  .md-content li { margin: 4px 0; }
+  .md-content hr { border: none; border-top: 1px dashed var(--border); margin: 22px 0; }
+  .md-content a { color: var(--reader-accent); text-decoration: underline; }
+  .md-content blockquote {
+    background: #F8FAFC; border-left: 4px solid var(--reader-accent);
+    padding: 10px 14px; margin: 12px 0; border-radius: 0 8px 8px 0; color: #334155;
+  }
+  .md-content blockquote > :first-child { margin-top: 0; }
+  .md-content blockquote > :last-child { margin-bottom: 0; }
+  .md-content table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; }
+  .md-content th, .md-content td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  .md-content th { background: #F8FAFC; font-weight: 700; }
+
+  .prompt-block {
+    background: #FFFBEB; border: 1.5px solid #FCD34D; border-radius: 12px;
+    margin: 12px 0 16px; overflow: hidden;
+  }
+  .prompt-block-head {
+    background: #FEF3C7; padding: 8px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid #FDE68A; font-size: 12.5px; font-weight: 700; color: #92400E;
+  }
+  .copy-btn {
+    background: #D97706; color: #fff; border: none; border-radius: 7px;
+    padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .copy-btn:hover { background: #B45309; }
+  .prompt-block pre {
+    padding: 12px 14px; white-space: pre-wrap; word-break: break-word;
+    font-family: inherit; font-size: 13.5px; line-height: 1.7; color: #1E293B;
+  }
+
+  .toast {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(18px);
+    background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: all .2s; z-index: 99; box-shadow: 0 10px 24px rgba(0,0,0,0.22);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 820px) {
+    .modal-toc {
+      position: absolute; top: 0; bottom: 0; left: 0; z-index: 15;
+      box-shadow: 8px 0 24px rgba(15, 23, 42, 0.12);
+    }
+  }
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 22px; }
+    .modal-body { padding: 18px 16px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <div class="hero-badge">🚀 零基础从 0 到 1 · 实战指南索引中心</div>
+    <h1>AI 产品从 0 到 1 零基础开发指南中心</h1>
+    <p>汇总「腾讯 AI 保姆级全套指南」「Google AI 实战防坑指南」与「字节跳动 AI 双路线实战指南」。无需配置环境，直接点击下方卡片即可在浏览器中查看交互式脑图、阅读完整文字手册并一键复制全部提示词。</p>
+  </div>
+</header>
+
+<main class="container">
+  <section class="picker-strip">
+    <div class="picker-item">
+      <span class="picker-dot" style="background: var(--tencent);"></span>
+      <div><strong>选腾讯 AI 套装：</strong>如果你是国内纯零基础新手，只有一个微信号、不想折腾海外网络与外币卡，想直接在微信里发链接收反馈，优先点左侧绿色卡片。</div>
+    </div>
+    <div class="picker-item">
+      <span class="picker-dot" style="background: var(--google);"></span>
+      <div><strong>选 Google AI 套装：</strong>如果你有稳定的 Google 账号访问环境，喜欢纯网页端免装软件（Gemini + Stitch + AI Studio）快速出原型，可点中间蓝色卡片。</div>
+    </div>
+    <div class="picker-item">
+      <span class="picker-dot" style="background: var(--bytedance);"></span>
+      <div><strong>选字节跳动 AI 套装：</strong>如果你想用「豆包 + 扣子零代码 1 小时出原型」或「TRAE + 火山方舟写独立 AI 网页 + 飞书多维表格收反馈」，可点右侧橙色卡片。</div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <!-- Card 1: Tencent -->
+    <article class="card">
+      <div class="card-top">
+        <span class="tag tencent">⭐ 国内纯零基础首选</span>
+        <span class="stat">7 大分支 · 17 组提示词 · 含示范成品</span>
+      </div>
+      <h2>腾讯 AI 纯零基础保姆级开发套装</h2>
+      <p class="card-desc">基于 <strong>腾讯元宝 + ima 知识库 + 腾讯文档 + CodeBuddy IDE + EdgeOne Pages + 腾讯问卷</strong>，补充了 AI 交互启蒙、选品红黑榜、F12 排错、单文件免环境路线与《冰箱小助手》全流程示范案例。</p>
+      <ul class="highlights">
+        <li>✅ 1 个微信号扫码打通全流程，无需海外网络与外币卡</li>
+        <li>✅ 内置「网页阅读完整保姆级手册」，支持提示词一键复制</li>
+        <li>✅ 含 3 个高频翻车急救实录与 10 个黑话大白话对照表</li>
+      </ul>
+      <div class="cta-row">
+        <a class="btn tencent-primary" href="./tencent_ai_product_dev_mindmap_import_pack/tencent_ai_product_dev_mindmap.html">🧠 打开交互式脑图</a>
+        <button class="btn secondary" id="openReaderBtn" type="button">📖 网页阅读文字手册</button>
+      </div>
+      <div>
+        <div class="sub-links-label">其他格式与源文件</div>
+        <div class="pill-links">
+          <a class="pill-link" href="./腾讯AI纯零基础从0到1保姆级实战手册.md" target="_blank">📄 原文档 (.md)</a>
+          <a class="pill-link" href="./tencent_ai_product_dev_mindmap_import_pack/tencent_ai_product_dev_mindmap.svg" target="_blank">🖼 高清大图 (.svg)</a>
+          <a class="pill-link" href="./tencent_ai_product_dev_mindmap_import_pack/tencent_ai_product_dev_mindmap.xmind" download>🗺 XMind (.xmind)</a>
+          <a class="pill-link" href="./tencent_ai_product_dev_mindmap_import_pack/tencent_ai_product_dev_mindmap.opml" download>📋 大纲 (.opml)</a>
+          <a class="pill-link" href="./tencent_ai_product_dev_mindmap_import_pack/tencent_ai_product_dev_mindmap.mm" download>🌿 FreeMind (.mm)</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 2: Google -->
+    <article class="card">
+      <div class="card-top">
+        <span class="tag google">🌐 纯网页免安装工具链</span>
+        <span class="stat">7 大分支 · 18 组提示词 · 含示范成品</span>
+      </div>
+      <h2>Google AI 纯零基础保姆级开发套装</h2>
+      <p class="card-desc">基于 <strong>Gemini (Deep Research / Canvas) + NotebookLM + Google Stitch + AI Studio (Build) + Firebase Studio</strong>，补齐 AI 启蒙与选品红黑榜、F12 排错、GitHub→Cloudflare Pages 正确构建部署、与《冰箱小助手》全流程示范成品。</p>
+      <ul class="highlights">
+        <li>✅ 补齐 5 大工具全景、真人验证止损与《冰箱小助手》5 阶段示范成品</li>
+        <li>✅ 修复源码 ZIP 部署误区，明确 GitHub→Cloudflare Pages 免卡上线路径</li>
+        <li>✅ 支持「网页阅读文字手册」、脑图视图与提示词速查表一键复制</li>
+      </ul>
+      <div class="cta-row">
+        <a class="btn google-primary" href="./google_ai_product_dev_mindmap_import_pack/google_ai_product_dev_mindmap.html">🧠 打开交互式脑图</a>
+        <button class="btn secondary" id="openGoogleReaderBtn" type="button">📖 网页阅读文字手册</button>
+      </div>
+      <div>
+        <div class="sub-links-label">其他格式与导入包</div>
+        <div class="pill-links">
+          <a class="pill-link" href="./GoogleAI纯零基础从0到1保姆级实战手册.md" target="_blank">📄 原文档 (.md)</a>
+          <a class="pill-link" href="./google_ai_product_dev_mindmap_import_pack/google_ai_product_dev_mindmap.svg" target="_blank">🖼 高清大图 (.svg)</a>
+          <a class="pill-link" href="./google_ai_product_dev_mindmap_import_pack/google_ai_product_dev_mindmap.xmind" download>🗺 XMind (.xmind)</a>
+          <a class="pill-link" href="./google_ai_product_dev_mindmap_import_pack/google_ai_product_dev_mindmap.opml" download>📋 大纲 (.opml)</a>
+          <a class="pill-link" href="./google_ai_product_dev_mindmap_import_pack/google_ai_product_dev_mindmap.mm" download>🌿 FreeMind (.mm)</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 3: ByteDance -->
+    <article class="card">
+      <div class="card-top">
+        <span class="tag bytedance">🔥 零代码 + AI IDE 双路线</span>
+        <span class="stat">7 大分支 · 22 组提示词 · 含示范成品</span>
+      </div>
+      <h2>字节跳动 AI 纯零基础保姆级开发套装</h2>
+      <p class="card-desc">基于 <strong>豆包 + 扣子 (Coze) + TRAE + 即梦 AI + 飞书多维表格 AI + 火山方舟</strong>，提供零代码与 AI 写代码双路线实战、密钥防盗刷与备案避坑、及《每日三问》全流程示范成品。</p>
+      <ul class="highlights">
+        <li>✅ 支持扣子 1 小时零代码出原型 &amp; TRAE + 火山方舟独立网页双路线</li>
+        <li>✅ 含飞书多维表格 AI 自动分类反馈表与 6 大高频翻车急救包</li>
+        <li>✅ 支持「网页阅读文字手册」、脑图视图与提示词速查表一键复制</li>
+      </ul>
+      <div class="cta-row">
+        <a class="btn bytedance-primary" href="./bytedance_ai_product_dev_mindmap_import_pack/bytedance_ai_product_dev_mindmap.html">🧠 打开交互式脑图</a>
+        <button class="btn secondary" id="openBytedanceReaderBtn" type="button">📖 网页阅读文字手册</button>
+      </div>
+      <div>
+        <div class="sub-links-label">其他格式与导入包</div>
+        <div class="pill-links">
+          <a class="pill-link" href="./字节跳动AI纯零基础从0到1保姆级实战手册.md" target="_blank">📄 原文档 (.md)</a>
+          <a class="pill-link" href="./bytedance_ai_product_dev_mindmap_import_pack/bytedance_ai_product_dev_mindmap.svg" target="_blank">🖼 高清大图 (.svg)</a>
+          <a class="pill-link" href="./bytedance_ai_product_dev_mindmap_import_pack/bytedance_ai_product_dev_mindmap.xmind" download>🗺 XMind (.xmind)</a>
+          <a class="pill-link" href="./bytedance_ai_product_dev_mindmap_import_pack/bytedance_ai_product_dev_mindmap.opml" download>📋 大纲 (.opml)</a>
+          <a class="pill-link" href="./bytedance_ai_product_dev_mindmap_import_pack/bytedance_ai_product_dev_mindmap.mm" download>🌿 FreeMind (.mm)</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="guide-box">
+    <h3>📦 各文件格式使用说明</h3>
+    <table class="fmt-table">
+      <thead>
+        <tr>
+          <th style="width: 140px;">文件后缀</th>
+          <th style="width: 220px;">推荐打开方式</th>
+          <th>适用场景</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>.html</code></td>
+          <td>Chrome / Edge 浏览器直接打开</td>
+          <td>交互式缩放脑图 + 右侧抽屉详情 + 提示词速查表与一键复制（最推荐）</td>
+        </tr>
+        <tr>
+          <td><code>.md</code></td>
+          <td>上方「网页阅读文字手册」或任意编辑器</td>
+          <td>完整文字教程、操作细节、正反对比表与端到端示范成品</td>
+        </tr>
+        <tr>
+          <td><code>.xmind</code></td>
+          <td>XMind 桌面端 / 移动端</td>
+          <td>导入 XMind 自由编辑、打勾标记自己的开发进度</td>
+        </tr>
+        <tr>
+          <td><code>.opml</code> / <code>.mm</code></td>
+          <td>幕布、ProcessOn、GitMind、FreeMind</td>
+          <td>导入第三方大纲笔记或在线脑图工具</td>
+        </tr>
+        <tr>
+          <td><code>.svg</code></td>
+          <td>浏览器直接打开查看</td>
+          <td>无限放大不模糊的高清全流程矢量总览图，适合打印或保存参考</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<!-- Built-in Offline Markdown Reader Modal -->
+<div class="modal-backdrop" id="readerModal" data-theme="tencent" aria-hidden="true">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3 id="readerModalTitle">📖 腾讯 AI 纯零基础从 0 到 1 保姆级实战手册</h3>
+      <div class="modal-actions">
+        <button class="pill-link toc-toggle-btn" id="toggleTocBtn" type="button" title="展开/收起章节目录">📑 章节目录</button>
+        <a class="pill-link" id="readerDownloadLink" href="./腾讯AI纯零基础从0到1保姆级实战手册.md" download>⬇ 下载 .md 原文</a>
+        <button class="modal-close" id="closeReaderBtn" title="关闭 (Esc)">×</button>
+      </div>
+    </div>
+    <div class="modal-main">
+      <nav class="modal-toc" id="mdToc" aria-label="章节目录"></nav>
+      <div class="modal-body" id="modalBody">
+        <div class="md-content" id="mdTarget"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+const TENCENT_MD = "# 腾讯 AI 纯零基础从 0 到 1 保姆级实战手册\n\n> **适用人群**：从未做过产品开发、从未写过代码、也从未用过任何 AI 工具的纯新手。  \n> **阅读方式**：不需要一次性背下来。你只需要按「第 0 阶段 → 阶段 5」的顺序，做到哪一步就复制哪一步的提示词，对照每阶段的**《独居冰箱食材防过期小助手》示范成品**检查自己是否做对了。\n\n---\n\n## 文档导读与腾讯 AI 全景工具清单\n\n用腾讯系 AI 工具从 0 到 1 做第一个产品，对国内新手有 3 个天然优势：\n1. **只需 1 个微信号**：所有工具均支持微信扫码登录，不需要海外网络，也不需要外币信用卡。\n2. **微信生态天然闭环**：调研能直接搜微信公众号文章；上线后链接发微信群秒开；反馈用腾讯问卷直接在微信里收集。\n3. **零环境起步**：第一版我们强制采用「单文件网页（`index.html`）」，不需要安装任何编程运行环境，双击就能在浏览器里运行。\n\n### 核心工具地图（共 6 个，全部微信扫码登录）\n\n| 开发阶段 | 工具名称 | 访问地址 | 一句话说明它是干嘛的 |\n| :--- | :--- | :--- | :--- |\n| **启蒙 / 调研 / 挑刺** | **腾讯元宝** | `https://yuanbao.tencent.com` | 你的「产品合伙人 + 导师」，搜全网与公众号做调研、帮你出主意、检查界面好不好用 |\n| **资料库 / 决策** | **ima 知识库** | `https://ima.qq.com` | 你的「项目大脑」，把调研报告、公众号吐槽、用户反馈存进去，防止 AI 聊着聊着忘掉初衷 |\n| **写需求文档** | **腾讯文档 AI** | `https://docs.qq.com` | 在线写文档，选中哪段不满意就让 AI 局部重写，不用整篇重来 |\n| **画界面 / 写代码** | **CodeBuddy IDE** | `https://www.codebuddy.cn` | 唯一需要下载安装到电脑的软件。用大白话对话就能帮你生成界面和真产品代码 |\n| **上线托管 / 云后端** | **腾讯云 EdgeOne Pages** / **CloudBase** | `https://edgeone.ai` / `https://cloudbase.net` | EdgeOne Pages 把你的网页变成公网链接发给别人；进阶版需要登录存云数据时再接 CloudBase |\n| **收集用户反馈** | **腾讯问卷 AI** | `https://wj.qq.com` | 一句话自动生成 4 道题的问卷发微信群，AI 还能自动帮你总结大家最常吐槽什么 |\n\n---\n\n## 第 0 阶段：AI 使用启蒙与选品避坑（动手前 15 分钟）\n\n### 1. 纯新手用 AI 的 4 条保命常识\n\n1. **一件事一个新对话（独立对话原则）**：不要在同一个聊天框里既问「今晚吃什么」、又做「竞品调研」、又写「产品文档」。每换一个大步骤，就点一次左上角「新建对话」，否则 AI 会被前面无关的话带偏。\n2. **随时可以截图发给 AI**：遇到看不懂的按钮、页面错位、报错红字，直接用微信或系统截图工具截下来，粘贴（`Ctrl + V`）发进对话框，比你用文字描述 10 分钟更管用。\n3. **AI 会「一本正经胡说八道」（幻觉）**：调研数据、竞品收费标准一定要自己点开它附带的参考链接看一眼，或者自己上应用商店搜一下确认，不要 100% 盲信。\n4. **听不懂立刻打断**：只要 AI 回复里开始出现一堆英文缩写和专业词，立刻打断它发一句：**「说人话，用生活里的例子给我解释一遍，告诉我鼠标具体点哪里。」**\n\n### 2. 账号与工具提前准备 3 步\n\n1. **登录网页工具**：用 Chrome / Edge 浏览器分别打开 `yuanbao.tencent.com`、`ima.qq.com`、`docs.qq.com`、`wj.qq.com`，全部用微信扫码登录一遍，收藏进浏览器书签栏。\n2. **安装 CodeBuddy IDE**：打开 `www.codebuddy.cn` 下载安装包，像安装微信一样一路点「下一步」装好，打开后用微信扫码登录。\n3. **提前完成腾讯云实名认证（非常关键）**：用微信登录 `cloud.tencent.com` 或 `edgeone.ai`，在账号中心完成个人实名认证（通常几分钟通过）。**千万不要等阶段 4 产品都做好了、急着发公网链接时才发现没实名被卡住。**\n\n### 3. 案例：新手选品红黑榜（千万别选错题）\n\n第 1 个产品只求「**7 天内做出一个能发给朋友点的真东西**」。请对照下表检查你的点子：\n\n| 类别 | 案例 | 为什么适合 / 为什么千万别碰？ |\n| :--- | :--- | :--- |\n| 🟢 **绿灯必成** | **独居冰箱食材防过期小助手** | 一个人打开网页就能记录和查看，不需要别人注册，逻辑清晰。 |\n| 🟢 **绿灯必成** | **极简吃药 / 喝水打卡器** | 每天点一下打卡、看连续天数，单机就能跑通，极易获得成就感。 |\n| 🟢 **绿灯必成** | **出行行李防漏清单** | 选好出差/旅游天数自动生成勾选列表，实用且没有复杂后端逻辑。 |\n| 🟢 **绿灯必成** | **个人读书金句卡片生成器** | 输入文字和作者，一键生成好看的图片保存发朋友圈，纯前端就能做得很惊艳。 |\n| 🔴 **红灯翻车** | **二手闲置交易 / 陌生人交友社区** | 涉及多用户发帖、私聊、内容审核、没有真人用户就是空城，新手必卡死。 |\n| 🔴 **红灯翻车** | **带微信/支付宝收款的卖课网站** | 接入个人微信收款需要营业执照、企业资质、服务器回调验证，纯个人零基础走不通。 |\n| 🔴 **红灯翻车** | **自动抓取淘宝/小红书数据的爬虫工具** | 涉及反爬虫封号和法律合规风险，AI 生成的脚本基本跑不通。 |\n| 🔴 **红灯翻车** | **多人实时协同编辑看板** | 需要复杂的实时通信服务器与冲突合并算法，远超 MVP 难度。 |\n\n### 4. 新手导师开场设定（防术语轰炸）\n\n打开 **腾讯元宝** 新建对话，第一条先复制发送下面这段话：\n\n```text\n✨ 提示词 0.1｜腾讯元宝「新手导师防术语轰炸」开场设定\n\n你现在是我的专属产品合伙人兼技术导师。我没有任何产品开发和编程经验，也是第一次使用腾讯 AI 产品。\n接下来请你全程遵守 3 条规则和我沟通：\n1. 全部用大白话表达，绝对不堆砌英文缩写和开发黑话；如果必须提到专业词，请用生活例子解释。\n2. 每次只给我 1-3 个明确可执行的小动作，并告诉我具体在网页或软件上点哪里。\n3. 主动帮我做减法、砍掉复杂功能，确保我能在 1 周内做出第一版可用的最小网页产品（MVP）。\n如果明白了，请回复「准备就绪」，接下来我把想法发给你。\n```\n\n---\n\n## 阶段 1：调研与立项（验证值不值得做｜第 1 天）\n\n### 1.1 想法聚焦：把模糊点子缩成 1 个具体场景（腾讯元宝）\n\n不要一上来就说「我要做一个全能生活管家」，先把点子缩成**1 类人群的 1 个痛点**。\n\n```text\n✨ 提示词 1.1｜聚焦极简切入点（发给腾讯元宝）\n\n我有一个初步的产品想法：【填写你的原始想法，例如：帮独居上班族记录冰箱食材保质期，避免放过期浪费】。\n我没有任何开发经验，想先做一个不用注册登录、打开就能用的极简网页小工具。请帮我分析：\n1. 对这个痛点感受最深的 3 类具体人群分别是谁？\n2. 他们在什么具体生活瞬间最需要这个工具？\n3. 如果我第一版只做 1 个核心功能，最适合零基础新手切入的场景是哪一个？请给出理由。\n```\n\n### 1.2 全网 + 微信公众号深度竞品调研（腾讯元宝）\n\n**操作动作**：在腾讯元宝输入框下方开启 **「联网搜索」**（如果界面有「深度思考」也可一并点亮），发送下面提示词。腾讯元宝会重点检索微信公众号文章、知乎和小红书里的真实中文吐槽。\n\n```text\n✨ 提示词 1.2｜全网与公众号竞品调研（发给腾讯元宝）\n\n请帮我做一次完整的市场与竞品调研。我想做的产品方向是：【填写上一步确定的目标人群与场景】。\n请重点全网搜索（尤其是微信公众号文章、知乎和小红书真实用户评价）并整理：\n1. 市面上最常见的 5 款类似工具/App/小程序，分别主打什么功能、怎么收费？\n2. 总结大家对现有产品最不满的 5 个痛点（例如广告太多、强制登录、功能太重懒得记等）。\n3. 如果我作为一个零基础个人开发者，只做 1 个极简功能实现差异化，最有机会的切入点是什么？\n请用「对比表格 + 通俗大白话结论」输出。\n```\n\n### 1.3 搭建项目资料库并敲定立项（ima 知识库手把手步骤）\n\n不要把调研报告扔在聊天记录里吃灰，按下面 **4 步**放进 **ima 知识库**：\n1. 在腾讯元宝回复右下角点击「复制」按钮，把整份调研报告复制下来（也可顺手在微信里把几篇相关痛点文章的链接复制下来）。\n2. 打开 `ima.qq.com` 登录，点击左侧 **「知识库」 → 「新建知识库」**，起名《我的第 1 个产品项目》。\n3. 点进新建的知识库，点击 **「添加内容」**：把刚才复制的调研报告粘贴成笔记上传，再把搜到的微信文章链接粘贴导入进去。\n4. **关键检查**：在知识库右上角或输入框旁，确认已勾选 **「基于当前知识库回答」**，然后发送下面提示词：\n\n```text\n✨ 提示词 1.3｜基于资料生成一页纸立项结论（发给 ima 知识库）\n\n请严格基于我导入这个知识库的调研资料回答以下问题：\n1. 哪一个痛点被用户反复提到，但现有产品解决得最差？\n2. 如果我要在 1 周内做出最小可用版本（MVP），哪 1 个功能是必须有的？哪些功能第一版绝对不要做？\n3. 请帮我整理一份不超过 300 字的《一页纸立项结论》，固定包含 4 项：目标用户、核心痛点、一句话解决方案、第一版明确不做什么。\n```\n\n### 1.4 红海 / 伪需求止损决策步骤\n\n如果调研完发现「市面上已经有 5 款完全免费、无广告、体验极佳的工具」，别硬着头皮写代码，按下面 3 条选一条：\n1. **如果大厂免费工具已经做得极好，且你没有更轻的切入点** → 果断换一个更细分的小点子（只损失半天时间，比做完没人用划算 100 倍）。\n2. **如果竞品都太重（要下载 App、要注册、有广告）** → 你的差异化就是「免下载、免登录、打开网页 3 秒记完就走」。\n3. **如果是你自己每天都急需的工具** → 当成「个人专属定制小工具」继续做，至少你自己一定是第 1 个真实高频用户。\n\n---\n\n### 📌 完整示范案例（阶段 1 成品）\n\n> **原始模糊想法**：我想做个管家里东西、避免买重和过期的工具。  \n> **聚焦后的场景**：独居上班族周末逛超市买了一堆菜和酸奶塞进冰箱，周三晚上做饭时才发现酸奶过期了、生菜烂在最底层。  \n>\n> **《一页纸立项结论》示范成品（约 260 字）**：\n> * **目标用户**：经常周末采购、记不住冰箱里还有什么快过期食材的独居上班族。\n> * **核心痛点**：现有记账/库存 App 需要注册、字段太多（还要填价格、重量、购买渠道），打开 3 次就嫌麻烦放弃了。\n> * **一句话解决方案**：一个免登录、打开手机网页就能用的极简清单——点一下「+ 记一个」，填名字和点一下「3天/7天/1个月后过期」快捷按钮，首页用绿/黄/红颜色一眼看出今晚该先吃哪样。\n> * **第一版明确不做什么**：不做扫码识别条形码、不做拍照 AI 识别、不做账号登录和云同步、不做菜谱推荐、不做多人共享。\n\n#### ✅ 阶段一验收标准\n手里有 1 份完整调研报告 + 1 份 300 字以内的《一页纸立项结论》，能用 1 句话对朋友讲清楚「给谁用、解决什么问题、第一版明确不做什么」。\n\n---\n\n## 阶段 2：需求与原型设计（变成可点击界面｜第 2 天）\n\n### 2.1 撰写极简产品需求文档（腾讯元宝 / 腾讯文档 AI）\n\n1. 打开腾讯元宝新对话（或打开 `docs.qq.com` 新建空白腾讯文档），把《一页纸立项结论》贴进去，发送下面提示词。\n2. 如果用腾讯文档，生成后直接把内容放进文档里，哪几句不满意就用鼠标选中那几句，点击浮出的 **「AI 改写」** 局部微调，不要整篇推翻重来。\n\n```text\n✨ 提示词 2.1｜生成给 AI 写代码看的极简 PRD（发给腾讯元宝）\n\n基于以下立项结论：\n【粘贴你的 300 字一页纸立项结论】\n\n请帮我写一份专门用于后续喂给 CodeBuddy AI 生成代码的《极简产品需求文档（MVP 版）》。\n严格限制：总页面数控制在 1-2 个页面（或 1 个主页 + 1 个弹出窗口）以内。\n请按以下 4 个部分输出：\n1. 核心使用路径：按「打开页面 → 执行核心操作 → 看到结果」写成 3-5 步大白话流水账。\n2. 页面元素清单：每个页面上分别有哪些标题文字、输入框、按钮、列表卡片。\n3. 数据存储说明：需要帮用户记住哪几个字段（例如名称、保质期日期、是否已处理）。\n4. 边界与异常：如果用户什么都没填就点保存、或者列表一条数据都没有时，页面应该显示什么提示语。\n请用清晰、无歧义的大白话描述，不要出现技术术语。\n```\n\n### 2.2 CodeBuddy IDE 首次开荒手把手步骤\n\n这一步最容易卡住纯新手，请严格按顺序点鼠标：\n1. **在电脑桌面新建一个全英文文件夹**：在电脑桌面空白处右键 → 新建文件夹 → 命名为 `fridge-helper`（**千万不要用中文文件夹名，也不要带空格**，很多开发工具遇到中文路径会莫名报错）。\n2. **在 CodeBuddy 中打开它**：打开安装好的 CodeBuddy IDE → 点击左上角菜单 **「文件（File） → 打开文件夹（Open Folder）」** → 选中桌面上的 `fridge-helper`。\n3. **找到 AI 对话面板并切对模式**：看窗口右侧（如果没有，按快捷键 `Ctrl + L` 或点击右上角对话框图标）。在输入框下方或上方，把模式切换成 **「智能体模式（Agent / Craft）」**（这个模式下 AI 才会直接帮你创建和修改文件，而不是只在聊天框里贴代码让你自己抄）。\n4. **确认写入文件**：每次 AI 写完代码后，如果文件旁或对话框里出现 **「接受 / 应用（Accept / Apply）」** 按钮，点一下它，代码才会真正保存到你的文件夹里。\n\n### 2.3 先画静态可点击界面原型（强制锁定单文件 HTML 路线）\n\n在 CodeBuddy 对话框发送下面提示词。注意：**第一版我们先只做界面和假数据跳转，不写复杂的保存逻辑**，确保界面好看顺眼后再做真功能。\n\n```text\n✨ 提示词 2.2｜生成免环境单文件静态原型（发给 CodeBuddy IDE）\n\n请基于下面这份《极简 PRD》，先帮我做一个可以在浏览器里直接打开的静态可点击界面原型。\n\n【技术与文件铁律（务必遵守）】：\n1. 请只生成一个单独的 `index.html` 文件（把样式和交互脚本都写在这个文件里，如需图标可用 CDN 或内联 SVG），不要创建需要安装 Node.js 或运行 npm 命令的复杂工程，确保我双击 `index.html` 就能直接运行。\n2. 优先适配手机竖屏（375px 宽度）和电脑桌面居中卡片显示，界面清爽极简、暖白底色、大圆角卡片、按钮够大不容易误触，全部文字使用简体中文。\n3. 这一步先用 3 条贴近生活的假数据填充页面，让我能点击弹窗、点选快捷按钮、查看页面跳转效果即可。\n\n【极简 PRD 内容】：\n【粘贴 2.1 定稿的极简 PRD】\n```\n\n### 2.4 电脑上模拟手机竖屏预览步骤\n\nAI 生成 `index.html` 并点击「Accept」后：\n1. 打开桌面上的 `fridge-helper` 文件夹，**双击 `index.html`**，它会用 Chrome 或 Edge 浏览器打开。\n2. **模拟手机看排版**：在浏览器页面上按键盘 **`F12`**（笔记本电脑如果按不动就按 `Fn + F12`）→ 点击开发者工具左上角的 **「手机与平板切换小图标」（Toggle device toolbar，快捷键 `Ctrl + Shift + M`）** → 在顶部设备下拉框选 `iPhone SE` 或 `iPhone 12 Pro`（约 375px 宽度）。\n3. 看看按钮有没有被挤到屏幕外、文字有没有换行错位。\n\n### 2.5 小白视角挑刺与需求冻结（腾讯元宝）\n\n把浏览器手机预览状态下的界面截一张图，发给**腾讯元宝**（新开一个对话或接在导师对话里）：\n\n```text\n✨ 提示词 2.3｜小白用户视角原型体检（发给腾讯元宝 + 附带原型截图）\n\n这是我刚做出来的第 1 版产品界面原型截图【粘贴截图】。\n请你完全站在一个「第一次打开它、只有 10 秒耐心」的普通用户视角帮我挑刺：\n1. 第一眼看过去，我能瞬间明白这个工具是干嘛的吗？如果不能，标题和引导语该怎么改？\n2. 哪个按钮或操作步骤会让我犹豫「点这里会发生什么」？\n3. 画面里有哪些元素是多余的、可以直接删掉让界面更干净的？\n请只给我最关键的 3 条修改建议。\n```\n\n拿到 3 条建议后，回到 CodeBuddy 让它按建议改完界面，然后**冻结需求**：记下「第一版界面就长这样，接下来不再随便加新页面」。\n\n---\n\n### 📌 完整示范案例（阶段 2 成品）\n\n> **《独居冰箱食材防过期小助手》极简 MVP PRD 成品示范**：\n> 1. **核心使用路径**：打开网页看到按剩余天数从少到多排好的食材列表 → 点右上角醒目的「+ 记一个」弹出录入框 → 输入食材名（如“鲜牛奶”）、点一下快捷保质期按钮「7天后」、点「保存」 → 弹窗关闭，主列表立刻多出一张“鲜牛奶 · 剩 7 天”的绿色卡片。\n> 2. **页面元素清单**：\n>    * **主界面**：顶部标题“冰箱小管家” + 副标题“先吃快过期的，不浪费每一口”；上方 1 张“即将过期提醒”摘要卡片（显示已过期和 3 天内临期数量）；右上角「+ 记一个」主按钮；下方食材列表卡片（每张含名称、到期日期、绿/黄/红状态标签、右侧「已吃掉」按钮）；底部折叠区「已吃掉的食材」。\n>    * **录入弹窗**：食材名称输入框；3 个快捷保质期按钮（3 天后 / 7 天后 / 1 个月后）+ 日期选择器；底部大号「保存」按钮与「取消」按钮。\n> 3. **数据存储说明**：每条记录记住 4 个字段：唯一编号（id）、食材名称（name）、到期日期（expireDate）、是否已吃掉（done）。\n> 4. **边界与异常**：什么都没填点保存时，按钮下方出现红色小字提示“请先写下食材名称哦”；列表为空时，中间显示大字提示“冰箱空空如也，点右上角记下第一样食材吧”。\n\n#### ✅ 阶段二验收标准\n1. 电脑桌面 `fridge-helper` 文件夹里有一个双击就能在浏览器打开的 `index.html`；\n2. 用 `F12` 切到手机竖屏宽度后，所有按钮文字清晰不挤压，且经过了腾讯元宝的「10 秒耐心体检」挑刺微调。\n\n---\n\n## 阶段 3：技术方案与研发（对话生成真产品｜第 3～4 天）\n\n### 3.1 技术路线二选一（纯零基础铁律）\n\n* **路线 A（纯零基础第 1 版强烈推荐）**：纯前端单文件 `index.html` + 浏览器 `LocalStorage` 本地存数据 + **「导出 JSON 文件 + 一键复制文本备份口令」双备份**。无需服务器、无需登录、不会有数据库费用。\n* **路线 B（进阶全栈）**：如果你做的产品必须支持「微信/手机号登录、换台手机也能看到同一份数据」，再在 CodeBuddy 里要求接入 **腾讯云开发 CloudBase**（并在上线前完成 3.6 安全检查）。\n\n### 3.2 首轮构建：跑通真实功能与双保险备份（CodeBuddy IDE）\n\n在当前已通过界面验收的 `index.html` 基础上，向 CodeBuddy 发送下面提示词：\n\n```text\n✨ 提示词 3.1｜把静态原型变成真产品（发给 CodeBuddy IDE）\n\n当前 `index.html` 的界面布局和风格我很满意，请完全保留现有视觉样式，在此基础上帮我把所有真实功能跑通：\n1. 数据持久化（路线 A）：请使用浏览器本地存储（LocalStorage）保存用户的所有新增、修改和删除操作，刷新页面后数据必须保留。\n2. 首次打开体验：如果用户是第一次打开（本地还没有数据时），自动预置 3 条贴近生活的示例食材（分别处于已过期、2天后临期、10天后新鲜状态），方便立刻看到效果，并支持用户点击「已吃掉」或一键清空示例。\n3. 防止连续误点重复提交：点击「保存」按钮后立刻关闭弹窗，防止手抖连点生成两条一模一样的数据。\n4. 数据防丢失双备份（非常关键）：请在页面角落或「设置/备份」弹窗里提供两个功能：\n   - 「导出文件备份」与「导入文件恢复」（JSON 格式）；\n   - 「一键复制备份口令（纯文本）」与「粘贴口令恢复」（专门防止在微信浏览器里下载文件被拦截时，用户也能靠复制粘贴一段文本保存数据）。\n5. 全部提示语和报错提醒使用自然流畅的简体中文。\n```\n\n### 3.3 小步微调铁律 + 正反提示词对比\n\n**铁律**：永远**一次只改 1 个小点**，在浏览器刷新验证没问题后，再提下一个要求。\n\n| 对比维度 | ❌ 烂提示词（必改崩） | ✅ 好提示词（稳准狠） |\n| :--- | :--- | :--- |\n| **写法** | “这个列表看着不够高级，帮我改成日历视图，顺便加上分类筛选、过期微信提醒和夜间模式。” | “当前版本运行正常，请只改动 1 个小地方：在主列表上方增加「全部 / 临期 / 新鲜」三个筛选小标签，点击后只显示对应状态的卡片。不要改动录入弹窗和保存逻辑。” |\n| **后果** | AI 同时改 5 个模块，旧的保存按钮突然失效，你还不知道是哪句改坏的。 | AI 只改过滤展示那一小段代码，就算出错也一眼能定位恢复。 |\n\n```text\n✨ 提示词 3.2｜防改乱的精准局部修改（发给 CodeBuddy IDE）\n\n当前版本运行正常，我现在只需要做 1 个具体优化：\n【描述你想改的 1 个点，例如：在主列表上方增加「全部 / 临期」两个筛选小标签，点击「临期」时只显示已过期和 3 天内即将过期的食材】。\n重要要求：请只改动与这个小功能相关的代码，完全保留其他已经正常的页面布局、配色、本地存储和备份逻辑，不要破坏原有功能。\n```\n\n### 3.4 里程碑存档、新开对话与崩溃回退流程\n\nAI 连续聊超过 15 轮后，记忆会变乱，很容易「修好 B 却改坏 A」。请严格遵守以下 3 条保命流程：\n\n1. **文件夹拷贝存档法**：每当完成一个重要里程碑（比如：原型定稿、保存跑通、备份跑通），**立刻去桌面把 `fridge-helper` 文件夹复制粘贴一份改名备份**（例如 `fridge-helper-v0.1-能保存了`、`fridge-helper-v0.2-加了备份`）。*(提示：如果以后你走上了带 `node_modules` 的工程化项目，拷贝备份时不要复制 `node_modules` 文件夹，否则会卡死电脑。)*\n2. **连续修 3 次没修好 = 立刻停手**：同一个 Bug 让 AI 修了 3 次还是报错，**绝对不要继续往下聊第 4 次**！直接把当前改乱的文件夹删掉，把上一份正常备份复制回来继续。\n3. **对话太长变傻 = 新开对话交接**：在 CodeBuddy 里点新建对话，先说一句：「请先阅读当前文件夹里的 `index.html`，我们已跑通核心功能，现在只在这个基础上做以下 1 个小改动……」\n\n如果刚改坏、还没关当前对话，可用下面急救回退指令：\n\n```text\n✨ 提示词 3.3｜改崩时的优雅回退重构指令（发给 CodeBuddy IDE）\n\n刚才连续修改后，页面出现了新问题/原有功能被破坏了，我们不要继续打补丁了。\n请帮我做一次干净的回退与整理：\n1. 先用 2 句大白话说明刚才的改动为什么破坏了原有功能；\n2. 撤销刚才导致异常的逻辑，恢复到核心主流程完全正常的稳定状态；\n3. 确认恢复正常后，再告诉我如果想实现【一句话重述刚才想加的小功能】，最稳妥、不伤及旧功能的实现方案是什么，等我确认后再动手改。\n```\n\n### 3.5 白屏 / 报错急救步骤（含抓 `F12` Console 红字）\n\n很多时候页面白屏或者按钮点了没反应，**网页上是看不到任何提示的**。按下面 3 步抓出真凶：\n1. 在浏览器里按 **`F12`**（或右键网页空白处 → 点最下面的「检查」）。\n2. 在弹出的窗口顶部点击 **`Console`（控制台）** 标签页。\n3. 看看里面有没有**红色背景的英文报错字**，用鼠标选中复制（或直接截图），连同下面提示词发给 CodeBuddy：\n\n```text\n✨ 提示词 3.4｜零基础修 Bug 急救指令（发给 CodeBuddy IDE）\n\n刚才操作时页面出错了，我完全不懂代码，以下是具体现象和 F12 控制台里的报错信息：\n- 我做了什么操作：【例如：我填写完名称点击「保存」按钮】\n- 实际发生的现象：【例如：页面变白屏 / 按钮点了没反应】\n- 控制台红字报错或截图：【直接粘贴红色报错或上传截图】\n请你：1) 先用 1 句大白话告诉我大概是哪里出了问题；2) 直接帮我彻底修复，并确保不破坏其他正常功能。\n```\n\n### 3.6 安全与防刷三件套（仅调用 AI 接口或走路线 B 必做）\n\n> **注意**：如果你是纯前端单机工具（路线 A），**可以跳过 3.6**。只有当你的产品要调用混元/DeepSeek 等 AI 接口，或者用 CloudBase 存云端数据时才需要做。\n\n```text\n✨ 提示词 3.5｜安全自检与防刷账单加固（发给 CodeBuddy IDE）\n\n我准备把这个应用部署到公网给陌生人试用，我完全不懂后端安全，请帮我做一次全面的上线前安全与成本体检：\n1. 【若产品调用了大模型 API】：检查代码中是否把 API Key 暴露在前端网页里；如果有，请教我改用腾讯云开发 CloudBase 云函数转发请求，并加上「每位访客每天最多体验 5 次」的防刷限流与友好提示。\n2. 【若使用了 CloudBase 云数据库】：帮我检查数据库安全规则，确保设置成「仅创建者本人可读写自己的数据」，绝对不能留在「所有人可读写」状态。\n3. 【防意外账单】：给我 3 步极简操作清单，教我在腾讯云控制台哪里设置免费额度告警和费用封顶提醒。\n```\n\n---\n\n### 📌 完整示范案例（阶段 3：3 个高频翻车现场急救实录）\n\n* **翻车实录 A（点击保存页面变白屏）**\n  * **现象**：填好“牛奶”点保存，整个页面变白。\n  * **操作**：按 `F12` 点 `Console`，看到一行红字：`Uncaught TypeError: Cannot read properties of undefined (reading 'localeCompare')`。\n  * **处理**：复制这行红字贴进 **提示词 3.4** 发给 CodeBuddy → AI 用大白话解释「有一条旧示例数据没有日期字段，排序时直接比较日期就卡死了」并自动加上兼容空日期的判断，一轮修复。\n* **翻车实录 B（在手机微信里点「导出备份」没反应）**\n  * **现象**：电脑上点导出能下载 `.json` 文件，但发到自己微信里点导出却毫无反应。\n  * **处理**：这是微信内置浏览器拦截文件下载的常见现象。在 `3.2` 中我们已经提前加入了「一键复制备份口令（纯文本）」按钮，在微信里只需点「复制口令」粘贴到微信文件传输助手保存即可，恢复时再点「粘贴口令恢复」。\n* **翻车实录 C（连续改到第 12 轮越修越乱）**\n  * **现象**：想加个批量删除功能，结果改完后连单条编辑也打不开了，修两次又冒出新红字。\n  * **处理**：果断停手！删掉当前 `fridge-helper` 里的乱代码，把桌面备份的 `fridge-helper-v0.2` 复制回来改回 `fridge-helper`，在 CodeBuddy 点「新建对话」重提一遍需求。\n\n#### ✅ 阶段三验收标准\n1. 在浏览器里完整走通「新增 → 刷新页面数据还在 → 点已吃掉 → 筛选 → 清空示例」全部动作且无任何红字报错；\n2. 切到 `F12` 手机竖屏（375px）排版正常；\n3. **亲手验证备份**：点一次「复制备份口令」存进记事本 → 把网页里的数据全部清空 → 点「粘贴口令恢复」，确认数据完整回来了；\n4. 桌面已保留一份完整的当前正常版本备份文件夹。\n\n---\n\n## 阶段 4：测试上线（发公网链接给别人用｜第 5 天）\n\n### 4.1 生成上线前 10 项必查自测清单（腾讯元宝）\n\n```text\n✨ 提示词 4.1｜生成 10 项上线必查自测清单（发给腾讯元宝）\n\n我已经做出了第一版单文件网页产品，核心功能如下：【用 3-5 句话列出你的功能】。\n我从未做过软件测试，请帮我生成一份《上线前 10 项必查自测清单》，重点覆盖：\n1. 核心主流程走通；2. 什么都不填就点提交；3. 输入超长文字或表情符号（Emoji）；4. 刷新浏览器数据是否还在；5. 手机竖屏打开有没有按钮被遮挡；6. 连续快速点击保存会不会重复生成两条；7. 备份口令导出与清空后恢复是否成功。\n请用勾选清单格式写出每项「怎么测」和「正常应该是什么表现」。\n```\n\n### 4.2 建反馈问卷 + 补齐上手引导与微信分享观感（腾讯问卷 AI + CodeBuddy）\n\n1. **1 分钟建问卷**：打开 `wj.qq.com`（腾讯问卷），点击「创建问卷 → **AI 生成问卷**」，直接用 **提示词 5.1**（或自己一句话描述）生成一份不超过 4 题的极简问卷，点击发布拿到问卷链接（例如 `https://wj.qq.com/s2/xxxx`）。\n2. **给产品加上说明书、问卷入口与分享名片**：回到 CodeBuddy 发送下面提示词：\n\n```text\n✨ 提示词 4.2｜添加上线体验细节、分享卡片与反馈入口（发给 CodeBuddy IDE）\n\n在正式发布前，请帮我补充 4 个上线体验细节，不要破坏原有功能：\n1. 在页面右上角或底部加一个低调的「帮助与反馈」小按钮，点击后弹出简洁说明卡片：用 3 句话教新用户怎么上手，并附带一个「提建议/报 Bug」按钮，点击后在新标签页打开我的腾讯问卷链接：【粘贴你的腾讯问卷链接】。\n2. 请全面检查手机窄屏（375px 宽度）下的按钮文字是否换行错位、底部按钮是否容易误触，并帮我优化排版。\n3. 网页品牌与微信分享观感：请把网页标题（<title>）改成我的中文产品名【例如：冰箱小管家｜防过期提醒】，配一个清爽的 Emoji/SVG 网页图标（Favicon），并补齐 Open Graph（og:title / og:description）分享标题和一句话简介，避免发到微信群显示默认英文名。\n4. 极简隐私提示：在帮助卡片底部加一句「你的数据仅保存在当前设备浏览器中，建议定期点击备份口令保存」。\n```\n\n### 4.3 EdgeOne Pages 一键部署上线手把手步骤\n\n1. 打开 `https://edgeone.ai`（或腾讯云控制台搜索 **EdgeOne Pages**），用已实名认证的微信号登录。\n2. 点击 **「新建项目（Create Project）」 → 选择「直接上传（Direct Upload）」**（或者在 CodeBuddy 插件市场/命令面板中使用 EdgeOne Pages 一键部署功能）。\n3. 把电脑桌面整理好的 **`fridge-helper` 文件夹**（里面只要有最新的 `index.html` 即可）直接拖进网页上传区，点击 **「部署（Deploy）」**。\n4. 等待约 10～30 秒，页面上就会生成一条以 `https://` 开头的公网访问网址。\n5. **域名说明**：第一版发给朋友测试，**直接用这个免费测试域名即可，不需要买域名也不需要备案**；等以后你验证产品真有人用、想发小红书大规模推广时，再花几十元买个域名按控制台指引绑定备案。\n\n### 4.4 微信真机排雷验收步骤\n\n拿到公网链接后，**第一件事不是发群，而是先发到自己微信「文件传输助手」**：\n1. 在手机微信里点开链接，完整走一遍「新增 → 刷新 → 已吃掉 → 点帮助按钮跳腾讯问卷 → 复制备份口令」。\n2. **微信强缓存排雷**：如果你之后更新了版本重新部署，自己在微信里点开却发现界面还是老样子，别慌——在链接末尾加上 `?v=2`（例如 `https://xxx.edgeone.app/?v=2`）发给自己再点开，就能强制微信加载最新版。\n\n### 4.5 冷启动破冰步骤（别只发大群等点赞！）\n\n现实中把链接丢进 200 人的微信群，往往只有 2 个点赞、0 个人点进去填问卷。请用下面这个更有效的方法：\n* **1 对 1 私聊 5 位符合目标人群的朋友**：把链接发给他，加一句「帮我点 1 分钟，告诉我哪一步看着最懵」，如果方便甚至直接语音/当面看着他点，看他手指犹豫在哪里。\n* 需要发朋友圈、小红书或兴趣群时，用腾讯元宝生成真诚文案：\n\n```text\n✨ 提示词 4.3｜生成真诚的种子用户邀测文案（发给腾讯元宝）\n\n我用 AI 零基础做出了自己人生第一个小工具，用来解决【核心痛点】，线上网址是：【粘贴 EdgeOne Pages 部署后的网址】。\n请帮我写 3 版简短、真诚、完全不像硬广告的邀测文案：\n1. 1 对 1 私聊好朋友的版本（60 字以内）；\n2. 发给微信朋友群的版本（100 字以内）；\n3. 发在小红书或兴趣社群的版本（150 字以内）。\n重点表达：这是刚做出来的 V1.0 测试版，免登录完全免费，特别希望对方花 1 分钟点一点并狠狠挑刺，告诉我哪里不好用。\n```\n\n---\n\n### 📌 完整示范案例（阶段 4 成品）\n\n> **1. 完整 4 题腾讯问卷成品示范（可直接复制进腾讯问卷）**：\n> * **Q1（单选）**：你第一眼打开这个工具，能立刻明白它是干嘛的吗？\n>   * A. 一眼就懂 / B. 点了两下才懂 / C. 有点懵，不知道怎么开始\n> * **Q2（多选）**：刚上手试用的这 1 分钟里，有没有遇到卡住或别扭的地方？\n>   * A. 没有，很顺滑 / B. 录入步骤还是有点麻烦 / C. 按钮太小或排版看不清 / D. 担心数据丢了\n> * **Q3（单选）**：如果下一版只能新增 1 个功能，你最希望加什么？\n>   * A. 按食物分类（果蔬/奶制品/肉类） / B. 到期前发微信提醒 / C. 常见食材一键快捷录入 / D. 其他（可在下题补充）\n> * **Q4（简答-选填）**：还有什么想狠狠吐槽的？哪怕只写几个字也行：______\n>\n> **2. 1 对 1 私聊邀测文案成品**：\n> 「我用 AI 零基础刚做了个管冰箱食材快过期的网页小工具（不用下载也不用登录）👉【链接】。你帮我花 1 分钟随便点点，不用客气，哪里看着懵直接微信语音喷我就行！」\n\n#### ✅ 阶段四验收标准\n1. 拥有 1 个手机微信与普通浏览器均能秒开、标题和图标正常的 `HTTPS` 公网链接；\n2. 至少完成 **5 位真实用户**（优先 1 对 1 私聊）的上手试用，并收回了真实的聊天吐槽或问卷结果。\n\n---\n\n## 阶段 5：反馈与迭代（持续进化飞轮｜第 6～7 天及长期）\n\n### 5.1 收集反馈与看基础访问量（腾讯问卷 AI + EdgeOne 统计）\n\n1. **先看有没有人点开**：登录 EdgeOne Pages 控制台，点进你的项目查看基础访问量（PV/UV）统计。如果发出去 50 个人看但访问量只有 3，说明是分享标题或文案没吸引力；如果访问量有 30 但问卷只有 2 份，属于正常现象，靠 1 对 1 私聊追问吐槽更有效。\n2. **用腾讯问卷 AI 看重点**：在腾讯问卷后台点击「统计分析」，使用自带的 **AI 词云 / 主观题聚类总结**，快速看大家高频提到的关键词。\n\n### 5.2 把问卷与微信吐槽导回 ima 知识库（手把手步骤）\n\n不要看着十条聊天记录拍脑袋改功能！按下面 **3 步**交回 **ima 知识库**做理性决策：\n1. 在腾讯问卷后台点 **「导出数据（Excel / 文本）」**；同时把微信里朋友私聊给你的吐槽文字复制整理进一个叫 `V1.0用户反馈汇总.txt` 的文档里。\n2. 打开第 1 阶段建好的 **ima《我的第 1 个产品项目》知识库**，点击「添加内容」，把这份反馈汇总和问卷导出文件传进去。\n3. 确认勾选 **「基于当前知识库回答」**（这样 ima 会结合你最初的《一页纸立项结论》一起判断，不会被单个用户的奇怪需求带偏），发送下面提示词：\n\n```text\n✨ 提示词 5.1｜反馈归因与 V1.1 排期分析（发给 ima 知识库）\n\n请结合我最初的《一页纸立项结论》，重点分析我刚刚新导入的这批真实用户反馈，输出一份《V1.1 迭代决策清单》：\n1. 高频吐槽归类：按被提到的次数从高到低排序。\n2. 需求分级：明确区分「必须立刻修的 Bug」「高频真实刚需」「违背极简定位的伪需求/暂不做」。\n3. 最终行动建议：按「开发改动最小、用户体验提升最大」的原则，帮我挑出 V1.1 最值得优先做的 Top 3 改动，并把每条写成可以直接发给 CodeBuddy 改代码的清晰描述。\n```\n\n### 5.3 执行 V1.1 平滑升级并回访提建议的用户（CodeBuddy + EdgeOne）\n\n1. 先把桌面的 `fridge-helper` 文件夹再复制备份一版（如 `fridge-helper-v1.0-上线版`）。\n2. 回到 CodeBuddy 发送下面提示词，**逐条实现**、自测通过后，重新拖进 EdgeOne Pages 覆盖发布。\n3. **最关键的收尾动作**：私信之前给你提过建议的朋友：**「你上次提的那个【常见食材快捷点选】，我昨晚已经上线啦，点开链接刷新看看是不是顺手多了！」**——这是你收获第一批忠实支持者的最快方式。\n\n```text\n✨ 提示词 5.2｜安全平滑升级 V1.1 指令（发给 CodeBuddy IDE）\n\n根据首批真实用户反馈，我现在要发布 V1.1 优化版。本次只做以下 3 个改动：\n1. 【粘贴改动 1】\n2. 【粘贴改动 2】\n3. 【粘贴改动 3】\n重要约束：\n- 请务必兼容 V1.0 老版本存储在 LocalStorage 里的数据结构，如果老数据缺少新字段请自动给默认值，确保已经使用过的用户刷新后原有记录不会丢失或白屏报错。\n- 请按顺序逐个实现，每改完 1 项告诉我如何在浏览器里验证效果，我确认无误后再继续下一项。\n```\n\n---\n\n### 📌 完整示范案例（阶段 5 成品）\n\n> **模拟收回的 5 条真实微信朋友吐槽**：\n> 1. 朋友 A：“每次都要打字输入‘牛奶’‘鸡蛋’，有点烦，能不能直接点一下现成的常见食材？”\n> 2. 朋友 B：“刚打开看到 3 条示例数据，我不知道怎么一次全清掉，点 3 下删完才开始用。”\n> 3. 朋友 C：“微信里点那个‘记一个’弹窗出来后，下面按钮差点被手机输入法挡住。”\n> 4. 朋友 D：“能不能做个 AI 拍照识别发票自动录入？顺便再接个淘宝买菜比价？”\n> 5. 朋友 E：“如果能按蔬菜、水果、奶制品分个类就更好了。”\n>\n> **ima 知识库输出的《V1.1 迭代决策清单》示范成品**：\n> * **必须立刻修的 Bug**：朋友 C 反馈的「手机输入法弹出时遮挡底部保存按钮」（影响核心录入）。\n> * **高频真实刚需**：朋友 A 的「常见食材快捷标签（点一下直接填进输入框）」、朋友 B 的「一键清空示例数据按钮」。\n> * **暂不做的伪需求 / 超纲需求**：朋友 D 的「拍照识别发票 + 淘宝比价」（违背第一版极简原则，开发成本极高，坚决砍掉）；朋友 E 的「复杂多级分类」（可作为 V1.2 备选）。\n> * **V1.1 Top 3 执行顺序**：① 修复移动端弹窗被键盘遮挡问题；② 示例数据区增加「一键清空示例」小字按钮；③ 名称输入框下方增加 6 个常用食材快捷胶囊按钮（牛奶、鸡蛋、酸奶、青菜、鸡胸肉、面包）。\n\n#### ✅ 阶段五验收标准\n完整跑通一次「收集吐槽 → ima 提炼决策 → CodeBuddy 平滑改代码 → EdgeOne 重新上线 → 回访提建议的朋友」闭环。之后每周重复一次这个飞轮即可。\n\n---\n\n## 阶段 6（附录）：纯小白高频黑话大白话对照表（随时查阅）\n\n| 你可能会看到的词 | 一句话大白话解释 |\n| :--- | :--- |\n| **MVP（最小可行产品）** | 先做出能开能跑的「毛坯房 / 滑板车」，确认有人爱坐，再慢慢装修成「精装房 / 小汽车」。 |\n| **PRD（产品需求文档）** | 给 AI 看的「施工图纸」，写清楚页面上有几个按钮、点完发生什么，防止 AI 自由发挥跑偏。 |\n| **HTML（`index.html`）** | 网页的本体文件。把它想成一张万能画纸，里面既画了界面长相、又写了按钮逻辑，双击就能用浏览器打开。 |\n| **LocalStorage（本地存储）** | 浏览器自带的小抽屉。你存在里面的东西只留在当前这台手机/电脑的浏览器里，别人看不到，但清理浏览器缓存会清空它。 |\n| **JSON** | 一种电脑用来记账的纯文本格式。我们用它来做「数据备份文件」，看起来像带大括号的文字清单。 |\n| **F12 / Console（控制台）** | 浏览器的「后台体检仪」。网页白屏时按 `F12` 点 `Console`，里面的红字就是医生开出的故障诊断书。 |\n| **部署（Deploy）** | 把原本只存在你电脑桌面文件夹里的网页，搬到全天 24 小时开机的云端电脑上，变成任何人都能点开的网址。 |\n| **HTTPS** | 网址开头带一把小锁的安全协议。没有小锁的网址发进微信，容易被提示风险或拦截。 |\n| **缓存（Cache）** | 微信或浏览器为了打开更快，把旧版本网页偷偷存在手机里了；更新后看不到新版，在网址后面加 `?v=2` 就能绕开它。 |\n| **API Key** | 调用收费 AI 大脑的「银行卡密码」，绝对不能直接写在前端网页代码里，否则别人按 F12 就能偷走刷你的额度。 |\n";
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast("提示词已复制到剪贴板！")).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); showToast("提示词已复制到剪贴板！"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function esc(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function inlineFormat(s) {
+  const codeSlots = [];
+  let out = esc(s).replace(/`([^`]+)`/g, (_, c) => {
+    const token = `\x00CODE${codeSlots.length}\x00`;
+    codeSlots.push(`<code>${c}</code>`);
+    return token;
+  });
+  out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  out = out.replace(/\x00CODE(\d+)\x00/g, (_, idx) => codeSlots[Number(idx)]);
+  return out;
+}
+
+function stripInlineMd(s) {
+  return s.replace(/`([^`]+)`/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").trim();
+}
+
+function matchListLine(line) {
+  const m = line.match(/^(\s*)([*-]|\d+\.)\s+(.*)$/);
+  if (!m) return null;
+  return {
+    indent: m[1].replace(/\t/g, "  ").length,
+    ordered: /^\d+\.$/.test(m[2]),
+    content: m[3]
+  };
+}
+
+function parseList(lines, startIdx) {
+  const first = matchListLine(lines[startIdx]);
+  const baseIndent = first.indent;
+  const isOrdered = first.ordered;
+  const tag = isOrdered ? "ol" : "ul";
+  let out = `<${tag}>`;
+  let i = startIdx;
+  let openLi = false;
+
+  while (i < lines.length) {
+    const item = matchListLine(lines[i]);
+    if (!item) break;
+    if (item.indent < baseIndent) break;
+    if (item.indent > baseIndent) {
+      const sub = parseList(lines, i);
+      if (!openLi) { out += "<li>"; openLi = true; }
+      out += sub.html;
+      i = sub.nextIdx;
+      continue;
+    }
+    if (item.ordered !== isOrdered) break;
+    if (openLi) out += "</li>";
+    out += `<li>${inlineFormat(item.content)}`;
+    openLi = true;
+    i++;
+  }
+  if (openLi) out += "</li>";
+  out += `</${tag}>`;
+  return { html: out, nextIdx: i };
+}
+
+function parseMarkdownBlocks(lines, ctx) {
+  let html = "";
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    // Fenced code block
+    if (line.trim().startsWith("```")) {
+      const buf = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+        buf.push(lines[i]);
+        i++;
+      }
+      i++; // skip closing ```
+      const rawCode = buf.join("\n");
+      const id = ctx.codeStore.length;
+      ctx.codeStore.push(rawCode);
+      html += `<div class="prompt-block"><div class="prompt-block-head"><span>✨ 可直接复制内容 / 提示词</span><button class="copy-btn" data-code-id="${id}">📋 一键复制</button></div><pre>${esc(rawCode)}</pre></div>`;
+      continue;
+    }
+
+    // Horizontal rule
+    if (/^---+$/.test(line.trim())) {
+      html += "<hr />";
+      i++;
+      continue;
+    }
+
+    // Headings
+    const hm = line.match(/^(#{1,4})\s+(.*)$/);
+    if (hm) {
+      const lvl = hm[1].length;
+      let idAttr = "";
+      if (!ctx.inBlockquote && (lvl === 2 || lvl === 3)) {
+        const secId = `md-sec-${ctx.tocItems.length}`;
+        ctx.tocItems.push({ id: secId, lvl, text: stripInlineMd(hm[2]) });
+        idAttr = ` id="${secId}"`;
+      }
+      html += `<h${lvl}${idAttr}>${inlineFormat(hm[2])}</h${lvl}>`;
+      i++;
+      continue;
+    }
+
+    // Blockquote (recursively parsed so lists & paragraphs inside quotes render properly)
+    if (line.trim().startsWith(">")) {
+      const qbuf = [];
+      while (i < lines.length && lines[i].trim().startsWith(">")) {
+        qbuf.push(lines[i].replace(/^\s*>\s?/, ""));
+        i++;
+      }
+      const innerHtml = parseMarkdownBlocks(qbuf, {
+        codeStore: ctx.codeStore,
+        tocItems: ctx.tocItems,
+        inBlockquote: true
+      });
+      html += `<blockquote>${innerHtml}</blockquote>`;
+      continue;
+    }
+
+    // Table
+    if (line.includes("|") && i + 1 < lines.length && /^\s*\|?[\s:-]+\|/.test(lines[i + 1])) {
+      const parseRow = r => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+      const headers = parseRow(line);
+      i += 2; // skip header & separator
+      let tbl = "<table><thead><tr>" + headers.map(h => `<th>${inlineFormat(h)}</th>`).join("") + "</tr></thead><tbody>";
+      while (i < lines.length && lines[i].includes("|") && lines[i].trim() !== "") {
+        const cols = parseRow(lines[i]);
+        tbl += "<tr>" + cols.map(c => `<td>${inlineFormat(c)}</td>`).join("") + "</tr>";
+        i++;
+      }
+      tbl += "</tbody></table>";
+      html += tbl;
+      continue;
+    }
+
+    // Ordered or Unordered list (supports arbitrary nested indentation)
+    if (matchListLine(line)) {
+      const listRes = parseList(lines, i);
+      html += listRes.html;
+      i = listRes.nextIdx;
+      continue;
+    }
+
+    // Empty line
+    if (line.trim() === "") {
+      i++;
+      continue;
+    }
+
+    // Paragraph
+    const pbuf = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() !== "" &&
+      !lines[i].trim().startsWith("#") &&
+      !lines[i].trim().startsWith(">") &&
+      !lines[i].trim().startsWith("```") &&
+      !/^---+$/.test(lines[i].trim()) &&
+      !matchListLine(lines[i])
+    ) {
+      pbuf.push(lines[i]);
+      i++;
+    }
+    html += `<p>${inlineFormat(pbuf.join(" "))}</p>`;
+  }
+
+  return html;
+}
+
+function renderMarkdown(md) {
+  const lines = md.replace(/\r\n/g, "\n").split("\n");
+  const ctx = { codeStore: [], tocItems: [], inBlockquote: false };
+  const html = parseMarkdownBlocks(lines, ctx);
+
+  const target = document.getElementById("mdTarget");
+  target.innerHTML = html;
+  target.querySelectorAll(".copy-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.getAttribute("data-code-id"));
+      copyText(ctx.codeStore[idx]);
+    });
+  });
+
+  const tocEl = document.getElementById("mdToc");
+  let tocHtml = '<div class="toc-title">📑 章节快速导航</div>';
+  ctx.tocItems.forEach((item, idx) => {
+    tocHtml += `<a class="toc-link lvl-${item.lvl}${idx === 0 ? " active" : ""}" href="#${item.id}" data-target="${item.id}">${esc(item.text)}</a>`;
+  });
+  tocEl.innerHTML = tocHtml;
+  tocEl.querySelectorAll(".toc-link").forEach(link => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      const sec = document.getElementById(link.getAttribute("data-target"));
+      if (sec) {
+        sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      if (window.innerWidth <= 820) {
+        tocEl.classList.add("collapsed");
+      }
+    });
+  });
+}
+
+let currentGuideKey = null;
+const modal = document.getElementById("readerModal");
+const modalTitleEl = document.getElementById("readerModalTitle");
+const modalDownloadEl = document.getElementById("readerDownloadLink");
+
+const GOOGLE_MD = "# Google AI 纯零基础从 0 到 1 保姆级实战手册\n\n> **适用人群**：从未做过产品开发、从未写过代码、也从未用过任何 AI 工具的纯新手。  \n> **阅读方式**：不需要一次性背下来。你只需要按「第 0 阶段 → 阶段 5」的顺序，做到哪一步就复制哪一步的提示词，对照每阶段的**《独居冰箱食材防过期小助手》示范成品**检查自己是否做对了。\n\n---\n\n## 文档导读与 Google AI 全景工具清单（5 大工具 + 配套）\n\n用 Google AI 工具链从 0 到 1 做第一个产品，最大特点是**全网页端操作、免装本地编程软件**，研发与预览阶段全免费。先搞清楚 5 个核心工具各自管什么：\n\n| 开发阶段 | 工具名称 | 访问地址 | 一句话说明它是干嘛的 |\n| :--- | :--- | :--- | :--- |\n| **启蒙 / 调研 / PRD / 挑刺** | **Gemini** | `https://gemini.google.com` | 你的「产品合伙人 + 导师」，用 Deep Research 搜全网调研、Canvas 写需求、看截图挑刺 |\n| **资料库 / 决策大脑** | **NotebookLM** | `https://notebooklm.google.com` | 你的「项目档案馆」，把调研报告、用户吐槽存进去，防止 AI 聊着聊着忘掉初衷 |\n| **画界面原型** | **Google Stitch** | `https://stitch.withgoogle.com` | 零基础画界面工具，打字或传手绘草图就能生成高颜值网页界面并导出代码 |\n| **写代码 / 做产品（路线 A）** | **Google AI Studio** | `https://aistudio.google.com` | 左侧 `Build` 模式，用大白话对话就能把原型变成真正能运行的网页应用 |\n| **全栈应用（路线 B 进阶）** | **Firebase Studio** | `https://studio.firebase.google.com` | 以后需要「用户注册登录 + 云端存数据」时才用到的进阶全栈工具 |\n| **上线托管 / 收集反馈** | **GitHub + Cloudflare Pages / 飞书或腾讯问卷** | `https://pages.cloudflare.com` / `https://wj.qq.com` | 免外币卡把网页变成国内微信也能秒开的公网链接，并用 4 题问卷收反馈 |\n\n---\n\n## 第 0 阶段：AI 使用启蒙、选品避坑与起跑准备（第 0 天）\n\n### 1. 纯新手用 AI 的 4 条保命常识\n\n1. **一件事一个新对话（独立对话原则）**：不要在同一个聊天框里既问「周末去哪玩」、又做「竞品调研」、又写「产品文档」。每换一个大步骤，就点一次左上角「新建对话（New chat）」，否则 AI 会被前面无关的话带偏。\n2. **随时可以截图发给 AI**：遇到看不懂的英文按钮、页面错位、报错红字，直接用系统或微信截图工具截下来，粘贴（`Ctrl + V`）发进对话框，比你用文字描述 10 分钟更管用。\n3. **AI 会「一本正经胡说八道」（幻觉）**：调研数据、竞品收费标准一定要自己点开它附带的参考链接看一眼，或者自己去应用商店/小红书搜一下确认，不要 100% 盲信。\n4. **听不懂立刻打断**：只要 AI 回复里开始出现一堆英文缩写和开发黑话，立刻打断它发一句：**「说人话，用生活里的例子给我解释一遍，告诉我鼠标具体点哪里。」**\n\n### 2. 案例：新手选品红黑榜（千万别选错题）\n\n第 1 个产品只求「**1 周内做出一个能发给朋友点的真东西**」。请对照下表检查你的点子：\n\n| 类别 | 案例 | 为什么适合 / 为什么千万别碰？ |\n| :--- | :--- | :--- |\n| 🟢 **绿灯必成** | **独居冰箱食材防过期小助手** | 一个人打开网页就能记录和查看，不需要别人注册，逻辑清晰。 |\n| 🟢 **绿灯必成** | **极简吃药 / 喝水打卡器** | 每天点一下打卡、看连续天数，单机就能跑通，极易获得成就感。 |\n| 🟢 **绿灯必成** | **出行行李防漏清单** | 选好出差/旅游天数自动生成勾选列表，实用且没有复杂后端逻辑。 |\n| 🟢 **绿灯必成** | **个人读书金句卡片生成器** | 输入文字和作者，一键生成好看的图片保存发朋友圈，纯前端就能做得很惊艳。 |\n| 🟡 **进阶路线 B** | **室友/情侣共享记账本** | 需要多台手机登录同步同一份数据，跑通第 1 个纯前端作品后再用 Firebase Studio 挑战。 |\n| 🔴 **红灯翻车** | **二手闲置交易 / 陌生人交友社区** | 涉及多用户发帖、私聊、内容审核，没有真人用户就是空城，新手必卡死。 |\n| 🔴 **红灯翻车** | **带微信/支付宝收款的卖课网站** | 接入在线收款需要营业执照、企业资质、服务器回调验证，纯个人零基础走不通。 |\n| 🔴 **红灯翻车** | **自动抓取淘宝/小红书数据的爬虫工具** | 涉及反爬虫封号和法律合规风险，AI 生成的脚本基本跑不通。 |\n| 🔴 **红灯翻车** | **需要实时音视频或微信自动发消息的工具** | 强依赖第三方平台未开放权限，极易封号且技术门槛极高。 |\n\n### 3. 避坑排雷卡：网络、额度、绑卡与国内访问准备\n\n动手前花 3 分钟确认 4 件事，避免做到最后上线时被卡死：\n1. **研发环境前提**：使用 Gemini / NotebookLM / Stitch / AI Studio 需要稳定的 Google 账号与可正常访问 Google 服务的网络环境（建议电脑端使用 Chrome 浏览器登录同一个 Google 账号）。\n2. **免费额度与绑卡边界**：研发调试全免费免绑卡；Gemini Deep Research 免费版每日/每月有次数限制，建议集中用于关键立项调研。AI Studio 一键部署到 Cloud Run 需要绑定外币信用卡开通结算，**无外币卡新手完全不用慌**——走「AI Studio 同步 GitHub → 免费托管 Cloudflare Pages」即可全程零绑卡上线。\n3. **国内访问排雷（非常重要）**：如果你做出来的工具要发到国内微信群或小红书，**Cloud Run 默认的 `*.run.app` 域名、Vercel 默认的 `*.vercel.app` 域名以及 Google Forms 在国内大多数普通手机网络下打不开**。面向国内用户时，托管优先用 **Cloudflare Pages**（或绑定自有域名），反馈问卷直接用**飞书表单**或**腾讯问卷**。\n4. **新手铁律**：第 1 个产品强烈建议只走「**路线 A（纯前端工具）**」，跑通完整 `0 → 1` 闭环后再挑战路线 B 全栈。\n\n### 4. 新手导师开场设定（防术语轰炸）\n\n打开 **Gemini**（`https://gemini.google.com`）新建对话，第一条先复制发送下面这段话：\n\n```text\n✨ 提示词 0.1｜Gemini「新手导师防术语轰炸」开场设定\n\n你现在是我的专属产品合伙人兼技术导师。我没有任何产品开发和编程经验，也是第一次使用 Google AI。\n接下来请你全程遵守 3 条规则和我沟通：\n1. 全部用大白话表达，避免堆砌专业缩写；如果必须提到专业词，请用生活例子解释。\n2. 每次只给我 1-3 个明确可执行的小动作，并告诉我具体在网页上点哪里。\n3. 主动帮我做减法、砍掉复杂功能，确保我能最快做出第一版可用的最小产品（MVP）。\n如果明白了，请回复「准备就绪」，接下来我把想法发给你。\n```\n\n---\n\n## 阶段 1：调研与立项（验证值不值得做｜第 1～2 天）\n\n### 1.1 想法聚焦：把模糊点子缩成 1 个具体场景（Gemini）\n\n不要一上来就想做「全能生活管家」，先把脑中原始点子倒给 Gemini，锁定 **1 类人群的 1 个痛点**。\n\n```text\n✨ 提示词 1.1｜聚焦极简切入点（发给 Gemini）\n\n我有一个初步的产品想法：【填写你的原始想法，例如：帮独居上班族记录冰箱食材保质期，避免放过期浪费】。\n我没有任何开发经验，想先做一个极简网页小工具。请帮我分析：\n1. 对这个痛点感受最深的 3 类具体人群分别是谁？\n2. 他们在什么具体生活瞬间最需要这个工具？\n3. 如果我第一版只做 1 个核心功能，最适合零基础新手切入的场景是哪一个？请给出理由。\n```\n\n### 1.2 全网深度竞品与痛点调研（Gemini Deep Research）\n\n**操作动作**：在 Gemini 输入框下方点击开启 **Deep Research** 模式，发送下面提示词，等待 AI 自动检索全网并生成结构化深度报告（约 2～5 分钟）。\n\n```text\n✨ 提示词 1.2｜Deep Research 市场与竞品调研（发给 Gemini）\n\n请帮我做一次完整的市场与竞品调研。我想做的产品方向是：【填写上一步确定的目标人群与场景】。\n请重点全网搜索并整理：\n1. 市面上最常见的 5 款类似工具/App/小程序，分别主打什么功能、怎么收费？\n2. 从真实用户评价和社区吐槽中，总结大家对现有产品最不满的 5 个痛点（例如太复杂、广告多、收费贵等）。\n3. 如果我作为一个零基础个人开发者，只做 1 个极简功能实现差异化，最有机会的切入点是什么？\n请用「对比表格 + 通俗大白话结论」输出。\n```\n\n### 1.3 搭建项目资料库并敲定立项结论（NotebookLM 手把手 4 步）\n\n不要只看 AI 自己搜的报告，建议去**应用商店（App Store / 酷安）找 2 个同类热门 App 的 1～3 星差评**，或者去**小红书/知乎搜「XX 太难用 / 避雷」**，复制几条真实吐槽一起放进 **NotebookLM**：\n1. 打开 `https://notebooklm.google.com`，点击 **「Create new notebook（新建笔记本）」**，起名《我的第 1 个产品项目》。\n2. 把上一步的 Deep Research 报告（点右上角导出到 Google Docs，或直接复制文字选「Copied text」粘贴）作为第一个资料源导入。\n3. 再把你网上搜到的用户真实吐槽文字粘贴为第二个资料源导入。\n4. 在下方输入框发送下面提示词：\n\n```text\n✨ 提示词 1.3｜基于资料生成一页纸立项结论（发给 NotebookLM）\n\n请严格基于我上传的这些调研资料回答以下问题：\n1. 哪一个痛点被用户反复提到，但现有产品解决得最差？\n2. 如果我要在 1 周内做出最小可用版本（MVP），哪 1 个功能是必须有的？哪些功能第一版绝对不要做？\n3. 请帮我整理一份不超过 300 字的《一页纸立项结论》，固定包含 4 项：目标用户、核心痛点、一句话解决方案、第一版明确不做什么。\n```\n\n### 1.4 真人快速验证与红海止损决策（防 AI 闭门造车）\n\nAI 经常会“迎合”你的想法，把一个伪需求夸得很有前景。写代码前请花 15 分钟做这两件事：\n1. **找 3～5 个符合目标人群的朋友聊 5 分钟**：不要问「我做个这个你用不用」（对方通常会客气说好），而是问：**「你最近一次遇到这个问题是什么时候？当时怎么解决的？烦在哪里？」**\n2. **红海 / 伪需求止损 3 分支**：\n   - **分支 A（大厂免费工具已极好，且你找不到更轻的切入点）** → 果断换题（只亏半天，比做完没人用划算 100 倍）。\n   - **分支 B（竞品都要下载 App、强制注册、广告多）** → 你的差异化就是「免下载、免登录、打开网页 3 秒记完就走」。\n   - **分支 C（你自己每天都急需这个工具）** → 当成个人定制小工具继续做，至少你自己一定是第 1 个高频真实用户。\n\n---\n\n### 📌 阶段一示范成品：《冰箱小助手》一页纸立项结论\n\n> **原始模糊想法**：我想做个管家里东西、避免买重和过期的工具。  \n> **聚焦后的场景**：独居上班族周末逛超市买了一堆菜和酸奶塞进冰箱，周三晚上做饭时才发现酸奶过期了、生菜烂在最底层。  \n>\n> **《一页纸立项结论》示范成品（约 260 字）**：\n> * **目标用户**：经常周末采购、记不住冰箱里还有什么快过期食材的独居上班族。\n> * **核心痛点**：现有记账/库存 App 需要注册、字段太多（还要填价格、重量、购买渠道），打开 3 次就嫌麻烦放弃了。\n> * **一句话解决方案**：一个免登录、打开手机网页就能用的极简清单——点一下「+ 记一个」，填名字和点一下「3天/7天/1个月后过期」快捷按钮，首页用绿/黄/红颜色一眼看出今晚该先吃哪样。\n> * **第一版明确不做什么**：不做扫码识别条形码、不做拍照 AI 识别、不做账号登录和云同步、不做菜谱推荐、不做多人共享。\n\n#### ✅ 阶段一验收标准（交付物）\n手里有 1 份完整调研报告 + 1 份 300 字以内的《一页纸立项结论》，且找至少 3 位真人确认过痛点存在，能用 1 句话对朋友讲清楚「给谁用、解决什么问题、第一版明确不做什么」。\n\n---\n\n## 阶段 2：需求与原型设计（变成可点击界面｜第 3～4 天）\n\n### 2.1 撰写极简产品需求文档（Gemini Canvas）\n\n打开 Gemini 新建对话，在输入框下方或工具栏开启 **Canvas** 协同编辑模式，把《一页纸立项结论》贴进去。生成后不满意的段落可以直接选中局部重写。注意把**修改/删除/筛选**等基础交互写清楚，避免后续返工。\n\n```text\n✨ 提示词 2.1｜生成给 AI 看的极简 PRD（发给 Gemini Canvas）\n\n基于以下立项结论：\n【粘贴你的 300 字一页纸立项结论】\n\n请帮我写一份专门用于后续喂给 AI 生成代码的《极简产品需求文档（MVP 版）》。\n严格限制：总页面数控制在 1-3 个页面以内。\n请按以下结构输出：\n1. 核心使用路径：按「打开页面 → 执行核心操作 → 看到结果」写成 3-5 步流水账。\n2. 页面元素清单：每个页面上分别有哪些文字、输入框、按钮、列表卡片（含「编辑/删除」及删除二次确认等基础交互）。\n3. 数据存储说明：需要帮用户记住哪几个字段（例如名称、日期、状态）。\n4. 边界与异常：如果用户什么都没填就点保存、或者列表为空时，页面应该显示什么提示语。\n请用清晰、无歧义的大白话描述。\n```\n\n### 2.2 自动生成高颜值界面与可点击原型（Google Stitch）\n\n**操作动作**：\n1. 打开 `https://stitch.withgoogle.com`，选择 **Web** 或 **Mobile**（手机端优先）模式，输入下面提示词（也可以在纸上画个草图拍照上传）。\n2. 几秒生成现代 UI 界面后，点击界面上的播放/预览按钮体验跳转。\n3. 满意后**同时保存两样东西**：① **界面截图**（每页截 1 张）；② **导出的 HTML/CSS 代码（Export）**——如果导出的是多个页面的代码压缩包，用记事本打开里面的 `.html` 文件，下一步一起喂给 AI Studio，界面还原度翻倍。\n\n```text\n✨ 提示词 2.2｜Stitch 界面原型生成指令（发给 Google Stitch）\n\n请为【产品名称，例如：冰箱食材防过期小助手】设计一套清爽现代的移动优先网页界面，共【2】个页面：\n- 页面 1（主清单页）：顶部是简洁标题和醒目的「+ 记一个」按钮，上方有「即将过期提醒」摘要卡片，下方是按剩余天数排序的列表卡片，用绿/黄/红标签区分新鲜、临期和已过期状态。\n- 页面 2（快速录入页/弹窗）：包含名称输入框、常用分类快捷标签、保质期日期选择（附带「3天后 / 7天后 / 1个月后」快捷按钮）和底部大号保存按钮。\n视觉风格：极简干净、暖白底色配清新主色调、大圆角卡片、留白充足、重点文字清晰易读，界面文案使用简体中文。\n```\n\n### 2.3 原型可用性挑刺、修订闭环与需求冻结（Gemini）\n\n把 Stitch 生成的界面截图发给 Gemini，让它扮演第一次打开产品的「小白用户」挑刺。**注意闭环动作**：拿到最关键的 3 条修改建议后，先在 Stitch 里微调界面（或同步修改 PRD 里的对应文字），确保**原型图和 PRD 完全一致**，然后正式**冻结需求**：记下「第一版就长这样，接下来不再随便加新页面」。\n\n```text\n✨ 提示词 2.3｜小白用户视角原型体检（发给 Gemini + 上传原型截图）\n\n这是我刚生成的第 1 版产品界面原型截图【上传截图】。\n请你完全站在一个「第一次打开它、只有 10 秒耐心」的普通用户视角帮我挑刺：\n1. 第一眼看过去，我能瞬间明白这个工具是干嘛的吗？如果不能，标题和引导语该怎么改？\n2. 哪个按钮或操作步骤会让我犹豫「点这里会发生什么」？\n3. 画面里有哪些元素是多余的、可以直接删掉让界面更干净的？\n请只给我最关键的 3 条修改建议。\n```\n\n---\n\n### 📌 阶段二示范成品：《冰箱小助手》极简 MVP PRD\n\n> **《独居冰箱食材防过期小助手》极简 MVP PRD 示范**：\n> 1. **核心使用路径**：打开网页看到按剩余天数从少到多排好的食材列表 → 点右上角醒目的「+ 记一个」弹出录入框 → 输入食材名（如“鲜牛奶”）、点一下快捷保质期按钮「7天后」、点「保存」 → 弹窗关闭，主列表立刻多出一张“鲜牛奶 · 剩 7 天”的绿色卡片。\n> 2. **页面元素清单**：\n>    * **主界面**：顶部标题“冰箱小管家” + 副标题“先吃快过期的，不浪费每一口”；上方 1 张“即将过期提醒”摘要卡片；右上角「+ 记一个」主按钮；下方食材列表卡片（含名称、到期日期、绿/黄/红状态标签、右侧「已吃掉」和「删除」小按钮，点删除弹出二次确认）；底部折叠区「已吃掉的食材」。\n>    * **录入弹窗**：食材名称输入框；3 个快捷保质期按钮（3 天后 / 7 天后 / 1 个月后）+ 日期选择器；底部大号「保存」按钮与「取消」按钮。\n> 3. **数据存储说明**：每条记录记住 4 个字段：唯一编号（id）、食材名称（name）、到期日期（expireDate）、是否已吃掉（done）。\n> 4. **边界与异常**：什么都没填点保存时，按钮下方出现红色小字提示“请先写下食材名称哦”；列表为空时，中间显示大字提示“冰箱空空如也，点右上角记下第一样食材吧”。\n>\n> *(挑刺修订记录：Gemini 体检指出主界面上方同时放“总数量”和“临期数量”两张卡片太挤、右下角还多了一个“分享好友”空按钮，按建议删掉多余卡片和空按钮，只保留“即将过期提醒”摘要卡片。)*\n\n#### ✅ 阶段二验收标准（交付物）\n确认定稿且图文一致的《极简 PRD》（≤ 2 页）+ 1 套经过挑刺修订、看着顺眼的界面原型截图与导出 HTML/CSS 代码。\n\n---\n\n## 阶段 3：技术方案与研发（对话生成真产品｜第 5～7 天）\n\n### 3.1 技术路线二选一（含 API Key 架构红线）\n\n* **路线 A（零基础第 1 版强烈推荐）**：无需账号登录、浏览器 `LocalStorage` 本地存数据 + **「导出 JSON 文件 + 一键复制文本备份口令」双备份** → 使用 **Google AI Studio (Build 模式)**。\n* **路线 B（进阶全栈）**：需要用户注册登录、多台设备云同步数据 → 使用 **Firebase Studio**（上线前务必完成 3.6 安全与后台配置检查）。\n* **⚠️ 架构红线提醒**：如果你的产品本身需要**调用 Gemini API**（比如在网页里让用户的输入实时调用大模型生成内容），纯静态网页无法隐藏 API Key，**绝不能**只做纯前端静态托管，必须走 **Cloud Run / Firebase Functions / Cloudflare Workers** 后端代理，或者做成「由用户自己填入自己的 API Key（BYOK）」模式。\n\n### 3.2 AI Studio (Build) 首次开荒手把手导览与首轮构建\n\n纯新手第一次打开全英文的 `aistudio.google.com` 容易找不到地方，按下面 **4 步**点鼠标：\n1. 用 Chrome 打开 `https://aistudio.google.com`，用 Google 账号登录，首次进入勾选同意条款（Terms of Service）。\n2. 在页面**左侧菜单栏**找到并点击 **`Build`**（如果没看到左侧栏，点左上角菜单图标展开）。\n3. 在下方对话框里，点击 **`+` 号** 上传你第 2 阶段保存的 **Stitch 原型截图**；如果导出了 Stitch 的 HTML/CSS 代码，用记事本打开复制贴进提示词末尾作为参考。\n4. 发送下面提示词，等待几十秒，直接在右侧实时预览窗口里点击体验。*(小贴士：如果你不想折腾 GitHub，只想把网页拖进静态托管秒上线，可以在提示词实现要求里加上「请生成单个纯 HTML 文件，不依赖 npm 构建」。)*\n\n```text\n✨ 提示词 3.1｜MVP 首次完整构建指令（发给 AI Studio Build / Firebase Studio）\n\n请帮我开发一个可以直接在浏览器中运行、同时完美适配手机竖屏和电脑屏幕的网页应用。\n【需求文档】：\n【粘贴第 2 阶段定稿的极简 PRD】\n\n【实现要求】：\n1. 界面风格与布局请高度参考我上传的原型图（及附带的 Stitch 导出代码，清爽极简、移动端大按钮好点击）。\n2. 数据持久化：请默认使用浏览器本地存储（LocalStorage）保存用户数据，刷新页面后数据不能丢失。【若使用 Firebase Studio 改为：请帮我配置 Firebase 用户登录和 Firestore 云端数据库保存数据】\n3. 首次打开体验：请预置 3 条贴近生活的示例数据，方便我立刻看到效果，并支持用户一键清空或删除。\n4. 防止连续误点重复提交：点击「保存」按钮后立刻关闭弹窗，防止手抖连点生成两条一模一样的数据。\n5. 全部界面文字、按钮、空状态提示和报错提醒均使用自然流畅的简体中文。\n6. 数据防丢失双备份（路线 A 必填）：请在页面右上角或设置区内置两套备份功能：①「导出数据备份（JSON 文件）」与「导入恢复」；②「一键复制备份口令（纯文本）」与「粘贴口令恢复」（专门防止微信内置浏览器拦截文件下载时，用户也能靠复制粘贴保存数据）。\n请严格按需求先跑通核心流程，不要擅自添加多余的复杂功能。\n```\n\n### 3.3 小步微调铁律 + 正反提示词对比\n\n**铁律**：切忌一次提 10 个修改需求导致代码改乱！永远**一次只改 1 个小点**，确认右侧预览没问题后再提下一条。\n\n| 对比维度 | ❌ 烂提示词（必改崩） | ✅ 好提示词（稳准狠） |\n| :--- | :--- | :--- |\n| **写法** | “这个列表看着不够高级，帮我改成日历视图，顺便加上分类筛选、过期提醒和夜间模式。” | “当前版本运行正常，请只改动 1 个小地方：在主列表上方增加「全部 / 临期」两个筛选标签，点击「临期」时只显示已过期和 3 天内临期卡片。不要破坏原有布局和保存逻辑。” |\n| **后果** | AI 同时改 5 个模块，旧的保存按钮突然失效。 | AI 只改过滤展示那一小段代码，出错也一眼能恢复。 |\n\n```text\n✨ 提示词 3.2｜防改乱的精准局部修改（发给 AI Studio / Firebase Studio）\n\n当前版本运行正常，我现在只需要做 1 个具体优化：\n【描述你想改的 1 个点，例如：在每条记录卡片右侧加一个「已完成」勾选按钮，点击后把该条移到底部的「已处理」折叠区，而不是直接永久删除】。\n重要要求：请只改动与这个小功能相关的代码，完全保留其他已经正常的页面布局、配色、本地存储和备份逻辑，不要破坏原有功能。\n```\n\n### 3.4 里程碑存档与回滚（防多轮改崩）\n\n连续对话修改超过 10～15 轮后，AI 很容易「修好 B 却改坏 A」。养成 3 个保命习惯：\n1. **每次满意立刻存档**：在 AI Studio 右上角点击 **下载 ZIP（Download）** 存到电脑桌面并按版本号改名（如 `v0.1-能保存了.zip`），或者点击 **同步到 GitHub（Save to GitHub）**。\n2. **用界面版本历史回退**：AI Studio / Firebase Studio 的对话里通常有 Checkpoint / Restore（恢复到该轮次）按钮；如果发现改崩了，直接点上一正常轮次的恢复按钮，或者重新上传正常的 ZIP 恢复。\n3. **同一 Bug 连修 3 次仍报错 = 立刻停手**：不要硬刚第 4 次，立刻回退到上一正常版本，再新开对话重新清晰描述需求。\n\n```text\n✨ 提示词 3.3｜改崩时的优雅回退重构指令（发给 AI Studio / Firebase Studio）\n\n刚才连续修改后，页面出现了新问题/原有功能被破坏了，我们不要继续打补丁了。\n请帮我做一次干净的回退与整理：\n1. 先用 2 句大白话说明刚才的改动为什么破坏了原有功能；\n2. 撤销刚才导致异常的逻辑，恢复到核心主流程完全正常的稳定状态；\n3. 确认恢复正常后，再告诉我如果想实现【一句话重述刚才想加的小功能】，最稳妥、不伤及旧功能的实现方案是什么，等我确认后再动手改。\n```\n\n### 3.5 遇到报错 / 白屏时的急救处理（含 `F12` 抓红字）\n\n很多时候网页白屏或按钮点不动，**页面上没有任何文字提示**。按下面 3 步抓出隐藏报错：\n1. 在预览窗口或浏览器页面右键 → 点最下面的 **「检查（Inspect）」**（或按 `F12`）。\n2. 在弹出的面板顶部点击 **`Console`（控制台）** 标签。\n3. 复制里面的**红色英文报错**（或直接截图），连同下面提示词发给 AI：\n\n```text\n✨ 提示词 3.4｜零基础修 Bug 急救指令（发给 AI Studio / Firebase Studio）\n\n刚才操作时页面出错了，我完全不懂代码，以下是具体现象和报错信息：\n- 我做了什么操作：【例如：我填写完表单点击「保存」按钮】\n- 实际发生的现象：【例如：页面变白屏 / 按钮点了没反应 / 弹出红字报错】\n- 报错文字或截图：【直接粘贴控制台红字报错或上传截图】\n请你：1) 先用 1 句大白话告诉我大概是哪里出了问题；2) 直接帮我彻底修复，并确保不破坏其他正常功能。\n```\n\n### 3.6 上线前安全与成本三件套（仅调用 AI API 或路线 B 必做）\n\n> **注意**：如果你走的是纯前端单机工具（路线 A 且没调 Gemini API），**可跳过 3.6**。只要产品调用了 Gemini API 或走了路线 B，上线公网前必须做这 3 项检查：\n\n```text\n✨ 提示词 3.5｜安全自检、权限规则与防刷账单加固（发给 AI Studio / Firebase Studio）\n\n我准备把这个应用部署到公网给陌生人试用，我完全不懂后端安全，请帮我做一次全面的上线前安全与成本体检：\n1. 【若产品调用了 Gemini API】：检查代码中是否把 API Key 暴露在前端；如果有，请教我改用后端代理（如 Cloud Run / Firebase Functions）或改成用户自填 Key（BYOK），并加上「今日免费体验次数已用完」的限流提示，避免被恶意刷爆额度。\n2. 【若使用了 Firebase 登录与 Firestore】：帮我生成安全的 Firestore Security Rules（仅允许登录用户读写自己的数据，禁止测试模式全开放），并用大白话告诉我上线后在 Firebase Console 哪里把公网域名加入 Authorized Domains（授权域名）。\n3. 【防意外账单】：给我 3 步极简操作清单，教我在 Google Cloud Console 设置 1 美元预算提醒（Budget Alert）和配额上限。\n```\n\n---\n\n### 📌 阶段三示范成品：3 个高频翻车急救实录\n\n* **翻车实录 A（点击保存页面变白屏）**\n  * **现象**：填好“牛奶”点保存，右侧预览区瞬间变白。\n  * **操作**：在预览区右键 → 点 Inspect → 点 Console，看到红字 `Uncaught TypeError: Cannot read properties of undefined (reading 'localeCompare')`。\n  * **处理**：复制红字贴进 **提示词 3.4** → AI 用大白话解释「有一条示例数据缺少日期字段，排序时直接比较就卡死了」并自动加上空值兼容，1 轮修好。\n* **翻车实录 B（微信里点「导出 JSON 文件」没反应）**\n  * **现象**：电脑上点导出能下载文件，发到微信里点导出却毫无反应。\n  * **处理**：这是微信内置浏览器拦截文件下载的正常限制。依靠 3.2 内置的「一键复制备份口令（纯文本）」，用户在微信里点一下就能复制文本存到聊天记录，随时可粘贴恢复。\n* **翻车实录 C（连续改到第 12 轮越修越乱）**\n  * **现象**：想加批量删除，结果改完后连编辑也打不开了，修两次又冒新红字。\n  * **处理**：果断停手，点击 AI Studio 版本历史恢复到第 10 轮正常节点（或重新上传刚才保存的 `v0.2.zip`），新开对话重新提需求。\n\n#### ✅ 阶段三验收标准（交付物）\n1. 在实时预览窗口中，核心功能 100% 走通、无报错、刷新页面数据保留、切到手机宽度排版不挤压错位；\n2. 已保存一份本地 ZIP 备份或已同步 GitHub；\n3. 路线 A 亲手测通「一键复制备份口令 → 清空数据 → 粘贴口令恢复」完整流程。\n\n---\n\n## 阶段 4：测试上线（发公网链接给别人用｜第 8～9 天）\n\n### 4.1 生成新手上线前自测清单（Gemini）\n\n```text\n✨ 提示词 4.1｜生成 10 项上线必查自测清单（发给 Gemini）\n\n我已经做出了第一版网页产品，核心功能如下：【用 3-5 句话列出你的功能】。\n我从未做过软件测试，请帮我生成一份《上线前 10 项必查自测清单》，重点覆盖：\n1. 核心主流程走通；2. 什么都不填就点提交；3. 输入超长文字或表情符号（Emoji）；4. 刷新浏览器数据是否还在；5. 手机竖屏打开有没有按钮被遮挡（含手机软键盘弹出时是否遮挡保存按钮）；6. 连续快速点击保存会不会重复生成两条；7. 备份口令复制与清空后恢复是否成功。\n请用勾选清单格式写出每项「怎么测」和「正常应该是什么表现」。\n```\n\n### 4.2 建反馈问卷 + 增加上手引导、分享卡片与隐私提示\n\n1. **先建好 4 题问卷拿链接**：面向国内微信用户，推荐打开 **飞书表单** 或 **腾讯问卷**（`https://wj.qq.com`）；面向海外用户可用 **Google Forms**（`https://forms.google.com`），用提示词 5.1 生成 4 道题后发布并复制问卷链接。\n2. 回到 **AI Studio / Firebase Studio**，发送下面提示词补齐上线体验细节：\n\n```text\n✨ 提示词 4.2｜添加上线体验细节、分享卡片与反馈入口（发给 AI Studio / Firebase Studio）\n\n在正式发布前，请帮我补充 4 个上线体验细节：\n1. 在页面右上角或底部加一个低调的「帮助与反馈」小按钮，点击后弹出简洁说明卡片：用 3 句话教新用户怎么上手，并附带一个「提建议/报 Bug」按钮，点击后在新标签页打开我的反馈链接：【粘贴你的问卷链接（推荐飞书/腾讯问卷或 Google Forms）】。\n2. 请全面检查手机窄屏（375px 宽度）下的按钮文字是否换行错位、底部按钮是否容易误触或被手机输入法遮挡，并帮我优化排版。\n3. 网页品牌与微信分享观感：请把网页标题（<title>）改成我的中文产品名，配一个清爽的 SVG/Emoji 网页图标（Favicon），并补齐 Open Graph（og:title / og:description）分享标题和一句话简介，避免发到微信群显示默认英文工程名。\n4. 极简隐私提示（路线 A 适用）：在帮助卡片底部加一句「你的数据仅保存在当前设备浏览器中，建议定期点击备份口令保存」。\n```\n\n### 4.3 部署上线手把手步骤（彻底避开源码白屏与国内打不开的坑）\n\n二选一上线，请务必看清 **源码工程 vs 单文件** 的区别：\n\n* **方案 ① 官方一键（需外币卡，适合海外用户）**：\n  * AI Studio 点右上角 **`Deploy`** 部署到 Cloud Run（需在 Google Cloud 绑定外币信用卡开通结算）；或 Firebase Studio 点 **`Publish`**。*(注意：`*.run.app` 域名在国内微信内可能打不开。)*\n* **方案 ② 免绑卡 & 国内可直连（路线 A 新手最推荐）**：\n  * ⚠️ **重要排雷**：AI Studio 默认导出的 ZIP 是 **React + Vite 源码工程**，**千万不要直接把源码 ZIP 拖进 Cloudflare Pages / Netlify 的手动上传区，否则不会自动编译，打开只会看到白屏或 404！**（只有你明确让 AI 生成「单个纯 `index.html` 文件」时，才可以直接拖拽上传。）\n  * **标准 4 步自动构建上线（零代码操作）**：\n    1. 注册并登录一个 **GitHub** 账号（`https://github.com`）。\n    2. 在 AI Studio 右上角点击 **「Save to GitHub（同步到 GitHub）」** 图标，按提示授权并生成一个新代码仓库。\n    3. 打开免费托管平台 **Cloudflare Pages**（`https://pages.cloudflare.com`，支持免绑卡免费使用），点击 **「Workers & Pages → Create → Pages → Connect to Git」**，选中你刚才的 GitHub 仓库，构建预设保持默认（或让 Gemini 看一眼 `package.json` 告诉你构建命令和输出目录 `dist`），点击 **「Save and Deploy」**。\n    4. 等待 1 分钟自动构建完成，即可拿到 `https://xxx.pages.dev` 公网 HTTPS 链接。*(提示：`*.vercel.app` 默认域名在国内绝大多数网络环境下已被阻断，面向国内用户切勿直接发默认 Vercel 域名，除非你自购并绑定自定义域名。)*\n\n### 4.4 微信真机排雷验收步骤\n\n拿到公网链接后，**第一件事先发到自己微信「文件传输助手」**，在不开代理的普通手机网络下亲自走一遍：\n1. 走通「新增 → 刷新 → 已吃掉 → 跳转反馈问卷 → 点击复制备份口令并恢复」。\n2. **微信强缓存排雷**：以后更新版本重新部署后，如果微信里点开还是老界面，在链接末尾加上 `?v=2`（例如 `https://xxx.pages.dev/?v=2`）发给自己再点开，即可强制加载最新版。\n\n### 4.5 冷启动破冰与防限流获客（别只往大群丢链接）\n\n1. **优先 1 对 1 私聊 5 位目标人群朋友**：把链接发给他，请他花 1 分钟随便点点并语音告诉你哪里卡住了（比发 200 人大群等点赞有效 10 倍）。\n2. **小红书 / 豆瓣 / 社群防限流技巧**：大多数社区**直接发外部网址会被系统限流或吞评论**！发小红书时建议发**产品界面实拍图 / 使用录屏动图**，文案里只聊痛点和解法，等别人评论想要时再私信或放个人主页简介。\n\n```text\n✨ 提示词 4.3｜生成真诚的种子用户邀测文案（发给 Gemini）\n\n我用 AI 零基础做出了自己人生第一个小工具，用来解决【核心痛点】，线上网址是：【粘贴部署后的网址】。\n请帮我写 3 版简短、真诚、完全不像硬广告的邀测文案：\n1. 1 对 1 私聊好朋友的版本（60 字以内）；\n2. 发给微信朋友群的版本（100 字以内）；\n3. 发在小红书或兴趣社群的防限流版本（150 字以内，不直接放硬广外链，引导评论或私信体验）。\n重点表达：这是刚做出来的 V1.0 测试版，免登录完全免费，特别希望对方花 1 分钟点一点并狠狠挑刺，告诉我哪里不好用。\n```\n\n---\n\n### 📌 阶段四示范成品：4 题问卷 + 1 对 1 私聊邀测文案\n\n> **1. 完整 4 题反馈问卷示范（可直接复制进飞书/腾讯问卷/Google Forms）**：\n> * **Q1（单选）**：你第一眼打开这个工具，能立刻明白它是干嘛的吗？\n>   * A. 一眼就懂 / B. 点了两下才懂 / C. 有点懵，不知道怎么开始\n> * **Q2（多选）**：刚上手试用的这 1 分钟里，有没有遇到卡住或别扭的地方？\n>   * A. 没有，很顺滑 / B. 录入步骤还是有点麻烦 / C. 按钮太小或排版看不清 / D. 担心数据丢了\n> * **Q3（单选）**：如果下一版只能新增 1 个功能，你最希望加什么？\n>   * A. 按食物分类（果蔬/奶制品/肉类） / B. 到期前提醒 / C. 常见食材一键快捷录入 / D. 其他（可在下题补充）\n> * **Q4（简答-选填）**：还有什么想狠狠吐槽的？哪怕只写几个字也行：______\n>\n> **2. 1 对 1 私聊邀测文案成品**：\n> 「我用 AI 零基础刚做了个管冰箱食材快过期的网页小工具（免登录免费）👉【链接】。帮我花 1 分钟随便点点，不用客气，哪里看着懵直接语音喷我就行！」\n\n#### ✅ 阶段四验收标准（交付物）\n拥有 1 个在普通手机网络/微信内均可直接秒开的正式 `HTTPS` 公网链接（标题与图标美观），并成功让至少 5 位真实用户上手试用了产品。\n\n---\n\n## 阶段 5：反馈与迭代（持续进化飞轮｜长期循环）\n\n### 5.1 设计 30 秒极简问卷、查看访问量与追问话术\n\n1. **用 4 题问卷收反馈**（提示词 5.1）。\n2. **查看托管平台免费访问量（PV/UV）**：登录 Cloudflare Pages（Analytics）/ Cloud Run 后台，即使没人填问卷，也能看清到底有多少人点开过链接。\n3. **没人填问卷怎么办？直接发 2 句微信追问**：发完链接 2 小时后私聊一句：「刚才那个小工具点开能正常用吗？有没有哪一步卡住或者觉得多余的？」——口头聊出来的真实吐槽往往比问卷多 5 倍。\n\n```text\n✨ 提示词 5.1｜设计高回复率 4 题反馈问卷（发给 Gemini）\n\n请帮我为【产品名称】设计一份用户只需 30 秒就能填完的反馈问卷（可直接复制到飞书表单 / 腾讯问卷 / Google Forms，严格不超过 4 道题，以选择题为主 + 1 道选填吐槽题），帮我精准收集：\n1. 整体好不好用（打分）；\n2. 使用过程中有没有在某一步卡住或觉得别扭；\n3. 如果下一版只能新增 1 个功能，最希望加什么；\n4. 是否愿意继续用或推荐给朋友。\n请直接给出可以直接复制进问卷工具的题目和选项。\n```\n\n### 5.2 汇总吐槽并排定 V1.1 优先级（NotebookLM）\n\n把问卷导出的回复和微信里的聊天吐槽整理成一份文档，上传回第 1 阶段的 **NotebookLM** 项目笔记本（和最初的《一页纸立项结论》放在一起），让 AI 帮你区分真刚需与伪需求。\n\n```text\n✨ 提示词 5.2｜反馈归因与 V1.1 排期分析（发给 NotebookLM）\n\n请结合我最初的《一页纸立项结论》，重点分析我刚刚新上传的这批真实用户反馈，输出一份《V1.1 迭代决策清单》：\n1. 高频吐槽归类：按被提到的次数从高到低排序。\n2. 需求分级：明确区分「必须立刻修的 Bug」「高频真实刚需」「违背极简定位的伪需求/暂不做」。\n3. 最终行动建议：按「开发改动最小、用户体验提升最大」的原则，帮我挑出 V1.1 最值得优先做的 Top 3 改动，并把每条写成可以直接发给 AI 改代码的清晰描述。\n```\n\n### 5.3 执行 V1.1 平滑升级、覆盖原网址与回访用户\n\n1. 先存档当前 V1.0 稳定版（下载 ZIP 或确保 GitHub 有提交记录）。\n2. 在 **AI Studio / Firebase Studio** 中发送下面提示词，逐条实现并验证。\n3. **如何覆盖更新并保证原网址不变**：\n   - 走 **GitHub + Cloudflare Pages** 路线的：在 AI Studio 点「Save to GitHub」把新代码推送到**同一个 GitHub 仓库**，Cloudflare Pages 会自动检测到更新并在 1 分钟内重新构建覆盖原网址，**网址完全不变**（微信端加 `?v=2` 验证最新版）。\n   - 走 **AI Studio Deploy / Firebase Studio Publish** 路线的：在同一个项目里再次点击 Deploy / Publish 覆盖原服务即可。\n4. **回访提建议的朋友**：私信告诉他「你上次提的那个功能已经上线啦，点开看看顺不顺手！」。\n\n```text\n✨ 提示词 5.3｜安全平滑升级 V1.1 指令（发给 AI Studio / Firebase Studio）\n\n根据首批真实用户反馈，我现在要发布 V1.1 优化版。本次只做以下 3 个改动：\n1. 【粘贴改动 1】\n2. 【粘贴改动 2】\n3. 【粘贴改动 3】\n重要约束：\n- 请务必兼容老版本存储在 LocalStorage 里的数据结构，如果老数据缺少新字段请自动给默认值，确保已经使用过的用户刷新后原有本地数据不会丢失或白屏报错。\n- 请按顺序逐个实现，每改完 1 项告诉我如何在预览窗口验证效果，确认无误后再继续下一项。\n```\n\n### 5.4 上线后的留存止损、轻量化变现与合规底线\n\n1. **留存止损判断（继续做 / 转型 / 放弃）**：\n   - **继续做（Go）**：10 个种子用户里至少有 2～3 人隔几天还会主动打开一次，或者主动问你“什么时候加 XX 功能”。\n   - **微调方向（Pivot）**：大家觉得痛点存在，但当前操作方式太麻烦，保留核心数据重新简化流程。\n   - **果断止损（Kill）**：连你自己都不想打开第 2 次，且发给 15 个目标用户后几乎无人复用，说明是伪需求，复盘经验后立刻换下个点子。\n2. **新手轻量化变现验证**：当产品有人稳定复用、你想测试商业价值时，第一阶段**不要接复杂支付接口**，可先在「帮助与反馈」卡片放个人赞赏码、爱发电链接或口令兑换高级模板，测试是否真有人愿意付费。\n3. **基础合规底线**：面向公网开放的页面，严禁收集他人身份证/手机号等敏感隐私，若接了路线 B 登录或 AI 生成功能，务必在页面底部写明极简隐私说明与免责提示。\n\n---\n\n### 📌 阶段五示范成品：5 条吐槽 → 《V1.1 迭代决策清单》\n\n> **模拟收回的 5 条真实微信朋友吐槽**：\n> 1. 朋友 A：“每次都要打字输入‘牛奶’‘鸡蛋’，有点烦，能不能直接点一下现成的常见食材？”\n> 2. 朋友 B：“刚打开看到 3 条示例数据，不知道怎么一次全清掉，点 3 下删完才开始用。”\n> 3. 朋友 C：“微信里点那个‘记一个’弹窗出来后，下面按钮差点被手机输入法挡住。”\n> 4. 朋友 D：“能不能做个 AI 拍照识别发票自动录入？顺便再接个淘宝买菜比价？”\n> 5. 朋友 E：“如果能按蔬菜、水果、奶制品分个类就更好了。”\n>\n> **NotebookLM 输出的《V1.1 迭代决策清单》示范成品**：\n> * **必须立刻修的 Bug**：朋友 C 反馈的「手机输入法弹出时遮挡底部保存按钮」。\n> * **高频真实刚需**：朋友 A 的「常见食材快捷胶囊」、朋友 B 的「一键清空示例数据按钮」。\n> * **暂不做的伪需求 / 超纲需求**：朋友 D 的「拍照识别发票 + 淘宝比价」（太重直接砍掉）；朋友 E 的「复杂多级分类」（列为 V1.2 备选）。\n> * **V1.1 Top 3 执行顺序**：① 修复移动端弹窗被键盘遮挡；② 示例区增加「一键清空示例」按钮；③ 输入框下方增加 6 个常用食材快捷胶囊按钮。\n\n#### ✅ 阶段五验收标准（产品闭环）\n完成第一次「收集反馈 → NotebookLM 提炼 → 对话平缓改代码 → 覆盖原网址上线 → 回访用户」的完整迭代飞轮，后续按周持续小步进化。\n\n---\n\n## 阶段 6（附录）：纯小白高频黑话大白话对照表\n\n| 你可能会看到的词 | 一句话大白话解释 |\n| :--- | :--- |\n| **MVP（最小可行产品）** | 先做出能开能跑的「毛坯房 / 滑板车」，确认有人爱坐，再慢慢装修成「精装房 / 小汽车」。 |\n| **PRD（产品需求文档）** | 给 AI 看的「施工图纸」，写清楚页面上有几个按钮、点完发生什么，防止 AI 自由发挥跑偏。 |\n| **HTML / React 源码** | 网页的原材料。单文件 `index.html` 可以双击直接打开；AI Studio 默认生成的 React 源码需要通过 GitHub + Cloudflare Pages 自动“煮熟（构建）”才能上线。 |\n| **LocalStorage（本地存储）** | 浏览器自带的小抽屉。存在里面的东西只留在当前这台手机/电脑里，清缓存会清空，所以要配「备份口令」。 |\n| **JSON** | 一种电脑用来记账的纯文本格式。我们用它来做「数据备份文件」，看起来像带大括号的文字清单。 |\n| **F12 / Console（控制台）** | 浏览器的「后台体检仪」。网页白屏时右键点「检查（Inspect）」切到 `Console`，里面的红字就是故障诊断书。 |\n| **GitHub / 部署（Deploy）** | GitHub 是免费存放代码版本的「云端保险箱」；部署就是把代码搬到 24 小时开机的云端电脑上，变成人人能点开的网址。 |\n| **HTTPS** | 网址开头带一把小锁的安全协议。没有小锁的网址发进微信，容易被提示风险或拦截。 |\n| **缓存（Cache）** | 微信或浏览器为了打开更快，把旧版本网页偷偷存在手机里了；更新后看不到新版，在网址后面加 `?v=2` 就能绕开它。 |\n| **API Key** | 调用收费 AI 大脑的银行卡密码，绝不能直接写在纯前端网页代码里。 |\n";
+
+function openReader(key, title, downloadHref, mdContent) {
+  modal.setAttribute("data-theme", key);
+  const tocEl = document.getElementById("mdToc");
+  if (window.innerWidth <= 820) {
+    tocEl.classList.add("collapsed");
+  } else {
+    tocEl.classList.remove("collapsed");
+  }
+  if (currentGuideKey !== key) {
+    modalTitleEl.textContent = title;
+    modalDownloadEl.setAttribute("href", downloadHref);
+    renderMarkdown(mdContent);
+    document.getElementById("modalBody").scrollTop = 0;
+    currentGuideKey = key;
+  }
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+}
+
+function closeReader() {
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+}
+
+document.getElementById("openReaderBtn").addEventListener("click", () => {
+  openReader("tencent", "📖 腾讯 AI 纯零基础从 0 到 1 保姆级实战手册", "./腾讯AI纯零基础从0到1保姆级实战手册.md", TENCENT_MD);
+});
+const BYTEDANCE_MD = "# 字节跳动 AI 纯零基础从 0 到 1 保姆级实战手册\n\n> **适用人群**：从未做过产品开发、从未写过代码、也从未用过任何 AI 工具的纯新手。  \n> **阅读方式**：不需要一次性背下来。你只需要按「第 0 阶段 → 阶段 5」的顺序，做到哪一步就复制哪一步的提示词，对照每阶段的**《每日三问 · AI 复盘小助手》示范成品**检查自己是否做对了。\n\n---\n\n## 文档导读与字节跳动 AI 全景工具清单（6 大核心工具）\n\n用字节跳动 AI 生态从 0 到 1 做第一个产品，最大优势是**双路线灵活选择 + 工具链高度闭环**：\n- **想 1 小时零代码做出 AI 应用**：用 **豆包 + 扣子（Coze）+ 飞书**，全程拖拉拽，一键发布到网页或飞书。\n- **想做带自定义界面的独立网页/小工具**：用 **豆包 + 即梦 AI + TRAE（AI IDE）+ 火山方舟 + 飞书**，说人话让 AI 帮你写代码并部署上线。\n\n### 核心工具地图（共 6 个，全部支持国内网络直连）\n\n| 开发阶段 | 工具名称 | 访问地址 | 一句话说明它是干嘛的 |\n| :--- | :--- | :--- | :--- |\n| **启蒙 / 调研 / PRD / 挑刺** | **豆包（Doubao）** | `https://www.doubao.com` | 你的「全能产品经理 + 导师」，联网调研、砍需求、写 PRD、生成静态原型和自测清单 |\n| **零代码搭应用（路线 A）** | **扣子（Coze）** | `https://www.coze.cn` | 零代码智能体与工作流平台，拖拉拽拼好「输入→大模型→输出」就能直接上线 |\n| **AI 写代码（路线 B）** | **TRAE（AI IDE）** | `https://www.trae.cn` | 字节推出的 AI 编程软件，用 Builder 模式说人话帮你从零建项目、写代码、修 Bug |\n| **做 Logo / 配图 / 海报** | **即梦 AI** | `https://jimeng.jianying.com` | 一站式 AI 视觉创作平台，生成产品 Logo、界面配图与冷启动宣传海报 |\n| **文档 / 反馈表 / 访谈** | **飞书（文档/多维表格/妙记）** | `https://www.feishu.cn` | 存立项文档、用多维表格 AI 字段自动分类用户反馈、用妙记把语音访谈转文字 |\n| **大模型 API / 部署（路线 B）** | **火山引擎 / 火山方舟** | `https://www.volcengine.com` | 路线 B 申请豆包大模型 API Key、设置消费上限、托管部署独立网页的云底座 |\n\n---\n\n## 第 0 阶段：零基础启蒙、选品红黑榜与起跑准备（第 0 天）\n\n### 1. 账号与工具准备清单（第 0 天 15 分钟搞定）\n\n1. **网页端工具（直接收藏进浏览器书签）**：\n   - 打开 `www.doubao.com`（豆包）、`www.coze.cn`（扣子）、`jimeng.jianying.com`（即梦 AI）、`www.feishu.cn`（飞书），用手机号/抖音/微信登录即可，个人免费额度足够完成第一版开发。\n2. **仅路线 B 需要的本地软件与云平台**：\n   - **安装 TRAE**：去 `www.trae.cn` 下载安装桌面端并登录。\n   - **新建纯英文空文件夹**：在桌面或 D 盘新建纯英文命名的空文件夹（如 `daily-review-app`），**切勿用中文路径或空格**，以免开发工具报错。在 TRAE 中点「打开文件夹」选中它，并让 TRAE 检查电脑是否已装 Node.js 和 Git。\n   - **开通火山方舟（仅需调用大模型 API 时）**：登录 `www.volcengine.com` 搜索「火山方舟」完成个人实名认证。\n\n### 2. 纯新手用 AI 的 4 条保命常识\n\n1. **一件事一个新对话（独立对话原则）**：不要在同一个聊天框里既问「周末吃什么」、又做「竞品调研」、又写「PRD」。每换一个阶段，就点左上角「新对话」，防止 AI 被无关上下文带偏。\n2. **随时可以截图发给 AI**：遇到看不懂的按钮、页面排版错位、终端英文报错红字，直接截图粘贴（`Ctrl + V`）发给豆包或 TRAE，比打字描述 10 分钟更管用。\n3. **AI 会「一本正经胡说八道」（幻觉）**：豆包联网调研给出的竞品名称和收费价格，务必自己去应用商店或微信里搜一下核实真假，不要 100% 盲信。\n4. **听不懂立刻打断**：只要 AI 回复里开始堆砌英文缩写和专业词，立刻发一句：**「说人话，用生活里的例子给我解释一遍，告诉我鼠标具体点哪里。」**\n\n### 3. 案例：新手选品红黑榜与路线选择（千万别选错题）\n\n| 你的产品点子举例 | 推荐路线 / 类别 | 预计耗时 | 为什么适合 / 为什么千万别碰？ |\n| :--- | :--- | :--- | :--- |\n| **每日三问 · AI 复盘助手**、小红书标题助手、论文总结 | 🟢 **路线 A：扣子（Coze）零代码** | 1~3 天 | 核心是「输入文字 → AI 处理 → 输出结果」，不用写一行代码，一键发布。 |\n| **极简习惯打卡网页**、带本地记录的 AI 复盘网站、番茄钟 | 🟢 **路线 B：TRAE + 火山方舟** | 1~2 周 | 需要自定义网页排版、按钮交互、浏览器本地保存历史记录，靠 TRAE 写代码实现。 |\n| **二手闲置交易 / 陌生人交友社区** | 🔴 **红灯翻车（别碰）** | 极易烂尾 | 涉及多用户发帖、内容审核与冷启动空城问题，新手必卡死。 |\n| **带微信/支付宝收款的卖课网站** | 🔴 **红灯翻车（别碰）** | 极易烂尾 | 个人主体无法直接开通微信/支付宝商户收款，需营业执照与复杂回调验证。 |\n| **自动抓取淘宝/小红书数据的爬虫** | 🔴 **红灯翻车（别碰）** | 极易烂尾 | 涉及反爬虫封号和法律合规风险，AI 生成的脚本基本跑不通。 |\n\n### 4. 避坑排雷卡：合规备案、密钥安全与防欠费\n\n动手前花 3 分钟记住这 3 条底线，避免做到最后发不出去或意外扣费：\n1. **国内合规与备案底线**：自己买域名上线独立网站需要 **ICP 备案**（通常 1~3 周）；个人主体微信小程序不支持支付和部分 AI 类目。**新手第一版绕开备案的方法**：路线 A 直接用扣子一键发布到 Web 或飞书；路线 B 先用云托管平台自带的临时测试域名（`https://xxx...`）发给朋友验证，确认有人用再买域名备案。\n2. **API Key 安全底线（防盗刷）**：路线 B 中在火山方舟申请的 **API Key 就像银行卡密码**，**绝对不能直接写在前端网页代码里**，必须放在后端环境变量文件（`.env`）中，且 `.gitignore` 必须忽略 `.env`。\n3. **费用底线（防欠费）**：开通火山引擎/火山方舟后，第一时间在控制台「费用中心」设置**消费预警和每月额度上限**（如每月上限 ¥20），用完自动停机，彻底杜绝意外账单。\n\n### 5. 新手导师开场设定（防术语轰炸）\n\n打开 **豆包**（`https://www.doubao.com`）新开对话，第一条先复制发送下面这段话：\n\n```text\n✨ 提示词 0.1｜豆包「新手导师防术语轰炸」开场设定\n\n你现在是我的专属产品合伙人兼技术导师。我没有任何产品开发和编程经验，也是第一次使用字节跳动 AI 产品。\n接下来请你全程遵守 3 条规则和我沟通：\n1. 全部用大白话表达，绝对不堆砌英文缩写和开发黑话；如果必须提到专业词，请用生活例子解释。\n2. 每次只给我 1-3 个明确可执行的小动作，并告诉我具体在网页或软件上点哪里。\n3. 主动帮我做减法、砍掉复杂功能，确保我能最快做出第一版可用的最小产品（MVP）。\n如果明白了，请回复「准备就绪」，接下来我把想法发给你。\n```\n\n#### ✅ 第 0 阶段验收标准\n已注册豆包、飞书、即梦 AI 及对应路线的扣子或 TRAE；路线 B 已建好纯英文空文件夹并在 TRAE 中打开，且火山引擎已设置消费上限。\n\n---\n\n## 阶段 1：调研与立项（验证值不值得做｜第 1 天）\n\n### 1.1 想法聚焦：把模糊点子缩成 1 个具体场景（豆包）\n\n不要一上来就想做「全能个人效率平台」，先把脑中原始想法发给豆包，锁定 **1 类人群的 1 个痛点**。\n\n```text\n✨ 提示词 1.1｜聚焦极简切入点（发给豆包）\n\n我有一个初步的产品想法：【填写你的原始想法，例如：做一个帮职场新人每天花 3 分钟复盘的 AI 小工具】。\n我没有任何开发经验，想先做一个不用注册登录、打开就能用的极简工具。请帮我分析：\n1. 对这个痛点感受最深的 3 类具体人群分别是谁？\n2. 他们在什么具体生活或工作瞬间最需要这个工具？\n3. 如果我第一版只做 1 个核心功能，最适合零基础新手切入的场景是哪一个？请给出理由。\n```\n\n### 1.2 全网联网竞品与痛点调研（豆包）\n\n**操作动作**：在豆包输入框下方打开 **「联网搜索」**，发送下面提示词。拿到结果后，自己去应用商店或小红书搜一下排名前 3 的竞品名字，确认它们真实存在（防 AI 幻觉）。\n\n```text\n✨ 提示词 1.2｜全网竞品与痛点调研（发给豆包）\n\n我想做一个给【目标用户，如：职场新人】用的【产品一句话描述，如：每日 3 分钟 AI 复盘小工具】。\n请帮我联网调研市面上现有的 5 个主流竞品或替代方案（包括 App、小程序、飞书/Notion 模板），用表格列出：\n1. 产品名称\n2. 核心功能\n3. 收费方式\n4. 用户吐槽最多的 2 个痛点（为什么很多人坚持不下去）\n最后请用大白话告诉我：如果我要做差异化，切入点在哪里？\n```\n\n### 1.3 狠心砍需求定 MVP 并沉淀飞书文档（豆包 + 飞书文档）\n\n把豆包调研结果和自己搜到的用户吐槽梳理后，用下面提示词让豆包砍掉所有多余功能，然后打开 **飞书** 新建《立项书》文档保存，作为后续所有阶段的参考基准。\n\n```text\n✨ 提示词 1.3｜MVP 砍需求与一页纸立项书（发给豆包）\n\n我是零基础个人开发者，打算用 1 周时间做出第一版（MVP）发给 5-10 个朋友验证。\n请基于上面的调研结果，帮我狠心砍掉所有非必要功能，输出一份不超过 1 页的《极简立项书》，必须包含：\n1. 一句话定位（给谁、在什么场景、解决什么问题）\n2. 第一版只做的核心功能（最多 2 个）\n3. 第一版明确“不做”的功能清单（防止我中途加需求）\n4. 成功标准（上线后达到什么现象，说明这个想法值得继续做）\n```\n\n### 1.4 真人快速验证与红海止损决策（防 AI 闭门造车）\n\nAI 会迎合你的想法。写代码/搭工作流前，花 15 分钟找 **3~5 位目标人群朋友**聊一句：**「你上次尝试复盘/记录时怎么做的？烦在哪里、为什么没坚持下来？」** 确认痛点真实后按 3 条分支决策：\n1. **分支 A（大厂免费工具已极好且找不到更轻切入点）** → 果断换题（只亏半天，比做完没人用划算 100 倍）。\n2. **分支 B（竞品都要下载注册、模板太复杂）** → 主打「免登录、打开网页 3 分钟填完 3 题立刻出结果」。\n3. **分支 C（你自己每天都急需）** → 当成个人定制工具继续做，自己就是第 1 个高频用户。\n\n---\n\n### 📌 阶段一示范成品：《每日三问 · AI 复盘小助手》1 页立项书\n\n> * **一句话定位**：给想坚持复盘但嫌写日记太累的职场新人，每天睡前花 3 分钟填 3 个问题，由 AI 自动生成结构化复盘和明日建议。\n> * **第一版只做**：① 每日三问填写框 + 一键生成 AI 复盘卡片；② 查看最近 7 天的历史复盘记录。\n> * **第一版明确不做**：不做账号注册登录、不做微信分享海报、不做付费会员、不做情绪折线图统计、不做社区广场。\n> * **成功标准**：发给 5 个朋友试用，一周内有至少 2 个人连续用了 3 天以上。\n\n#### ✅ 阶段一验收标准\n已核实竞品信息不是 AI 编造的；《极简立项书》已存进飞书文档，且明确写清了「第一版明确不做哪些功能」。\n\n---\n\n## 阶段 2：需求与原型设计（变成看得见、点得动的草图｜第 2 天）\n\n### 2.1 数据存储极简决策 + 撰写极简 PRD（豆包）\n\n1. **先做数据存储决策（关键！）**：第一版为了不卡在后端数据库和登录上，遵循极简原则：\n   - **路线 A（扣子）**：自带对话记忆/应用状态变量，无需自己建数据库。\n   - **路线 B（TRAE 独立网页）**：第一版直接把记录存在用户的**浏览器本地存储（`localStorage`）**里——**零数据库成本、免做登录注册**，刷新页面记录依然在。\n2. 把飞书里的《立项书》发给豆包，用下面提示词生成《极简 PRD》：\n\n```text\n✨ 提示词 2.1｜生成极简 PRD（发给豆包）\n\n请根据下面的《立项书》，帮我写一份给 AI 程序员/扣子配置用的《极简 PRD》，要求极其具体、没有废话：\n1. 页面清单（总共几个页面/弹窗）\n2. 每个页面从上到下有哪些元素（标题、输入框占位文字、按钮文案）\n3. 用户每点击一个按钮后，页面会发生什么变化（包括加载中状态、成功状态、没填内容就点提交的错误提示）\n4. 需要保存哪些数据字段（假设用浏览器本地 localStorage 保存，不需要用户登录）\n\n以下是我的立项书：\n【粘贴你的极简立项书】\n```\n\n### 2.2 生成 Logo 视觉资产 + 可点击静态原型（即梦 AI + 豆包）\n\n1. 打开 **即梦 AI**（`https://jimeng.jianying.com`），用下方「提示词 2.2」生成产品 Logo 与配色参考图，避免界面光秃秃。\n2. （路线 B 推荐）把 PRD 发给 **豆包**，用「提示词 2.3」先生成一个单文件 HTML 原型，双击用浏览器打开点着看，满意后再进研发。\n\n```text\n✨ 提示词 2.2｜Logo 与视觉风格生成（发给即梦 AI）\n\n极简扁平风格 App 图标 Logo，一只温暖的笔记本与星光结合，治愈系暖橙色与米白色配色，圆角矩形，干净背景，无文字，现代科技感，高清矢量风\n```\n\n```text\n✨ 提示词 2.3｜生成可点击的静态 HTML 原型（发给豆包）\n\n请把上面这份 PRD 做成一个单文件的 HTML 原型页面（包含 HTML/CSS/JS，点击生成按钮时先用假数据模拟 AI 回复）。要求同时适配电脑和手机屏幕，风格清爽简洁（暖橙色与米白色搭配）。我拿到代码后可以直接存成 prototype.html 双击在浏览器里体验。\n```\n\n### 2.3 小白视角原型体检挑刺与需求冻结（豆包）\n\n把浏览器打开 `prototype.html`（并按 `F12` 切到手机竖屏模式）的截图发给 **豆包**，让它扮演第一次打开产品的普通用户挑刺，修改后**正式冻结第一版需求**。\n\n```text\n✨ 提示词 2.4｜小白用户视角原型体检（发给豆包 + 上传原型截图）\n\n这是我刚做出来的第 1 版产品界面原型截图【上传截图】。\n请你完全站在一个「第一次打开它、只有 10 秒耐心」的普通用户视角帮我挑刺：\n1. 第一眼看过去，我能瞬间明白这个工具是干嘛的吗？如果不能，标题和引导语该怎么改？\n2. 哪个按钮或操作步骤会让我犹豫「点这里会发生什么」？\n3. 画面里有哪些元素是多余的、可以直接删掉让界面更干净的？\n请只给我最关键的 3 条修改建议。\n```\n\n---\n\n### 📌 阶段二示范成品：《每日三问》极简 PRD 样板\n\n> * **页面结构（单页应用，顶部 Tab 切换）**：\n>   * **Tab 1「今日复盘」**：\n>     1. 顶部：Logo + 标题「每日三问」 + 今日日期\n>     2. 问题 1 输入框（必填）：`今天最有成就感的 1 件事是什么？`\n>     3. 问题 2 输入框（必填）：`今天遇到的 1 个卡点或消耗能量的事？`\n>     4. 问题 3 输入框（选填）：`明天最想推进的 1 个小目标？`\n>     5. 主按钮：`生成 AI 复盘`（点击后按钮变为「AI 思考中…」不可重复点击；若必填项为空，提示「先简单写一句再生成哦」）\n>     6. 结果卡片区：展示 AI 返回的【今日亮点】【卡点拆解】【明日 3 条微行动】，下方提供「复制文字」按钮\n>   * **Tab 2「历史记录」**：按日期倒序展示保存过的复盘列表，点击某一天展开查看原文与 AI 总结，支持删除单条记录（带二次确认）。\n> * **本地数据结构（`localStorage` 存一个数组）**：每条包含 `id`、`date`、`q1`、`q2`、`q3`、`aiResult`。\n\n#### ✅ 阶段二验收标准\nPRD 里写清了每个按钮点下去的正常反应和异常提示；已定好 Logo 和大致配色，并亲眼确认过原型界面布局没有多余元素。\n\n---\n\n## 阶段 3：技术方案与研发（核心实战｜第 3～5 天）\n\n> **请根据开头的路线选择，走路线 A（扣子零代码）或路线 B（TRAE + 火山方舟）。**\n\n### 3.1 技术路线二选一\n\n- **路线 A：扣子（Coze）零代码** → 1 小时做出可对话/表单交互的 AI 应用，不用写代码，直接发布 Web 端或飞书。\n- **路线 B：TRAE（AI IDE）+ 火山方舟** → 做出完全自定义 UI 的独立网页应用，通过后端接口安全隐藏 API Key，用 `localStorage` 本地存历史记录。\n\n### 3.2 路线 A：扣子（Coze）工作流节点连线手把手\n\n先懂 3 个白话概念：**工作流**（输入→处理→输出的流水线）、**节点**（流水线上的工位）、**变量**（工位之间传递的快递盒）。\n\n**按钮级操作步骤**：\n1. 登录 `www.coze.cn` → 左侧点「工作空间」→ 点「+ 创建」→ 选择创建「应用」或「智能体」（表单+卡片类推荐选**应用/工作流**）。\n2. 进入「工作流」→ 点击「创建工作流」，命名 `daily_review_flow`（仅英文/数字/下划线）。\n3. 配置默认画布上的 3 个节点：`[开始节点] ──▶ [大模型节点] ──▶ [结束节点]`\n   - **开始节点**：添加 3 个输入参数：`q1`（String 必填）、`q2`（String 必填）、`q3`（String 选填）。\n   - **大模型节点**：用鼠标把「开始」右侧圆点连到「大模型」左侧圆点；模型选豆包系列；在「输入」里添加 3 个变量分别引用 `开始.q1`、`开始.q2`、`开始.q3`；系统提示词填入下方「提示词 3.1」，用户提示词里用 `{{q1}}`、`{{q2}}`、`{{q3}}` 插入变量。\n   - **结束节点**：连线后在输出变量里引用 `大模型.output`。\n4. **试运行（最关键一步）**：点击右上角「试运行」→ 随便填 3 句话点运行 → 看到每个节点都变绿且输出了结构化复盘，就成功了！哪个节点变红，点开看红色报错提示直接复制给豆包问怎么改。\n5. 若用**扣子应用（App Builder）**搭建界面：拖入 3 个输入框 + 1 个按钮 + 1 个文本展示区，把按钮点击事件绑定到 `daily_review_flow`，输入框绑定为入参，文本区绑定为输出。\n\n```text\n✨ 提示词 3.1｜扣子大模型节点 / 后端系统提示词\n\n你是一位温暖、理性、擅长拆解问题的个人成长教练。用户会发给你今天的 3 个复盘回答。\n请严格按以下 Markdown 格式输出，总字数控制在 300 字以内，不要说空话套话：\n### 1. 今日亮点（肯定用户的具体进步，1-2 句）\n### 2. 卡点拆解（客观分析阻碍原因，给出换个角度的解法，2 句）\n### 3. 明日 3 条微行动（每条必须是 15 分钟内就能起步的具体动作）\n```\n\n### 3.3 路线 B：火山方舟拿 Key + TRAE 分轮构建\n\n#### 第一步：去火山方舟拿 API Key（5 步走，缺一不可）\n1. 登录 `www.volcengine.com` → 搜索进入「**火山方舟**」→ 完成个人实名认证。\n2. 左侧菜单进入「**开通管理**」→ 找到豆包主力文字模型（如 Doubao 系列）点击「开通服务」。\n3. 左侧进入「**在线推理**」→ 点击「创建推理接入点」→ 选刚才开通的模型 → 复制它的 **接入点 ID（形如 `ep-2026xxxx`）** 存到记事本。\n4. 左侧进入「**API Key 管理**」→ 点击「创建 API Key」→ 复制密钥存到记事本。\n5. **铁律**：这两个值稍后只放进项目根目录的 `.env` 文件，绝不写在前端代码或发到网上。\n\n#### 第二步：在 TRAE Builder 中按「防改崩节奏」分 3 轮开发\n打开 TRAE 右侧的 **Builder（构建器）模式**，**每轮只做一个小目标，每跑通一轮就让 TRAE 执行一次 Git 存档**！\n\n```text\n✨ 提示词 3.2｜第 1 轮：搭轻量全栈框架并跑通本地预览（发给 TRAE Builder）\n\n我是一个纯零基础新手，想做一个极简的网页应用《每日三问 · AI 复盘小助手》。\n请先帮我选择最简单、部署最方便的轻量全栈技术方案（需要能安全隐藏我的火山方舟 API Key，不能把 Key 暴露在前端），比如 Next.js 或 Node.js + Express + 纯 HTML/CSS/JS。\n本轮任务只需做两件事：\n1. 帮我初始化项目结构，并创建一个 .env.example 文件列出需要填的变量名（ARK_API_KEY 和 ARK_ENDPOINT_ID）。\n2. 先做一个空白的“每日三问”欢迎页，帮我安装依赖并启动本地预览，告诉我浏览器打开哪个地址可以看到页面。\n```\n* 跑通后在浏览器打开 `http://localhost:3000` 确认能看到欢迎页，立刻对 TRAE 说：`帮我执行 git init 并提交一次备份，备注“第1轮：基础框架跑通”`。\n\n```text\n✨ 提示词 3.3｜第 2 轮：做完整界面 + localStorage 本地保存（发给 TRAE Builder）\n\n现在基础框架跑通了。请严格按下面这份 PRD 做出完整页面和交互逻辑：\n- 要求同时适配电脑和手机屏幕，风格参考暖橙色与米白色治愈风。\n- 历史记录先保存在浏览器 localStorage 里，刷新不丢失，支持查看和删除（带二次确认）。\n- 本轮先不要接真实的大模型 API，点击“生成 AI 复盘”时先用一段假数据延迟 1 秒返回，让我先验证页面交互是否顺畅。\n以下是 PRD：\n【粘贴你的极简 PRD】\n```\n* 在浏览器里点一遍所有按钮确认顺畅后，**立刻让 TRAE 提交 Git 备份**（`第2轮：页面与本地存储完成`）。\n\n* 在项目根目录把 `.env.example` 复制改名为 `.env`，填入 `ARK_API_KEY` 和 `ARK_ENDPOINT_ID`，然后发送第 3 轮指令：\n\n```text\n✨ 提示词 3.4｜第 3 轮：通过后端安全接入火山方舟大模型（发给 TRAE Builder）\n\n我已经在项目根目录的 .env 文件里填好了 ARK_API_KEY 和 ARK_ENDPOINT_ID（火山方舟的 OpenAI 兼容接口地址是 https://ark.cn-beijing.volces.com/api/v3/chat/completions）。\n请帮我：\n1. 在后端写一个 /api/review 接口，读取 .env 里的密钥调用火山方舟接口，确保密钥绝不暴露到前端。\n2. 把前端的假数据替换成调用 /api/review 真实接口，并防止连续点击重复提交。\n3. 加上友好的错误提示：如果网络失败或接口报错，页面提示“AI 暂时开小差了，请稍后再试”，并在后台终端打印详细错误方便排查。\n4. 确认 .gitignore 里已经包含 .env，防止密钥被提交。\n大模型系统提示词用这段：\n【粘贴提示词 3.1 的系统提示词】\n```\n* 在浏览器实测能生成真实 AI 复盘后，**立刻让 TRAE 提交 Git 备份**！\n\n### 3.4 小步微调铁律、里程碑存档与破死循环回退\n\n- **永远一次只改 1 个小点**，不要一句话塞 5 个大改。\n- **连续改 3 次同一个 Bug 还是报错 = 立刻停手！** 用下面提示词回退到上一个正常版本或新开对话换思路：\n\n```text\n✨ 提示词 3.5｜防改乱的精准局部修改（发给 TRAE Builder）\n\n当前版本运行正常，我现在只需要做 1 个具体优化：\n【描述你想改的 1 个点，例如：在输入框下方加 3 个快捷填入标签，点一下自动填入问题内容】。\n重要要求：请只改动与这个小功能相关的代码，完全保留其他已经正常的页面布局、配色、localStorage 存储和后端接口，不要破坏原有功能。\n```\n\n```text\n✨ 提示词 3.6｜改崩或死循环时的优雅回退指令（发给 TRAE Builder）\n\n刚才连续修改后，页面出现了新问题/原有功能被破坏了，我们不要继续打补丁了。\n请帮我：\n1. 用 2 句大白话说明刚才的改动为什么破坏了原有功能；\n2. 回滚到上一次正常的 Git 提交版本，恢复核心主流程稳定；\n3. 确认恢复正常后，先不要写代码，列出 2 个更简单的实现方案让我选，等我确认后再动手改。\n```\n\n### 3.5 白屏 / 报错急救（含 `F12` Console 抓红字）\n\n网页白屏或点了按钮没反应时，**不要自己猜**：按 `F12`（或右键「检查」）→ 点顶部 **`Console`（控制台）** → 复制里面的红色英文报错或截图，连同终端里的报错一起贴给 TRAE：\n\n```text\n✨ 提示词 3.7｜零基础修 Bug 急救指令（发给 TRAE Builder）\n\n我刚才操作时出错了，我完全不懂代码，以下是具体现象和报错信息：\n- 我做了什么操作：【例如：填完 3 个问题点击「生成 AI 复盘」】\n- 实际发生的现象：【例如：页面提示开小差 / 白屏 / 按钮没反应】\n- F12 控制台或终端红字报错/截图：【直接粘贴报错或上传截图】\n请你：1) 先用 1 句大白话告诉我大概是哪里出了问题；2) 只修复这个 Bug，不要改动其他已经正常的功能。\n```\n\n### 3.6 上线前安全与防刷账单体检（路线 B 必做）\n\n```text\n✨ 提示词 3.8｜安全自检与防刷账单加固（发给 TRAE Builder）\n\n我准备把这个网页部署到公网给朋友和陌生人试用，请帮我做一次上线前安全与成本体检：\n1. 检查所有前端代码，确认没有任何地方硬编码或暴露了 ARK_API_KEY 和 ARK_ENDPOINT_ID。\n2. 确认 .gitignore 包含 .env 和 node_modules，防止敏感信息上传。\n3. 在后端 /api/review 接口加上基础的防刷限制（比如限制单次输入字数上限、简单的 IP 频率限制，超出时返回友好中文提示），防止被人恶意刷爆我的火山方舟额度。\n```\n\n---\n\n### 📌 阶段三示范成品：3 个高频翻车急救实录\n\n* **翻车实录 A（填完点生成，页面提示「AI 暂时开小差了」）**：看 TRAE 终端打印的错误，发现是 `401 Unauthorized` 或模型接入点错误 → 检查 `.env` 里 `ARK_API_KEY` 是否多复制了空格、`ARK_ENDPOINT_ID` 是否填成了模型名称而不是 `ep-` 开头的接入点 ID，改完重启本地服务立刻恢复。\n* **翻车实录 B（改新功能改崩了，越修越多红字）**：果断停手，发送 **提示词 3.6** 让 TRAE 回滚到上一次 Git 备份，新开对话重新拆分需求。\n* **翻车实录 C（微信里打开排版溢出、按钮被键盘挡住）**：电脑浏览器按 `F12` 切到手机视图截图，直接把截图拖进 TRAE 对话框：「手机窄屏下排版溢出，请改成移动端自适应布局。」\n\n#### ✅ 阶段三验收标准\n- 路线 A：扣子工作流试运行全绿，界面输入后稳定返回复盘。\n- 路线 B：本地浏览器能真实调用火山方舟返回复盘，刷新页面历史记录还在，`.env` 在 `.gitignore` 中且已做 Git 存档。\n\n---\n\n## 阶段 4：测试、部署与冷启动上线（第 6～7 天）\n\n### 4.1 生成上线前 10 项必查自测清单（豆包）\n\n```text\n✨ 提示词 4.1｜生成 10 项上线必查自测清单（发给豆包）\n\n我已经做出了第一版网页产品，核心功能如下：【用 3-5 句话列出你的功能】。\n我从未做过软件测试，请帮我生成一份《上线前 10 项必查自测清单》，重点覆盖：\n1. 核心主流程走通；2. 必填项为空就点提交；3. 输入超长文字或表情符号（Emoji）；4. 刷新浏览器历史记录是否还在；5. 手机竖屏（375px）打开有没有按钮被遮挡；6. 连续快速点击按钮会不会重复提交；7. 断网或接口报错时有没有友好提示。\n请用勾选清单格式写出每项「怎么测」和「正常应该是什么表现」。\n```\n\n### 4.2 补齐上手引导、飞书反馈入口与分享卡片\n\n先去 **飞书多维表格**（详见 5.1）建好反馈表单拿到公开收集链接，再让 TRAE 补齐上线细节（路线 A 可直接在扣子应用文本区贴上飞书表单链接）：\n\n```text\n✨ 提示词 4.2｜添加上线体验细节、分享卡片与反馈入口（发给 TRAE Builder）\n\n在正式部署上线前，请帮我补充 4 个上线体验细节，不要破坏原有功能：\n1. 在页面右上角或底部加一个低调的「帮助与反馈」小按钮，点击后弹出简洁说明卡片：用 3 句话教新用户怎么上手，并附带一个「提建议/报 Bug」按钮，点击后在新标签页打开我的飞书反馈表单链接：【粘贴你的飞书表单链接】。\n2. 全面检查手机窄屏（375px 宽度）下的按钮文字是否换行错位、底部按钮是否容易被手机输入法遮挡，并优化排版。\n3. 网页品牌与微信分享观感：把 <title> 改成中文产品名（如：每日三问｜AI 复盘小助手），配上简洁图标（Favicon），补齐 Open Graph（og:title / og:description）标题和简介，避免发到微信群显示默认英文名。\n4. 极简隐私提示：在帮助卡片底部加一句「你的历史记录仅保存在当前设备浏览器中，不会上传个人隐私」。\n```\n\n### 4.3 部署上线实操（跨越「自己能看」到「别人能打开」的悬崖）\n\n* **路线 A（扣子）**：\n  1. 在扣子页面右上角点击「**发布**」。\n  2. 勾选发布渠道（新手最推荐 **Web 独立链接** 或 **飞书**，无需域名备案且审核极快）。\n  3. 发布成功后复制链接，用手机微信点开测试一遍即可。\n* **路线 B（TRAE 独立网页）**：\n  1. **先做打包检查**：在 TRAE 对话框说：`请帮我运行项目打包命令（如 npm run build），检查有没有打包报错，有的话帮我修好。`\n  2. **选择云托管平台上线**：在字节生态内，可使用 **火山引擎应用托管 / 函数服务（veFaaS）** 或轻量应用服务器部署（不懂配置项时，直接把火山引擎部署页面截图发给豆包或 TRAE，问「这一页每一项怎么填」）。\n  3. **⚠️ 关键一步（90% 新手会忘）**：你的 `.env` 文件不会跟着代码自动上传，**必须在云端部署平台的「环境变量（Environment Variables）」设置页，手动把 `ARK_API_KEY` 和 `ARK_ENDPOINT_ID` 填进去并保存重启**，否则线上点击生成一定报错！\n  4. **切忌发 `localhost`**：部署成功后平台会给你一个 `https://...` 开头的公网链接。**千万不要把 `http://localhost:3000` 发给朋友**，那是你电脑自己的本地地址，别人打不开！\n\n### 4.4 手机真机验收与冷启动获客（即梦 AI + 豆包）\n\n1. **手机 4G/5G 真机验收**：关掉手机 Wi-Fi，用移动网络打开公网 `https://...` 链接，完整生成一条复盘并刷新确认历史记录保留。*(提示：以后更新版本如果微信里打开还是旧界面，在链接后面加 `?v=2` 即可强制刷新。)*\n2. **用即梦 AI 做配图 + 有效邀测**：发朋友圈/小红书配一张即梦生成的清爽场景图；同时**私聊 5 个符合目标画像的朋友**，不要问「好不好用」，用下面话术给对方一个具体任务：\n\n```text\n✨ 提示词 4.3｜生成真诚的种子用户邀测文案（发给豆包）\n\n我用字节 AI 零基础做出了人生第一个小工具《每日三问 · AI 复盘小助手》，线上网址是：【粘贴部署后的公网链接】。\n请帮我写 2 版简短、真诚、完全不像硬广告的邀测文案：\n1. 1 对 1 私聊好朋友的版本（80 字以内，明确给出 2 个具体测试动作：填 3 句话点生成 + 刷新看历史记录，并只问「哪步卡住了」和「AI 建议有没有用」）；\n2. 发在朋友圈或小红书的防限流版本（150 字以内，重点聊「想复盘但写日记太累」的痛点，引导评论体验）。\n```\n\n---\n\n### 📌 阶段四示范成品：1 对 1 种子用户邀测话术\n\n> 「我花了一周做了个极简的 AI 复盘小工具，想请你帮我当第一批“找茬官”👉【公网链接】。不用客气不用夸我，今晚花 2 分钟按这个试一次：1. 随便填 3 句今天经历点生成；2. 刷新网页看历史记录还在不在。试完只告诉我 2 件事：① 哪一步让你愣了一下？② AI 生成的建议觉得有用还是像废话？」\n\n#### ✅ 阶段四验收标准\n已用自己手机（4G/5G 网络）成功打开公网链接并跑通生成与保存；已发给至少 5 位真实用户并约好收集反馈。\n\n---\n\n## 阶段 5：反馈收集与迭代闭环（长期循环）\n\n### 5.1 用飞书多维表格搭建「AI 自动分类反馈库」\n\n1. 打开 **飞书** → 新建「**多维表格**」，命名为《每日三问-用户反馈与迭代池》。\n2. 按下面样表建立字段（其中第 4、5 列开启飞书 **AI 字段自动填充**）：\n\n| 字段名 | 字段类型 | 怎么用 / 填写说明 |\n| :--- | :--- | :--- |\n| **反馈内容** | 文本 | 用户通过表单提交的原始吐槽/建议 |\n| **问题截图** | 附件 | 用户上传的报错或排版截图（选填） |\n| **使用设备** | 单选 | 电脑 / 苹果手机 / 安卓手机 |\n| **AI 自动分类** | **AI 字段** | 填入下方「提示词 5.1」，自动归类 |\n| **AI 提炼诉求** | **AI 字段** | 自动把一大段话总结成 15 字内核心诉求 |\n| **处理优先级** | 单选 | P0 立刻修 / P1 下版做 / P2 暂不做 |\n| **状态** | 单选 | 待处理 / 修复中 / 已上线 |\n\n```text\n✨ 提示词 5.1｜飞书多维表格「AI 自动分类」字段提示词\n\n请阅读【反馈内容】，将其归类为以下 4 类之一，只输出分类名称：\n1. 功能Bug（打不开、报错、数据丢失）\n2. 体验卡顿（看不懂怎么点、手机排版乱、等待太久）\n3. AI质量问题（回复太长、像废话、不够准）\n4. 新功能建议（用户想要目前没有的功能）\n```\n\n3. 在多维表格顶部点「**表单视图**」→ 生成公开收集链接 → 放到产品的「帮助与反馈」弹窗里。\n4. 找朋友语音聊试用感受时，用 **飞书妙记** 录音，自动转文字并提炼痛点贴进表格。\n5. *(进阶可选)* 等日活超过几十人后，再让 TRAE 接入 **火山引擎 DataFinder**（看访问量与流失步骤）和 **APMPlus**（自动抓线上报错），第一周无需接入。\n\n### 5.2 汇总反馈并排定 V1.1 优先级（豆包）\n\n每周把飞书多维表格里的反馈复制给 **豆包**，结合第 1 阶段的《立项书》区分真刚需与伪需求：\n\n```text\n✨ 提示词 5.2｜反馈归因与 V1.1 迭代决策（发给豆包）\n\n这是我产品 V1.0 上线一周后收集到的真实用户反馈：\n【粘贴飞书表格里的 5-10 条反馈】\n请结合我最初「极简立项书」的定位，按“投入小、收益大”的原则帮我做排序：\n1. 哪 1-2 个属于阻断使用的 Bug 或高频真刚需，必须立刻在 V1.1 修复？\n2. 哪些用户提的新功能属于“伪需求”或太重，应该放进暂不做清单？\n3. 请直接把 V1.1 要改的内容写成可以直接发给 TRAE / 扣子的修改指令。\n```\n\n### 5.3 执行 V1.1 平滑升级与回访用户\n\n```text\n✨ 提示词 5.3｜安全平滑升级 V1.1 指令（发给 TRAE Builder）\n\n根据首批真实用户反馈，我现在要发布 V1.1 优化版。本次只做以下改动：\n1. 【粘贴改动 1】\n2. 【粘贴改动 2】\n重要约束：\n- 请务必兼容老版本存储在 localStorage 里的数据结构，如果老数据缺少新字段请自动给默认值，确保老用户刷新后历史记录不会丢失或白屏报错。\n- 每改完 1 项先让我本地验证，确认无误后再存档并重新部署上线。\n```\n* 重新部署覆盖原公网链接后，私信提过建议的朋友：「你上次提的那个问题已经改好上线啦，点开看看顺不顺手！」\n\n### 5.4 留存止损判断、轻变现与合规底线\n\n- **继续做（Go）**：10 个种子用户里有 2~3 人过几天还会主动打开，或主动催更某个小功能。\n- **转型 / 止损（Pivot / Kill）**：发给 15 个目标用户后无人复用、连你自己都不想打开第 2 次 → 复盘经验果断换题。\n- **轻量化变现与合规**：有人稳定复用想测付费意愿时，先在帮助卡片放个人赞赏码或口令兑换高级模板，不轻易碰复杂支付接口；严禁收集用户身份证/手机号等敏感隐私，并注明隐私提示。\n\n---\n\n### 📌 阶段五示范成品：5 条吐槽 → 《V1.1 迭代决策清单》\n\n> * **收到 5 条反馈**：① 朋友 A“AI 回复每次都 400 字有点长，睡前不想看那么多”；② 朋友 B“手机点输入框时，生成按钮被输入法挡住了”；③ 朋友 C“能不能加个社区广场看别人今天复盘了啥？”；④ 朋友 D“昨天写了一半手滑刷新，字全没了”；⑤ 朋友 E“想导出周报图片发朋友圈”。\n> * **V1.1 决策清单**：\n>   - **P0 立刻修（Bug/体验）**：修复手机软键盘遮挡按钮；输入框增加实时草稿暂存（防手滑刷新丢失）。\n>   - **P1 本版优化（高频真刚需）**：微调提示词 3.1，把 AI 回复压缩到 180 字以内的短句清单。\n>   - **P2 暂不做（伪需求/太重）**：砍掉「社区广场」（违背私密复盘初衷）；「周报图片导出」放入 V1.2 备选。\n\n#### ✅ 阶段五验收标准\n产品里已挂上飞书反馈表单入口，且提交测试数据能自动触发飞书 AI 分类；已完成至少 1 次「收反馈 → 改版 → 重新上线 → 回访用户」的迭代闭环。\n\n---\n\n## 阶段 6（附录）：纯小白黑话对照表 & 高频翻车急救包\n\n### 1. 10 个常见黑话大白话对照表\n\n| 你可能会看到的词 | 一句话大白话解释 |\n| :--- | :--- |\n| **MVP（最小可行产品）** | 先做出能开能跑的「毛坯房 / 滑板车」，确认有人用再慢慢精装修。 |\n| **PRD（产品需求文档）** | 给 AI 看的「施工图纸」，写清页面有几个按钮、点完发生什么，防止 AI 跑偏。 |\n| **Workflow（工作流）** | 扣子里的「流水线」，把“接收输入 → 交给大模型 → 输出结果”连成一条线。 |\n| **localhost:3000** | 你自己电脑上的本地预览门牌号，**只有你这台电脑能看，发给别人绝对打不开**。 |\n| **localStorage（本地存储）** | 浏览器自带的小抽屉，存在里面的历史记录只留在当前设备，清缓存会清空。 |\n| **F12 / Console（控制台）** | 浏览器的「后台体检仪」。网页白屏时按 `F12` 切到 `Console`，里面的红字就是故障诊断书。 |\n| **Git / 回滚** | 给代码拍「存档快照」。新功能改崩了，一键回滚就能退回刚才好好的那一版。 |\n| **`.env`（环境变量）** | 专门用来藏 API Key 密码的私密小抽屉，绝对不能传到公开网站上。 |\n| **API Key / Endpoint ID** | 调用火山方舟大模型大脑的「银行卡密码」和「模型工位号」，两样缺一不可。 |\n| **Deploy（部署上线）** | 把你电脑里的代码搬到 24 小时开机的云端服务器上，变成人人点链接就能用的 `https://` 网址。 |\n\n### 2. 新手高频翻车急救表（收藏备用）\n\n| 翻车现象 | 真实原因 | 立刻怎么救 |\n| :--- | :--- | :--- |\n| **1. 发链接给朋友，打不开** | 发的是 `http://localhost:3000` 本地地址 | 走阶段 4 部署上线，把平台生成的 `https://...` 公网链接发给朋友 |\n| **2. 让 TRAE 加个功能，整个项目崩了** | 一次改太多文件破坏了旧逻辑 | 立刻回滚到上一轮 Git 存档，把需求拆成 2 个小点分步让 TRAE 改 |\n| **3. 同个 Bug 修了 3 次还在报错** | AI 卡在错误假设里进入死循环 | 停手！发送「提示词 3.6」回滚，或把代码+报错发给豆包诊断后再带回 TRAE |\n| **4. 电脑好看，手机微信打开全乱** | 没做移动端窄屏自适应 | 电脑按 `F12` 切手机视图截图，直接把截图发给 TRAE 让它改移动端适配 |\n| **5. 本地好好的，部署上线后一生成就报错** | 云端部署后台忘了填 `.env` 里的密钥 | 去火山引擎/托管平台「环境变量」页补填 `ARK_API_KEY` 和 `ARK_ENDPOINT_ID` 后重启 |\n| **6. 不小心把 API Key 贴到了公开网页** | 密钥已暴露，有被盗刷风险 | **1 分钟内**去火山方舟「API Key 管理」把旧 Key **直接删除**，重新生成新 Key |\n";
+
+document.getElementById("openBytedanceReaderBtn").addEventListener("click", () => {
+  openReader("bytedance", "📖 字节跳动 AI 纯零基础从 0 到 1 保姆级实战手册", "./字节跳动AI纯零基础从0到1保姆级实战手册.md", BYTEDANCE_MD);
+});
+
+document.getElementById("openGoogleReaderBtn").addEventListener("click", () => {
+  openReader("google", "📖 Google AI 纯零基础从 0 到 1 保姆级实战手册", "./GoogleAI纯零基础从0到1保姆级实战手册.md", GOOGLE_MD);
+});
+document.getElementById("closeReaderBtn").addEventListener("click", closeReader);
+document.getElementById("toggleTocBtn").addEventListener("click", () => {
+  document.getElementById("mdToc").classList.toggle("collapsed");
+});
+modal.addEventListener("click", (e) => {
+  if (e.target === modal) closeReader();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && modal.classList.contains("open")) {
+    closeReader();
+  }
+});
+document.getElementById("modalBody").addEventListener("scroll", () => {
+  const bodyEl = document.getElementById("modalBody");
+  const headings = bodyEl.querySelectorAll("h2[id], h3[id]");
+  if (!headings.length) return;
+  const threshold = bodyEl.getBoundingClientRect().top + 80;
+  let activeId = headings[0].id;
+  for (const h of headings) {
+    if (h.getBoundingClientRect().top <= threshold) {
+      activeId = h.id;
+    } else {
+      break;
+    }
+  }
+  document.querySelectorAll("#mdToc .toc-link").forEach(a => {
+    a.classList.toggle("active", a.getAttribute("data-target") === activeId);
+  });
+}, { passive: true });
+</script>
+</body>
+</html>
