@@ -85,6 +85,62 @@ GUIDES = [
         "pack_dir": "allstar_product_dev_mindmap_import_pack",
         "pack_stem": "allstar_product_dev_mindmap",
     },
+    {
+        "key": "chatgpt_wechat",
+        "md_file": "ChatGPT会员微信公众号图文发布全流程保姆级实战手册.md",
+        "js_var": "CHATGPT_WECHAT_MD",
+        "pack_dir": "chatgpt_wechat_publish_mindmap_import_pack",
+        "pack_stem": "chatgpt_wechat_publish_mindmap",
+    },
+    {
+        "key": "chatgpt_product",
+        "md_file": "ChatGPT会员AI产品从0到1开发保姆级实战手册.md",
+        "js_var": "CHATGPT_PRODUCT_MD",
+        "pack_dir": "chatgpt_ai_product_dev_mindmap_import_pack",
+        "pack_stem": "chatgpt_ai_product_dev_mindmap",
+    },
+    {
+        "key": "dual_wechat",
+        "md_file": "双皇ChatGPT与Gemini微信公众号图文发布终极实战手册.md",
+        "js_var": "DUAL_WECHAT_MD",
+        "pack_dir": "dual_chatgpt_gemini_wechat_mindmap_import_pack",
+        "pack_stem": "dual_chatgpt_gemini_wechat_mindmap",
+    },
+    {
+        "key": "dual_product",
+        "md_file": "双皇ChatGPT与GeminiAI产品开发终极实战手册.md",
+        "js_var": "DUAL_PRODUCT_MD",
+        "pack_dir": "dual_chatgpt_gemini_product_mindmap_import_pack",
+        "pack_stem": "dual_chatgpt_gemini_product_mindmap",
+    },
+    {
+        "key": "cndual_wechat",
+        "md_file": "国产双雄腾讯与字节火山微信公众号图文发布终极实战手册.md",
+        "js_var": "CNDUAL_WECHAT_MD",
+        "pack_dir": "cndual_tencent_bytedance_wechat_mindmap_import_pack",
+        "pack_stem": "cndual_tencent_bytedance_wechat_mindmap",
+    },
+    {
+        "key": "cndual_product",
+        "md_file": "国产双雄腾讯与字节火山AI产品开发终极实战手册.md",
+        "js_var": "CNDUAL_PRODUCT_MD",
+        "pack_dir": "cndual_tencent_bytedance_product_mindmap_import_pack",
+        "pack_stem": "cndual_tencent_bytedance_product_mindmap",
+    },
+    {
+        "key": "beginner_onboarding",
+        "md_file": "AI产品开发零基础起步与排雷总纲.md",
+        "js_var": "BEGINNER_ONBOARDING_MD",
+        "pack_dir": "beginner_onboarding_mindmap_import_pack",
+        "pack_stem": "beginner_onboarding_mindmap",
+    },
+    {
+        "key": "product_cases",
+        "md_file": "AI产品开发全场景真实案例与翻车实录库.md",
+        "js_var": "PRODUCT_CASES_MD",
+        "pack_dir": "product_cases_playbook_mindmap_import_pack",
+        "pack_stem": "product_cases_playbook_mindmap",
+    },
 ]
 
 
@@ -104,7 +160,7 @@ def sync_markdown_to_index(check_only: bool = False) -> bool:
     for g in GUIDES:
         md_path = ROOT / g["md_file"]
         md_text = normalize_md(md_path.read_text(encoding="utf-8"))
-        js_literal = json.dumps(md_text, ensure_ascii=False)
+        js_literal = json.dumps(md_text, ensure_ascii=False).replace("</", "<\\/")
         pattern = re.compile(
             rf"const\s+{re.escape(g['js_var'])}\s*=\s*\"(?:[^\"\\]|\\.)*\";"
         )
