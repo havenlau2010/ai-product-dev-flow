@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>三大 Pro 订阅跨厂全明星 · AI 产品从 0 到 1 开发终极执行脑图</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --border: #E2E8F0;
+    --text: #0F172A;
+    --muted: #64748B;
+    --primary: #7C3AED;
+    --prompt-bg: #FFFBEB;
+    --prompt-border: #F59E0B;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+  }
+
+  /* Top Toolbar */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 58px;
+    background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; z-index: 50; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: linear-gradient(135deg, #7C3AED, #1A73E8, #059669, #EA580C);
+    flex-shrink: 0;
+  }
+  .brand h1 { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  .controls { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .search-box {
+    position: relative; display: flex; align-items: center;
+  }
+  .search-box input {
+    width: 170px; height: 32px; padding: 0 10px 0 28px;
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: 12.5px; outline: none; background: #F1F5F9; transition: all .15s;
+  }
+  .search-box input:focus { background: #fff; border-color: var(--primary); width: 210px; }
+  .search-icon { position: absolute; left: 9px; font-size: 12px; color: var(--muted); pointer-events: none; }
+
+  .btn {
+    height: 32px; padding: 0 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: #fff; color: var(--text);
+    font-size: 12.5px; font-weight: 500; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
+    transition: all .15s;
+  }
+  .btn:hover { background: #F1F5F9; border-color: #CBD5E1; }
+  .btn.active { background: #F5F3FF; color: var(--primary); border-color: #C4B5FD; }
+  .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn.primary:hover { background: #6D28D9; }
+  .divider { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
+
+  /* Mindmap Viewport */
+  #viewport {
+    position: fixed; top: 58px; left: 0; right: 0; bottom: 0;
+    overflow: hidden; cursor: grab;
+    background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  #viewport.dragging { cursor: grabbing; }
+  #canvas { width: 100%; height: 100%; display: block; user-select: none; }
+
+  /* SVG Node Styles */
+  .link { fill: none; stroke-width: 2.2; stroke-linecap: round; opacity: 0.78; transition: opacity .2s; }
+  .node-group { cursor: pointer; }
+  .node-rect {
+    transition: filter .15s, stroke-width .15s;
+  }
+  .node-group:hover .node-rect {
+    filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.14));
+  }
+  .node-group.selected .node-rect {
+    stroke-width: 2.8 !important;
+    filter: drop-shadow(0 0 0 3px rgba(26, 115, 232, 0.25));
+  }
+  .node-group.matched .node-rect {
+    stroke: #EF4444 !important; stroke-width: 2.8 !important;
+  }
+  .toggle-circle {
+    fill: #fff; stroke-width: 1.8; cursor: pointer;
+    transition: transform .15s;
+  }
+  .toggle-text {
+    font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central;
+    pointer-events: none;
+  }
+
+  /* Bottom Zoom Pill */
+  .zoom-pill {
+    position: fixed; left: 18px; bottom: 18px; z-index: 40;
+    background: rgba(255,255,255,0.95); border: 1px solid var(--border);
+    border-radius: 10px; box-shadow: var(--shadow);
+    display: flex; align-items: center; padding: 4px; gap: 2px;
+  }
+  .zoom-pill button {
+    width: 30px; height: 28px; border: none; background: transparent;
+    border-radius: 6px; cursor: pointer; font-size: 14px; color: var(--text);
+  }
+  .zoom-pill button:hover { background: #F1F5F9; }
+  .zoom-val { font-size: 12px; color: var(--muted); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+
+  .hint-bar {
+    position: fixed; left: 165px; bottom: 22px; z-index: 30;
+    font-size: 12px; color: var(--muted); background: rgba(255,255,255,0.85);
+    padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+  }
+
+  /* Right Detail & Prompt Drawer */
+  .drawer {
+    position: fixed; top: 58px; right: 0; bottom: 0; width: 420px; max-width: 92vw;
+    background: var(--surface); border-left: 1px solid var(--border);
+    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.08);
+    transform: translateX(100%); transition: transform .22s cubic-bezier(.2,.8,.2,1);
+    z-index: 45; display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-header {
+    padding: 16px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  }
+  .drawer-crumb { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+  .drawer-title { font-size: 16px; font-weight: 700; line-height: 1.4; }
+  .drawer-close {
+    width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+    background: #fff; cursor: pointer; font-size: 16px; color: var(--muted); flex-shrink: 0;
+  }
+  .drawer-close:hover { background: #F1F5F9; color: var(--text); }
+  .drawer-body { padding: 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: #EFF6FF; color: #1D4ED8; text-decoration: none;
+  }
+  .pill.link-pill:hover { background: #DBEAFE; }
+
+  .section-label {
+    font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.4px; margin-bottom: 6px;
+  }
+  .action-box {
+    background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 13.5px; line-height: 1.65; color: #334155;
+  }
+  .prompt-card {
+    background: var(--prompt-bg); border: 1.5px solid #FCD34D; border-radius: 12px;
+    overflow: hidden;
+  }
+  .prompt-card-head {
+    background: #FEF3C7; padding: 9px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border-bottom: 1px solid #FDE68A;
+  }
+  .prompt-card-head span { font-size: 13px; font-weight: 700; color: #92400E; }
+  .copy-btn {
+    background: #D97706; color: #fff; border: none; border-radius: 7px;
+    padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: background .15s;
+  }
+  .copy-btn:hover { background: #B45309; }
+  .prompt-pre {
+    padding: 14px; font-size: 13px; line-height: 1.72; color: #1E293B;
+    white-space: pre-wrap; word-break: break-word; font-family: inherit;
+  }
+  .placeholder {
+    background: #FDE68A; color: #92400E; padding: 1px 4px; border-radius: 4px; font-weight: 600;
+  }
+
+  /* All Prompts Playbook View */
+  #playbook-view {
+    position: fixed; top: 58px; left: 0; right: 0; bottom: 0;
+    background: var(--bg); overflow-y: auto; z-index: 48;
+    display: none; padding: 28px 20px 60px;
+  }
+  #playbook-view.show { display: block; }
+  .playbook-inner { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+  .pb-phase {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px 22px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .pb-phase-title {
+    font-size: 17px; font-weight: 800; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .pb-phase-bar { width: 5px; height: 20px; border-radius: 4px; }
+  .pb-item { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
+  .pb-item:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+  .pb-step-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .pb-step-title { font-size: 14.5px; font-weight: 700; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: all .2s; z-index: 99; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    .brand span, .hint-bar, .hide-sm { display: none; }
+    .search-box input { width: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="btn" href="../index.html" title="返回 AI 产品开发指南中心">← 指南中心</a>
+    <div class="brand-dot"></div>
+    <h1>👑 跨厂全明星 · AI 产品从 0 到 1 开发终极执行脑图</h1>
+    <span>8 大分支 · 11 组提示词/模板 · 负责人重构版</span>
+  </div>
+  <div class="controls">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" type="text" placeholder="搜索步骤/工具/提示词..." />
+    </div>
+    <button class="btn active" id="btnMapView">🧠 脑图视图</button>
+    <button class="btn" id="btnPlaybookView">📋 提示词速查表</button>
+    <div class="divider hide-sm"></div>
+    <button class="btn hide-sm" id="btnExpandAll">展开全部</button>
+    <button class="btn hide-sm" id="btnCollapse2">仅看主干</button>
+    <button class="btn hide-sm" id="btnFit">适应屏幕</button>
+    <div class="divider hide-sm"></div>
+    <button class="btn" id="btnExportSVG">导出 SVG</button>
+    <button class="btn primary" id="btnCopyMD">复制 Markdown</button>
+  </div>
+</header>
+
+<div id="viewport">
+  <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+    <g id="scene"></g>
+  </svg>
+</div>
+
+<div class="zoom-pill">
+  <button id="zoomOut" title="缩小">−</button>
+  <span class="zoom-val" id="zoomVal">100%</span>
+  <button id="zoomIn" title="放大">+</button>
+  <button id="zoomReset" title="重置视角">⟲</button>
+</div>
+<div class="hint-bar">💡 滚轮缩放 · 拖拽画布 · 点击任意节点查看详细步骤与复制提示词</div>
+
+<aside class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div>
+      <div class="drawer-crumb" id="drawerCrumb"></div>
+      <div class="drawer-title" id="drawerTitle"></div>
+    </div>
+    <button class="drawer-close" id="drawerClose" title="关闭">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<section id="playbook-view">
+  <div class="playbook-inner" id="playbookInner"></div>
+</section>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+const DATA = {"id": "root", "title": "三大 Pro 订阅跨厂全明星 · AI 产品从 0 到 1 开发终极实战手册", "subtitle": "8 大分支 + 11 组可复制提示词/模板 + 全流程示范与急救包", "color": "#1E293B", "children": [{"id": "phase-0", "title": "文档导读：三大 Pro 订阅在产品研发全链路的黄金调度矩阵", "color": "#7C3AED", "tag": "工具全景", "children": [{"id": "p0-1", "title": "核心工具矩阵与分工总览", "tool": "WorkBuddy Code 5.0 (Buddy One)", "url": "https://www.workbuddy.ai", "action": "研发环节：钦定调用的单项冠军（订阅归属）（调用的核心能力 / 模型特性）；1. 全球视野 × 本土立项：Gemini Deep Research（Google AI Pro）+ 腾讯元宝（跨语种 Product Hunt / Reddit 调研 + 微信公）；2A. 零幻觉项目大脑与 PRD：NotebookLM Plus + Gemini Canvas（Google AI Pro）（百万上下文信源锁死 + 双栏局部框选精修 PRD）", "children": [{"id": "p0-1-b1", "title": "研发环节：钦定调用的单项冠军（订阅归属）（调用的核心能力 / 模型特性）"}, {"id": "p0-1-b2", "title": "1. 全球视野 × 本土立项：Gemini Deep Research（Google AI Pro）+ 腾讯元宝（跨语种 Product Hunt / Reddit 调研 + 微信公）"}, {"id": "p0-1-b3", "title": "2A. 零幻觉项目大脑与 PRD：NotebookLM Plus + Gemini Canvas（Google AI Pro）（百万上下文信源锁死 + 双栏局部框选精修 PRD）"}, {"id": "p0-1-b4", "title": "2B. 硅谷级 UI 原型与品牌图：Google Stitch（Google）+ 即梦 Seedream Pro（字节）（Stitch 原生导出高颜值 HTML/CSS + 即梦精准中文 L）"}, {"id": "p0-1-b5", "title": "3A. 多核 AI IDE 协同编码：Google Antigravity + TRAE Pro + WorkBuddy Code 5.0（Gemini 旗舰推理 + 火山 Doubao-Seed-Code ）"}]}]}, {"id": "phase-1", "title": "第 0 阶段：跨厂零摩擦工程底座与预算安全防线（动手前 15 分钟）", "color": "#4F46E5", "tag": "动手前 15 分钟", "children": [{"id": "p1-1", "title": "1. 建立「一个本地 Git 文件夹通行三家 AI IDE」的唯一真相源", "tool": "WorkBuddy Code 5.0 (Buddy One)", "url": "https://www.workbuddy.ai", "action": "跨厂开发千万不要在网页聊天框里来回复制粘贴几百行代码！最优雅的工程师手势是：", "children": [{"id": "p1-1-b1", "title": "在电脑磁盘新建一个纯英文无空格文件夹（例如 D:\\projects\\idea-capsule），在里面初始化 Git（让任一 AI IDE 帮你…"}, {"id": "p1-1-b2", "title": "三核 IDE 随时无缝接力：Google Antigravity、字节 TRAE Pro（已绑定火山方舟 Coding Plan）与 腾讯 Wo…"}, {"id": "p1-1-b3", "title": "铁律：同一时刻只让 1 个 IDE 的 Agent 动手写文件；每跑通一个小里程碑立刻提交一次 Git Commit（存档快照），换另一个 ID…"}]}, {"id": "p1-2", "title": "2. 三大账号提前打通的 3 道安全护栏", "tool": "WorkBuddy Code 5.0 (Buddy One)", "url": "https://www.workbuddy.ai", "action": "实名与云底座准备（腾讯侧）：用微信扫码登录 workbuddy.ai（Buddy One 统一账号）、edgeone.ai 与 cloudbas…；火山方舟 API 消费硬封顶（字节侧 · 防意外账单必做）：如果你的产品本身需要调用大模型能力，登录 volcengine.com 进入「火山方…；跨厂选品分级表（决定调动几成火力）：", "children": [{"id": "p1-2-b1", "title": "实名与云底座准备（腾讯侧）：用微信扫码登录 workbuddy.ai（Buddy One 统一账号）、edgeone.ai 与 cloudbas…"}, {"id": "p1-2-b2", "title": "火山方舟 API 消费硬封顶（字节侧 · 防意外账单必做）：如果你的产品本身需要调用大模型能力，登录 volcengine.com 进入「火山方…"}, {"id": "p1-2-b3", "title": "跨厂选品分级表（决定调动几成火力）："}, {"id": "p1-2-b4", "title": "产品复杂度：典型作品举例（推荐调度的跨厂精简火力）"}, {"id": "p1-2-b5", "title": "🟢 L1 纯前端极速工具（3 天上线）：冰箱防过期助手、读书金句卡片生成器、极简习惯打卡（Gemini/元宝立项 ➔ Stitch 出 UI ➔ Antigr）"}]}]}, {"id": "phase-2", "title": "阶段 1：全球创新视野 × 国内真实痛点立体立项（第 1 天）", "color": "#2563EB", "tag": "第 1 天", "children": [{"id": "p2-1", "title": "1.1 左脑看全球（Google AI Pro · Gemini Deep Research）：找海外已验证的轻巧新模式", "tool": "Gemini Deep Research", "url": "https://gemini.google.com", "action": "打开 gemini.google.com 点亮 Deep Research，看看全球独立开发者在 Product Hunt 和 Reddit 上已经把什么小工具做出了高口碑：", "children": [{"id": "p2-1-p1", "title": "✨ 提示词 1.1｜左脑看全球：Gemini Deep Research 挖掘海外爆款小工具模式（发给 Google Gemini）", "isPrompt": true, "prompt_title": "提示词 1.1｜左脑看全球：Gemini Deep Research 挖掘海外爆款小工具模式（发给 Google Gemini）", "prompt": "✨ 提示词 1.1｜左脑看全球：Gemini Deep Research 挖掘海外爆款小工具模式（发给 Google Gemini）\n\n我是一名独立开发者，准备在 1 周内开发一个轻量级 Web 小产品，初步解决的痛点方向是：【填写你的方向，例如：很多人散步或睡前脑子里冒出好点子，记在备忘录里乱七八糟再也不会翻开看，希望能 30 秒把碎念变成一张结构化可执行小卡片】。\n\n请检索全球范围内（重点关注 Product Hunt 高赞新品、Indie Hackers、Reddit 真实用户讨论与海外细分效率工具）：\n1. 海外最受欢迎的 3～5 款同类/近似小工具是什么？它们最让用户惊艳的「核心交互微创新（Aha Moment）」是什么？（不要罗列臃肿大软件，重点看极简小工具）\n2. 海外用户吐槽现有工具最烦的 3 个痛点是什么（例如订阅太贵、步骤太繁琐、加载太慢）？\n3. 提炼出 1 个最适合做成「打开手机网页免注册 10 秒就能爽一次」的 MVP 交互机制。\n请附带真实产品名与参考链接，用清晰中文表格输出。", "tool": "Gemini Deep Research", "url": "https://gemini.google.com"}]}, {"id": "p2-2", "title": "1.2 右脑验本土（腾讯元宝 · 联网搜公众号/国内社区）：验证国内微信场景差异化", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "把海外挖到的微创新机制丢给 腾讯元宝（开启联网搜索 + 深度思考），验证搬到国内微信生态会不会水土不服：", "children": [{"id": "p2-2-p1", "title": "✨ 提示词 1.2｜右脑验本土：腾讯元宝穿透公众号与国内社区做竞品排雷（发给腾讯元宝 · 开启联网）", "isPrompt": true, "prompt_title": "提示词 1.2｜右脑验本土：腾讯元宝穿透公众号与国内社区做竞品排雷（发给腾讯元宝 · 开启联网）", "prompt": "✨ 提示词 1.2｜右脑验本土：腾讯元宝穿透公众号与国内社区做竞品排雷（发给腾讯元宝 · 开启联网）\n\n我参考海外验证过的微创新，想面向国内用户做这样一个极简网页小工具：【用 2 句话描述上一步提炼的产品形态】。\n\n请重点搜索微信公众号评测文章、小红书与知乎上的真实中文用户吐槽，帮我判断：\n1. 国内目前最接近的 3～5 款小程序/App/网页工具是谁？它们是怎么收费或限制用户的？\n2. 国内用户对它们最不满的槽点是什么（例如强制关注公众号+手机号注册、广告弹窗多、在微信里不好导出保存）？\n3. 【立项生死裁决】：如果我主打「微信点开秒用、免注册本地存储 + 火山大模型秒级提炼卡片 + 一键保存高清图发朋友圈」，相比国内现有竞品是否有足够锋利的差异化？如果没有，请直接劝退并给我一个更轻的切口。", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com"}]}, {"id": "p2-3", "title": "1.3 双脑汇流锁入 NotebookLM Plus / Buddy One ima 敲定《一页纸 MVP 立项书》", "tool": "腾讯云开发 CloudBase", "url": "https://cloudbase.net", "action": "把两份调研报告同时存入 NotebookLM Plus（或 Buddy One ima 知识库），生成严控范围的《一页纸立项书》：", "children": [{"id": "p2-3-p1", "title": "✨ 提示词 1.3｜生成防需求膨胀《一页纸 MVP 立项书》（发给 NotebookLM Plus / ima 知识库）", "isPrompt": true, "prompt_title": "提示词 1.3｜生成防需求膨胀《一页纸 MVP 立项书》（发给 NotebookLM Plus / ima 知识库）", "prompt": "✨ 提示词 1.3｜生成防需求膨胀《一页纸 MVP 立项书》（发给 NotebookLM Plus / ima 知识库）\n\n请严格综合我上传的「海外微创新调研」与「国内微信生态痛点报告」，帮我敲定一份不超过 300 字的《一页纸 MVP 立项书》：\n1. 【目标用户与高频触发瞬间】：谁、在什么具体生活场景下会点开它？\n2. 【10 秒爽点（Aha Moment）】：用户打开网页后点哪 1 个按钮、在 10 秒内看到什么惊艳结果？\n3. 【跨厂技术栈选型结论】：明确走「L1 纯前端单机路线」还是「L2 CloudBase 云函数 + 火山方舟/扣子 AI 接口路线」；\n4. 【V1.0 明确砍掉不做的清单】（至少列 5 项，防止我写代码时手痒乱加账号系统、社区广场或支付接口）。", "tool": "ima 知识库", "url": "https://ima.qq.com"}]}, {"id": "p2-4", "title": "📌 阶段一示范成品：《三分钟灵感胶囊》一页纸 MVP 立项书", "tool": "Google Stitch", "url": "https://stitch.withgoogle.com", "action": "目标用户与瞬间：通勤或睡前脑子里冒出工作/写稿灵感的创作者，嫌备忘录记完像垃圾堆、打开复杂笔记软件又太慢。；10 秒爽点：手机微信点开网页免登录 ➔ 粘贴/语音输入一段乱七八糟的碎碎念点「✨ 凝结胶囊」 ➔ 3 秒内吐出一张排版精美的【1 句核心洞察 …；跨厂技术路线：走 L2 轻量 AI 全栈路线——前端 UI 由 Google Stitch + Antigravity 构建（LocalStor…", "children": [{"id": "p2-4-b1", "title": "目标用户与瞬间：通勤或睡前脑子里冒出工作/写稿灵感的创作者，嫌备忘录记完像垃圾堆、打开复杂笔记软件又太慢。"}, {"id": "p2-4-b2", "title": "10 秒爽点：手机微信点开网页免登录 ➔ 粘贴/语音输入一段乱七八糟的碎碎念点「✨ 凝结胶囊」 ➔ 3 秒内吐出一张排版精美的【1 句核心洞察 …"}, {"id": "p2-4-b3", "title": "跨厂技术路线：走 L2 轻量 AI 全栈路线——前端 UI 由 Google Stitch + Antigravity 构建（LocalStor…"}, {"id": "p2-4-b4", "title": "第一版坚决不做：不做注册登录云同步、不做多人灵感广场、不做文件夹多级分类、不做语音实时流式转写后端、不接付费墙。"}]}, {"id": "p2-5", "title": "✅ 阶段一验收标准", "action": "完成 300 字《一页纸 MVP 立项书》，找 3 位身边真实目标朋友问过“你平时冒出灵感记在哪、烦不烦”，确认痛点真实存在。"}]}, {"id": "phase-3", "title": "阶段 2：硅谷高审美 UI 原型 × 原生中文品牌视觉（第 2 天）", "color": "#0D9488", "tag": "第 2 天", "children": [{"id": "p3-1", "title": "2.1 在 Gemini Canvas 双栏精修《给 AI IDE 看的施工级 PRD》", "tool": "Google Stitch", "url": "https://stitch.withgoogle.com", "action": "打开 gemini.google.com 开启 Canvas，生成零歧义施工图纸（哪条交互不满意直接在右栏框选微调）：", "children": [{"id": "p3-1-p1", "title": "✨ 提示词 2.1｜生成跨厂 AI IDE 零歧义《施工级极简 PRD》（发给 Gemini Canvas）", "isPrompt": true, "prompt_title": "提示词 2.1｜生成跨厂 AI IDE 零歧义《施工级极简 PRD》（发给 Gemini Canvas）", "prompt": "✨ 提示词 2.1｜生成跨厂 AI IDE 零歧义《施工级极简 PRD》（发给 Gemini Canvas）\n\n基于以下《一页纸 MVP 立项书》，请在右侧 Canvas 编写一份专门用于喂给 Google Stitch 画界面及喂给 AI IDE 写代码的《施工级极简 PRD》（总页面严格限制在 1 个主页面 + 最多 2 个轻量弹窗以内）：\n【粘贴一页纸立项书】\n\n请严格包含以下 5 块内容：\n1. 【核心交互流水账】：从用户点开链接第 1 秒到完成核心操作保存，按“看到什么 ➔ 点击什么 ➔ 界面怎么反馈（含 Loading 态）”写成 4～5 步清晰指令；\n2. 【页面区块与组件清单】：从顶栏、核心输入区、结果展示卡片、历史列表到底部辅助按钮逐一列清（含编辑、删除二次确认、空状态插画位）；\n3. 【本地数据结构与双备份规范】：`LocalStorage` 存储的 JSON 字段定义，以及必须内置「JSON 文件导入导出 + 纯文本备份口令复制恢复（防微信浏览器拦截下载）」；\n4. 【若涉及 AI 接口的请求契约】：前端传给后端云函数的入参 JSON、返回 JSON 字段，以及超字数/超今日免费次数/断网时的中文友好提示语；\n5. 【视觉审美红线】：明确指定高级克制的色彩体系（禁止俗套的紫蓝黑赛博霓虹渐变！），优先适配 375px 手机竖屏单手操作。", "tool": "Gemini Canvas", "url": "https://gemini.google.com"}]}, {"id": "p3-2", "title": "2.2 用 Google Stitch 生成现代高颜值 UI 并导出 HTML/CSS 代码基准", "tool": "Google Stitch", "url": "https://stitch.withgoogle.com", "action": "打开 https://stitch.withgoogle.com，选 Mobile / Web 模式，把下方提示词发进去；；几秒生成硅谷级清爽界面后，在 Stitch 内微调满意，同时保存两样黄金交付物放进你的 D:\\projects\\idea-capsule\\des…", "children": [{"id": "p3-2-p1", "title": "✨ 提示词 2.2｜Google Stitch 高颜值移动优先 UI 原型生成指令（发给 Google Stitch）", "isPrompt": true, "prompt_title": "提示词 2.2｜Google Stitch 高颜值移动优先 UI 原型生成指令（发给 Google Stitch）", "prompt": "✨ 提示词 2.2｜Google Stitch 高颜值移动优先 UI 原型生成指令（发给 Google Stitch）\n\n请为中文轻量级 Web 应用【产品名称，如：灵感胶囊 IdeaCapsule】设计一套极具呼吸感的现代移动优先界面（共 1 个主视图 + 1 个历史/备份抽屉）：\n- 视觉美学：参考 Linear 与苹果备忘录的克制极简暖调质感——暖米白底色（#FAF8F5）、纯净白圆角卡片（16px 圆角 + 极柔和阴影）、深墨灰主文字（#1E293B），唯一品牌强调色采用质感琥珀橙（#EA580C）与柔和鼠尾草绿标签，留白充足，绝不使用廉价紫蓝渐变；\n- 主视图从上到下：① 极简顶栏（左侧精致小图标+中文产品名，右侧「备份/帮助」胶囊小按钮）；② 温暖的灵感输入大卡片（多行输入框 + 底部「试一个示例」小字与醒目的大号圆角主按钮「✨ 凝结灵感胶囊」）；③ 最新生成的结构化灵感卡片展示区（含核心金句高亮、3 条可执行微行动勾选框、「复制文案 / 保存卡片图」按钮）；④ 下方「我的胶囊时间轴」列表（空状态时预留温暖插画位）。全部界面文案使用自然简体中文。", "tool": "Google Stitch", "url": "https://stitch.withgoogle.com"}, {"id": "p3-2-b1", "title": "打开 https://stitch.withgoogle.com，选 Mobile / Web 模式，把下方提示词发进去；"}, {"id": "p3-2-b2", "title": "几秒生成硅谷级清爽界面后，在 Stitch 内微调满意，同时保存两样黄金交付物放进你的 D:\\projects\\idea-capsule\\des…"}]}, {"id": "p3-3", "title": "2.3 用字节即梦 AI（Seedream Pro）定制「中文品牌 Logo + 空状态治愈插画」", "tool": "即梦 AI (Seedream)", "url": "https://jimeng.jianying.com", "action": "好产品和粗糙 Demo 的差距就在细节：用 即梦 AI（jimeng.jianying.com） 花 3 分钟生成 2 张点睛视觉资产存入项目 assets/ 文件夹：", "children": [{"id": "p3-3-b1", "title": "资产 1（Favicon 与品牌小图标）：极简扁平矢量 App 图标，一颗半透明温暖琥珀橙色胶囊里装着一颗发光的小星星与迷你纸卷，暖米白纯色干净…"}, {"id": "p3-3-b2", "title": "资产 2（列表空状态小插画）：极简暖调扁平小插画，实色暖米白背景 #FAF8F5，一只安静打盹的小橘猫旁边放着一个空的玻璃灵感罐子，线条柔和治愈…"}]}, {"id": "p3-4", "title": "✅ 阶段二验收标准", "tool": "Google Stitch", "url": "https://stitch.withgoogle.com", "action": "design-ref 目录里已有定稿的《施工级极简 PRD》、Stitch 导出的 HTML/CSS 原型代码与截图、以及即梦生成的高清品牌图标与空状态图。"}]}, {"id": "phase-4", "title": "阶段 3：三核 AI IDE 协同编码 +「火山方舟 × 腾讯云 CloudBase」王炸全栈（第 3～4 天）", "color": "#DC2626", "tag": "第 3～4 天", "children": [{"id": "p4-1", "title": "3.1 第一轮：用 Google Antigravity（或 TRAE Pro）1:1 还原 Stitch UI 与本地纯前端闭环", "tool": "Google Stitch", "url": "https://stitch.withgoogle.com", "action": "打开 Google Antigravity（使用 Google AI Pro 高优 Gemini 旗舰配额）或 字节 TRAE Pro（Builder 模式挂载火山方舟 Doubao-Seed-Code），加载你的本地 idea-capsule 文件夹，第一轮先不接云端接口，先把全套前端交互、假数据演示与双备份 100% 跑通！", "children": [{"id": "p4-1-p1", "title": "✨ 提示词 3.1｜第 1 轮：基于 Stitch 原型构建完整前端与本地双备份闭环（发给 Antigravity / TRAE Pro）", "isPrompt": true, "prompt_title": "提示词 3.1｜第 1 轮：基于 Stitch 原型构建完整前端与本地双备份闭环（发给 Antigravity / TRAE Pro）", "prompt": "✨ 提示词 3.1｜第 1 轮：基于 Stitch 原型构建完整前端与本地双备份闭环（发给 Antigravity / TRAE Pro）\n\n请先阅读当前目录下的 `design-ref/`（包含 PRD、Stitch 导出的 HTML/CSS 原型参考与 `assets/` 图标插画）。\n本轮请帮我构建出可直接在浏览器完美运行的前端应用（优先采用轻量单页架构或极简静态构建，确保后续可零成本部署到 EdgeOne Pages 静态托管）：\n\n1. 【1:1 还原高审美 UI】：严格继承 Stitch 原型的暖米白配色、圆角间距与移动端（375px）单手大按钮体验，空列表时展示 `assets/` 中的温暖空状态插画；\n2. 【跑通完整本地数据闭环】：使用 `LocalStorage` 持久化用户的全部新增、勾选完成、编辑与删除（带二次确认）记录；首次打开若本地无数据，预置 2 条贴近生活的精彩示例胶囊（支持一键清空示例）；\n3. 【微信防丢数据双保险（必做）】：在右上角「备份」弹窗中同时实现：① JSON 文件导出与导入恢复；②「一键复制纯文本备份口令（Base64/压缩 JSON）」与「粘贴口令恢复」（专门解决微信内置浏览器拦截文件下载的问题）；\n4. 【AI 生成按钮先用仿真 Mock】：本轮点击「✨ 凝结灵感胶囊」时，先展示优雅的 1.2 秒骨架屏/呼吸加载态并返回结构化模拟结果（同时做好防手抖连点重复提交锁），等我验收完前端交互后下一轮再接真实云函数接口。\n完成后请告诉我如何在本地预览，并帮我做第一次 `git commit` 存档！", "tool": "Google Stitch", "url": "https://stitch.withgoogle.com"}]}, {"id": "p4-2", "title": "3.2 第二轮（仅 L2 带 AI 功能产品必做）：WorkBuddy Code × CloudBase 云函数安全接入火山方舟大模型", "tool": "WorkBuddy Code 5.0 (Buddy One)", "url": "https://www.workbuddy.ai", "action": "为什么这是国内 AI 独立产品的「黄金全栈标准解」？ (进阶提示：如果你的 AI 逻辑非常复杂——比如要先联网搜索、再查专属知识库、再分三步推理，你可以先在 字节扣子 Coze Pro 里拖拉拽搭好工作流并发布为 API，然后在上述 CloudBase 云函数里改为请求扣子 Workflow API，连后端 Prompt 编排代码都省了！)", "children": [{"id": "p4-2-p1", "title": "✨ 提示词 3.2｜第 2 轮：用腾讯云 CloudBase 云函数安全代理「字节火山方舟 API」并加防刷护栏（发给 WorkBuddy Code 5.0）", "isPrompt": true, "prompt_title": "提示词 3.2｜第 2 轮：用腾讯云 CloudBase 云函数安全代理「字节火山方舟 API」并加防刷护栏（发给 WorkBuddy Code 5.0）", "prompt": "✨ 提示词 3.2｜第 2 轮：用腾讯云 CloudBase 云函数安全代理「字节火山方舟 API」并加防刷护栏（发给 WorkBuddy Code 5.0）\n\n当前前端界面与本地存储已验收通过并做好了 Git 存档。现在请帮我打通真实的 AI 推理后端，采用「腾讯云开发 CloudBase HTTP 云函数 + 字节火山方舟 OpenAI 兼容接口」架构：\n\n1. 【编写轻量后端云函数 `functions/capsule-ai`】：\n   - 从云函数服务端环境变量安全读取 `ARK_API_KEY` 与 `ARK_ENDPOINT_ID`（火山方舟接口地址：`https://ark.cn-beijing.volces.com/api/v3/chat/completions`），确保前端代码 0 密钥暴露，且 `.gitignore` 严格忽略本地 `.env`；\n   - 强制大模型输出干净的 JSON 结构（`summary_quote` 一句话洞察 + `action_steps` 3 条 15 分钟可执行的微行动数组）；\n   - 【防刷账单三道锁】：① 限制单次输入不超过 800 字；② 基于请求 IP 实现服务端内存/云数据库轻量限流（每位访客每天免费调用上限 10 次，超限返回友好提示，并允许高级用户在前端弹窗选填自己的 API Key 走 BYOK 模式）；③ 配置标准 CORS 跨域头，仅允许本地调试与我正式部署的域名调用。\n2. 【前端无缝对接与降级兜底】：\n   - 将前端按钮对接到该云函数 URL；当网络超时或接口异常时，绝不白屏崩溃，弹出温暖中文提示并保留用户刚才输入的原文不丢失。\n3. 【手把手部署指引】：代码写完后，请用 3 步大白话告诉我如何在 WorkBuddy Code / CloudBase 控制台填入 `ARK_API_KEY` 环境变量并拿到云函数 HTTPS 访问地址。", "tool": "WorkBuddy Code 5.0 (Buddy One)", "url": "https://www.workbuddy.ai"}, {"id": "p4-2-b1", "title": "如果把火山方舟 ARK_API_KEY 直接写进前端 JS，别人按 F12 一秒就能偷走你的密钥刷爆额度；"}, {"id": "p4-2-b2", "title": "如果自己买云服务器配域名备案、装 Nginx、配 HTTPS 证书，新手至少折腾两周；"}, {"id": "p4-2-b3", "title": "跨厂绝杀招：切换到 腾讯 Buddy One 旗下的 WorkBuddy Code 5.0（原 CodeBuddy IDE） 打开同一个项目目录…"}]}, {"id": "p4-3", "title": "3.3 多核 IDE 防改崩与「满血推理急救」心法", "tool": "字节 TRAE Pro", "url": "https://www.trae.cn", "action": "一次只改 1 个小点，每过一关必 git commit：绝不一句话塞 5 个新需求。；跨厂专家会诊破死循环（三订阅独享特权！）：当某个棘手 Bug 在当前 IDE 里连修 2 次还没修好时，立刻停手 git checkout 回退…", "children": [{"id": "p4-3-p1", "title": "✨ 提示词 3.3｜跨厂旗舰模型「只诊断不乱改代码」破死循环会诊指令", "isPrompt": true, "prompt_title": "提示词 3.3｜跨厂旗舰模型「只诊断不乱改代码」破死循环会诊指令", "prompt": "✨ 提示词 3.3｜跨厂旗舰模型「只诊断不乱改代码」破死循环会诊指令\n\n我在开发 Web 应用时遇到了一个连续修 2 次都没解决的 Bug，请发挥你的深度逻辑推理能力帮我做根因会诊（先不要盲目重写整个文件）：\n- 触发操作与异常现象：【描述点了哪里、出现了什么异常】\n- 浏览器 F12 Console / 云函数报错原文：【粘贴红字报错】\n- 相关核心代码片段：【粘贴对应函数代码】\n\n请你：\n1. 用 2 句大白话一针见血指出真正导致 Bug 的根因（以及为什么之前的常规修法会失效）；\n2. 给出改动行数最少、绝对不破坏现有正常功能的最小修复补丁说明，方便我发给 AI IDE 精准执行。", "tool": "字节 TRAE Pro", "url": "https://www.trae.cn"}, {"id": "p4-3-b1", "title": "一次只改 1 个小点，每过一关必 git commit：绝不一句话塞 5 个新需求。"}, {"id": "p4-3-b2", "title": "跨厂专家会诊破死循环（三订阅独享特权！）：当某个棘手 Bug 在当前 IDE 里连修 2 次还没修好时，立刻停手 git checkout 回退…"}]}, {"id": "p4-4", "title": "✅ 阶段三验收标准", "tool": "火山方舟 (Volcengine Ark)", "url": "https://www.volcengine.com", "action": "本地完整跑通「输入 ➔ 真实调用火山方舟秒回结构化卡片 ➔ 刷新页面历史仍在 ➔ 复制纯文本备份口令清空后完美恢复」；前端源码搜索 ep- 或 API_KEY 零硬编码泄露；已完成稳定版 Git Commit。"}]}, {"id": "phase-5", "title": "阶段 4：WorkBuddy Code Browser Use 自动点测 + 海内外双活上线（第 5 天）", "color": "#EA580C", "tag": "第 5 天", "children": [{"id": "p5-1", "title": "4.1 用腾讯 Buddy One WorkBuddy Code 5.0 开启「Browser Use 自动真机压力点测」", "tool": "WorkBuddy Code 5.0 (Buddy One)", "url": "https://www.workbuddy.ai", "action": "传统新手测试全靠自己手点两下，漏掉一堆边界 Bug。直接在 WorkBuddy Code 5.0 中开启 Goal 目标模式 / Browser Use，让 AI 自己开浏览器替你做魔鬼测试：", "children": [{"id": "p5-1-p1", "title": "✨ 提示词 4.1｜WorkBuddy Code「Browser Use」10 项上线前自动化魔鬼点测指令", "isPrompt": true, "prompt_title": "提示词 4.1｜WorkBuddy Code「Browser Use」10 项上线前自动化魔鬼点测指令", "prompt": "✨ 提示词 4.1｜WorkBuddy Code「Browser Use」10 项上线前自动化魔鬼点测指令\n\n请启动本地预览服务并使用浏览器自动化能力（模拟 375px × 812px 手机竖屏视口），帮我逐项实测并修复以下上线前隐患：\n1. 什么都不填直接狂点主按钮，检查是否有温和中文空输入提示且不发无效后端请求；\n2. 输入 900 字超长混合 Emoji 与特殊引号文本，检查卡片排版是否撑爆横向滚动条；\n3. 快速连续双击提交按钮，确认防重锁生效、不会生成两条重复记录；\n4. 实测「复制纯文本备份口令 ➔ 清空全部记录（验证空状态插画正常显示）➔ 粘贴口令恢复」数据 100% 还原；\n5. 全程监听浏览器 Console，确保 0 红色报错警告；\n6. 补齐上线门面细节：中文 `<title>`、把 `assets/` 品牌图标设为 Favicon、补齐微信分享 Open Graph（`og:title` / `og:description` / `og:image`），并在右上角帮助弹窗挂上我的用户反馈表单链接：【粘贴飞书表单或腾讯问卷链接】。", "tool": "WorkBuddy Code 5.0 (Buddy One)", "url": "https://www.workbuddy.ai"}]}, {"id": "p5-2", "title": "4.2 海内外双活免备案极速部署（微信秒开 + 全球秒开）", "tool": "腾讯云 EdgeOne Pages", "url": "https://edgeone.ai", "action": "通道 A（面向国内微信群/小红书种子用户 —— 首选腾讯云 EdgeOne Pages）：；打开已实名的 https://edgeone.ai（EdgeOne Pages），点击「新建项目 → 直接上传（或连接 GitHub 仓库）」；；将构建好的前端静态目录（纯单文件直接拖文件夹；Vite 工程先 npm run build 后拖 dist 文件夹，或连接 Git 自动构建）一…", "children": [{"id": "p5-2-b1", "title": "通道 A（面向国内微信群/小红书种子用户 —— 首选腾讯云 EdgeOne Pages）："}, {"id": "p5-2-b2", "title": "打开已实名的 https://edgeone.ai（EdgeOne Pages），点击「新建项目 → 直接上传（或连接 GitHub 仓库）」；"}, {"id": "p5-2-b3", "title": "将构建好的前端静态目录（纯单文件直接拖文件夹；Vite 工程先 npm run build 后拖 dist 文件夹，或连接 Git 自动构建）一…"}, {"id": "p5-2-b4", "title": "20 秒拿到国内任何手机移动网络、微信内置浏览器均可毫秒级秒开的 https:// 测试域名！（更新版本后微信内加 ?v=2 即可破缓存看新版。…"}, {"id": "p5-2-b5", "title": "通道 B（若同时发海外 Product Hunt / X —— 同步连接 Cloudflare Pages）："}]}, {"id": "p5-3", "title": "4.3 种子用户 1 对 1 冷启动 + 公众号/小红书联动宣发", "tool": "即梦 AI (Seedream)", "url": "https://jimeng.jianying.com", "action": "把公网链接先发到自己手机微信（关掉 Wi-Fi 用 5G 流量）亲手点通一遍后，先 1 对 1 私聊 5～10 位目标人群朋友请他们当“找茬官”；同时你甚至可以直接调用本仓库另一本《全明星微信公众号图文终极手册》，用即梦海报 + 你的产品开发踩坑故事写一篇《我花 5 天用 AI 搓了个专治灵感吃灰的小工具》发公众号与小红书，实现「做产品 ↔ 写图文」双向引流印钞机！", "children": [{"id": "p5-3-p1", "title": "✨ 提示词 4.2｜生成零广告感种子用户 1 对 1 邀测与防限流社群文案（发给豆包 / 元宝）", "isPrompt": true, "prompt_title": "提示词 4.2｜生成零广告感种子用户 1 对 1 邀测与防限流社群文案（发给豆包 / 元宝）", "prompt": "✨ 提示词 4.2｜生成零广告感种子用户 1 对 1 邀测与防限流社群文案（发给豆包 / 元宝）\n\n我刚上线了独立小工具《【产品名】》，核心帮用户【10 秒爽点描述】，国内秒开链接是：【粘贴链接】。\n请帮我写 3 段真诚、克制、完全不像硬广的冷启动文案：\n1. 【微信 1 对 1 私聊好友找茬版（70 字内）】：明确请对方只花 30 秒做 1 个动作，并语音吐槽哪一步看着最懵；\n2. 【朋友圈幕后故事版（100 字内）】：聊自己为什么忍不了旧备忘录才动手搓了这个小玩具；\n3. 【小红书 / 即刻防限流种草版（140 字内）】：不直接硬贴外链防吞帖，配即梦生成的使用前后对比图，痛点切入引导评论区互动。", "tool": "豆包 (网页 + App 实时语音)", "url": "https://www.doubao.com"}]}, {"id": "p5-4", "title": "✅ 阶段四验收标准", "action": "手机微信 5G 网络下点开公网链接 1 秒内首屏渲染完毕、分享到微信聊天框有美观中文标题摘要、完成至少 5 位真实种子用户试用。"}]}, {"id": "phase-6", "title": "阶段 5：飞书多维表格 AI × NotebookLM 驱动 V1.1 进化飞轮（长期循环）", "color": "#059669", "tag": "长期循环", "children": [{"id": "p6-1", "title": "5.1 搭建「双通道零门槛收反馈 + AI 自动分级池」", "tool": "腾讯问卷 AI", "url": "https://wj.qq.com", "action": "微信群轻用户通道：用 腾讯问卷 AI（wj.qq.com）建 3 道选择题 + 1 道吐槽题（微信内免跳出秒填）；；核心用户与自动化中台通道：用 飞书多维表格 建《产品反馈与迭代池》开启「表单视图」收吐槽，并在表格内配置 2 列 飞书 AI 字段：；AI 自动归类：自动打标 P0 阻断Bug / P1 体验别扭 / P2 新功能许愿；", "children": [{"id": "p6-1-b1", "title": "微信群轻用户通道：用 腾讯问卷 AI（wj.qq.com）建 3 道选择题 + 1 道吐槽题（微信内免跳出秒填）；"}, {"id": "p6-1-b2", "title": "核心用户与自动化中台通道：用 飞书多维表格 建《产品反馈与迭代池》开启「表单视图」收吐槽，并在表格内配置 2 列 飞书 AI 字段："}, {"id": "p6-1-b3", "title": "AI 自动归类：自动打标 P0 阻断Bug / P1 体验别扭 / P2 新功能许愿；"}, {"id": "p6-1-b4", "title": "AI 一句话诉求提纯：把用户 200 字碎碎念提纯成 15 字可执行开发任务。"}]}, {"id": "p6-2", "title": "5.2 导入 NotebookLM Plus / Buddy One ima 对照初心排定 V1.1", "tool": "WorkBuddy Code 5.0 (Buddy One)", "url": "https://www.workbuddy.ai", "action": "每周把 EdgeOne Pages 后台访问统计（PV/UV）、火山方舟 API 调用成功率与飞书表格导出的反馈汇总，丢回第 1 阶段的 NotebookLM Plus（或 Buddy One ima） 项目库——让它结合你最初的《一页纸立项书》冷静砍掉伪需求：", "children": [{"id": "p6-2-p1", "title": "✨ 提示词 5.1｜防被个别用户带偏：V1.1 最小高收益迭代排期（发给 NotebookLM Plus / ima 知识库）", "isPrompt": true, "prompt_title": "提示词 5.1｜防被个别用户带偏：V1.1 最小高收益迭代排期（发给 NotebookLM Plus / ima 知识库）", "prompt": "✨ 提示词 5.1｜防被个别用户带偏：V1.1 最小高收益迭代排期（发给 NotebookLM Plus / ima 知识库）\n\n请对照库内最初的《一页纸 MVP 立项书》，分析我刚上传的 V1.0 首周真实数据与用户反馈：\n- 首周访问 UV：【X 人】，成功生成胶囊次数：【X 次】，第 3 天回访留存：【X%】；\n- 飞书表格与微信私聊收回的全部用户吐槽：【粘贴 5～15 条真实反馈】\n\n请帮我做冷静的产品负责人决策：\n1. 【留存生死线诊断】：用户卡在了“第一眼没看懂怎么用”还是“生成结果不够惊艳”？目前数据应该继续投入（Go）、微调切口（Pivot）还是果断止损换题（Kill）？\n2. 【真刚需 vs 伪需求剥离】：哪些许愿违背了“免登录 10 秒即走”的核心定位必须坚决拒绝？\n3. 【V1.1 Top 3 施工指令】：按“改代码不超过 50 行、用户体验提升最大”原则，挑出 V1.1 只做的 3 个改动，并直接写成可发给 Antigravity / TRAE / WorkBuddy Code 的向后兼容升级提示词（必须兼容老用户 `LocalStorage` 历史数据不白屏！）。", "tool": "ima 知识库", "url": "https://ima.qq.com"}]}]}, {"id": "phase-7", "title": "阶段 6（附录）：三大 Pro 订阅跨厂研发速查卡 & 6 大翻车急救包", "color": "#475569", "tag": "附录", "children": [{"id": "p7-1", "title": "1. 跨厂全明星研发核心概念大白话对照表", "tool": "WorkBuddy Code 5.0 (Buddy One)", "url": "https://www.workbuddy.ai", "action": "跨厂工程概念：一句话大白话解释；本地 Git 唯一真相源：代码只认电脑上同一个纯英文文件夹里的 Git 存档，Antigravity、TRAE、WorkBuddy Code 轮流打开接力零损耗。；Stitch UI 代码基准：Google Stitch 不仅能出图，还能直接导出干净的 HTML/CSS，喂给 AI IDE 能治好 90% 的“AI 审美廉价病”。", "children": [{"id": "p7-1-b1", "title": "跨厂工程概念：一句话大白话解释"}, {"id": "p7-1-b2", "title": "本地 Git 唯一真相源：代码只认电脑上同一个纯英文文件夹里的 Git 存档，Antigravity、TRAE、WorkBuddy Code 轮流打开接力零损耗。"}, {"id": "p7-1-b3", "title": "Stitch UI 代码基准：Google Stitch 不仅能出图，还能直接导出干净的 HTML/CSS，喂给 AI IDE 能治好 90% 的“AI 审美廉价病”。"}, {"id": "p7-1-b4", "title": "CloudBase 藏火山密钥：用腾讯云免运维云函数当“保密柜”，把字节火山方舟的 API Key 锁在云端，前端网页按 F12 绝对偷不走。"}, {"id": "p7-1-b5", "title": "火山方舟 ¥20 硬封顶：在火山引擎费用中心设好月度限额，就算接口被人用脚本狂刷，到 20 块钱自动断电停机，绝不欠天价账单。"}]}, {"id": "p7-2", "title": "2. 跨厂研发 6 大高频翻车 1 分钟急救表", "tool": "WorkBuddy Code 5.0 (Buddy One)", "url": "https://www.workbuddy.ai", "action": "翻车现场现象：真实原因（1 分钟立刻怎么救）；1. 同时开着 TRAE 和 WorkBuddy Code 让两边一起改，代码冲突乱套了：两个 Agent 同时读写同一个文件互相覆盖（严守「同一时刻只让 1 个 IDE 写代码」铁律；立刻执行 git ）；2. 本地调火山方舟好好的，部署到 EdgeOne Pages 后点生成报 CORS 跨域错：CloudBase 云函数没配允许 EdgeOne 正式域名的跨域响应头（把报错截图和正式域", "children": [{"id": "p7-2-b1", "title": "翻车现场现象：真实原因（1 分钟立刻怎么救）"}, {"id": "p7-2-b2", "title": "1. 同时开着 TRAE 和 WorkBuddy Code 让两边一起改，代码冲突乱套了：两个 Agent 同时读写同一个文件互相覆盖（严守「同一时刻只让 1 个 IDE 写代码」铁律；立刻执行 git ）"}, {"id": "p7-2-b3", "title": "2. 本地调火山方舟好好的，部署到 EdgeOne Pages 后点生成报 CORS 跨域错：CloudBase 云函数没配允许 EdgeOne 正式域名的跨域响应头（把报错截图和正式域名发给 WorkBuddy Code：「请在云函数）"}, {"id": "p7-2-b4", "title": "3. 线上点生成报 401 或 500，但本地明明正常：本地 .env 里的 ARK_API_KEY / ARK_ENDPOINT_ID 忘了填进 CloudBase 云端环境变量（打开腾讯云 CloudBase 控制台 → 云函数 → 函数配置 →）"}, {"id": "p7-2-b5", "title": "4. 微信里点开公网链接是旧界面，新改的按钮死活不出来：微信内置浏览器强缓存了老版 index.html（在链接末尾加上 ?v=2（如 https://xxx/?v=2）发进）"}]}]}]};
+
+// ============================================================================
+// State & Helpers
+// ============================================================================
+const collapsedSet = new Set();
+let selectedId = null;
+let matchedIds = new Set();
+let scale = 0.88, tx = 60, ty = 80;
+let isDragging = false, startX = 0, startY = 0;
+let nodeIndex = new Map();
+let parentMap = new Map();
+
+function indexTree(node, parent = null, phaseColor = "#1E293B", depth = 0) {
+  const color = depth === 1 && node.color ? node.color : phaseColor;
+  node._color = color;
+  node._depth = depth;
+  nodeIndex.set(node.id, node);
+  if (parent) parentMap.set(node.id, parent);
+  (node.children || []).forEach(c => indexTree(c, node, color, depth + 1));
+}
+indexTree(DATA);
+
+// Default: keep all phases and steps expanded so the full mindmap is visible immediately
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+function copyText(text, msg = "提示词已复制到剪贴板！") {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+  } else {
+    fallbackCopy(text, msg);
+  }
+}
+function fallbackCopy(text, msg) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); showToast(msg); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function highlightPlaceholders(str) {
+  return escapeHtml(str).replace(/【[^】]+】/g, m => `<span class="placeholder">${m}</span>`);
+}
+
+// ============================================================================
+// Text Wrapping & Layout Engine (Zero Overlap Guarantee)
+// ============================================================================
+function measureCharWidth(ch) {
+  return ch.charCodeAt(0) > 255 ? 13.5 : 7.5;
+}
+function wrapText(text, maxWidth, fontSize) {
+  const ratio = fontSize / 13.5;
+  const lines = [];
+  let line = "", w = 0;
+  for (const ch of text) {
+    const cw = measureCharWidth(ch) * ratio;
+    if (w + cw > maxWidth && line.length > 0) {
+      lines.push(line);
+      line = ch;
+      w = cw;
+    } else {
+      line += ch;
+      w += cw;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function measureNode(node) {
+  const d = node._depth;
+  const fontSize = d === 0 ? 16 : d === 1 ? 14 : 13;
+  const maxTextW = d === 0 ? 250 : d === 1 ? 230 : (node.isPrompt ? 290 : 280);
+  const padX = d === 0 ? 20 : 14;
+  const padY = d === 0 ? 14 : 9;
+  const lines = wrapText(node.title, maxTextW, fontSize);
+  let actualMaxW = 0;
+  lines.forEach(l => {
+    let lw = 0;
+    for (const ch of l) lw += measureCharWidth(ch) * (fontSize / 13.5);
+    if (lw > actualMaxW) actualMaxW = lw;
+  });
+  const extraSub = (d === 0 && node.subtitle) ? 20 : (node.tool && d === 2 ? 18 : 0);
+  const w = Math.max(120, Math.min(maxTextW + padX * 2, Math.ceil(actualMaxW + padX * 2 + 6)));
+  const lineH = fontSize * 1.42;
+  const h = Math.ceil(lines.length * lineH + padY * 2 + extraSub);
+  node._w = w; node._h = h; node._lines = lines; node._fontSize = fontSize; node._lineH = lineH;
+}
+
+const GAP_X = 56;
+const GAP_Y = 14;
+
+function computeSubtreeHeight(node) {
+  measureNode(node);
+  const children = (!collapsedSet.has(node.id) && node.children) ? node.children : [];
+  if (children.length === 0) {
+    node._subH = node._h;
+    return node._subH;
+  }
+  let total = 0;
+  children.forEach((c, i) => {
+    total += computeSubtreeHeight(c);
+    if (i > 0) total += GAP_Y;
+  });
+  // Add extra breathing room between Level 1 phases
+  if (node._depth === 0) total += (children.length - 1) * 16;
+  node._subH = Math.max(node._h, total);
+  return node._subH;
+}
+
+function assignCoords(node, x, topY) {
+  node._x = x;
+  node._y = topY + (node._subH - node._h) / 2;
+  const children = (!collapsedSet.has(node.id) && node.children) ? node.children : [];
+  if (children.length === 0) return;
+
+  const extraPhaseGap = node._depth === 0 ? 16 : 0;
+  let totalChildH = children.reduce((acc, c) => acc + c._subH, 0) + (children.length - 1) * (GAP_Y + extraPhaseGap);
+  let curY = topY + (node._subH - totalChildH) / 2;
+  const childX = x + node._w + GAP_X;
+  children.forEach(c => {
+    assignCoords(c, childX, curY);
+    curY += c._subH + GAP_Y + extraPhaseGap;
+  });
+}
+
+// ============================================================================
+// SVG Renderer
+// ============================================================================
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent = null) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function render() {
+  computeSubtreeHeight(DATA);
+  assignCoords(DATA, 0, 0);
+
+  const scene = document.getElementById("scene");
+  scene.innerHTML = "";
+  const linksLayer = el("g", { id: "links-layer" }, scene);
+  const nodesLayer = el("g", { id: "nodes-layer" }, scene);
+
+  function drawNode(node) {
+    const children = (!collapsedSet.has(node.id) && node.children) ? node.children : [];
+    const sx = node._x + node._w;
+    const sy = node._y + node._h / 2;
+
+    children.forEach(c => {
+      const ex = c._x;
+      const ey = c._y + c._h / 2;
+      const mx = (sx + ex) / 2;
+      el("path", {
+        class: "link",
+        d: `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ey}, ${ex} ${ey}`,
+        stroke: c._color
+      }, linksLayer);
+      drawNode(c);
+    });
+
+    const g = el("g", {
+      class: `node-group${selectedId === node.id ? " selected" : ""}${matchedIds.has(node.id) ? " matched" : ""}`,
+      transform: `translate(${node._x}, ${node._y})`
+    }, nodesLayer);
+
+    // Style by depth / type
+    const d = node._depth;
+    let fill = "#FFFFFF", stroke = node._color, strokeW = 1.6, textFill = "#0F172A", rx = 10;
+    if (d === 0) {
+      fill = "#1E293B"; stroke = "#0F172A"; strokeW = 2; textFill = "#FFFFFF"; rx = 14;
+    } else if (d === 1) {
+      fill = node._color; stroke = node._color; strokeW = 1.5; textFill = "#FFFFFF"; rx = 11;
+    } else if (node.isPrompt) {
+      fill = "#FFFBEB"; stroke = "#F59E0B"; strokeW = 1.8; textFill = "#92400E"; rx = 9;
+    } else if (d === 2) {
+      fill = "#FFFFFF"; stroke = node._color; strokeW = 1.6; textFill = "#0F172A"; rx = 10;
+    } else {
+      fill = "#F8FAFC"; stroke = "#CBD5E1"; strokeW = 1.3; textFill = "#334155"; rx = 8;
+    }
+
+    el("rect", {
+      class: "node-rect",
+      width: node._w, height: node._h, rx, ry: rx,
+      fill, stroke, "stroke-width": strokeW
+    }, g);
+
+    // Subtle left accent bar for Level 2 step cards
+    if (d === 2) {
+      el("rect", {
+        x: 0, y: 0, width: 5, height: node._h, rx: 3,
+        fill: node._color
+      }, g);
+    }
+
+    const padX = d === 0 ? 20 : 14;
+    const padY = d === 0 ? 14 : 9;
+    const textEl = el("text", {
+      x: padX + (d === 2 ? 3 : 0),
+      y: padY + node._fontSize * 0.92,
+      fill: textFill,
+      "font-size": node._fontSize,
+      "font-weight": d <= 1 || node.isPrompt ? "700" : (d === 2 ? "600" : "500")
+    }, g);
+
+    node._lines.forEach((line, idx) => {
+      const tspan = el("tspan", {
+        x: padX + (d === 2 ? 3 : 0),
+        dy: idx === 0 ? 0 : node._lineH
+      }, textEl);
+      tspan.textContent = line;
+    });
+
+    if (d === 0 && node.subtitle) {
+      const sub = el("text", {
+        x: padX, y: node._h - 12,
+        fill: "#CBD5E1", "font-size": 11.5
+      }, g);
+      sub.textContent = node.subtitle;
+    } else if (d === 2 && node.tool) {
+      const sub = el("text", {
+        x: padX + 3, y: node._h - 8,
+        fill: node._color, "font-size": 11, "font-weight": "600"
+      }, g);
+      sub.textContent = "🛠 " + node.tool;
+    }
+
+    g.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      selectNode(node);
+    });
+
+    // Expand / Collapse Toggle Button
+    if (node.children && node.children.length > 0 && d > 0) {
+      const isCol = collapsedSet.has(node.id);
+      const tg = el("g", {
+        transform: `translate(${node._w + 10}, ${node._h / 2})`
+      }, g);
+      el("circle", {
+        class: "toggle-circle", r: 9.5,
+        stroke: node._color
+      }, tg);
+      const tt = el("text", {
+        class: "toggle-text", fill: node._color
+      }, tg);
+      tt.textContent = isCol ? `+${node.children.length}` : "−";
+      tg.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (collapsedSet.has(node.id)) collapsedSet.delete(node.id);
+        else collapsedSet.add(node.id);
+        render();
+      });
+    }
+  }
+
+  drawNode(DATA);
+  applyTransform();
+}
+
+function applyTransform() {
+  document.getElementById("scene").setAttribute("transform", `translate(${tx}, ${ty}) scale(${scale})`);
+  document.getElementById("zoomVal").textContent = Math.round(scale * 100) + "%";
+}
+
+function fitToScreen() {
+  const vp = document.getElementById("viewport");
+  const bbox = document.getElementById("scene").getBBox();
+  if (!bbox.width || !bbox.height) return;
+  const pad = 50;
+  const sx = (vp.clientWidth - pad * 2) / bbox.width;
+  const sy = (vp.clientHeight - pad * 2) / bbox.height;
+  scale = Math.max(0.32, Math.min(1.05, Math.min(sx, sy)));
+  tx = (vp.clientWidth - bbox.width * scale) / 2 - bbox.x * scale;
+  ty = (vp.clientHeight - bbox.height * scale) / 2 - bbox.y * scale;
+  applyTransform();
+}
+
+// ============================================================================
+// Detail Drawer
+// ============================================================================
+function getBreadcrumb(node) {
+  const path = [];
+  let cur = parentMap.get(node.id);
+  while (cur) {
+    path.unshift(cur.title);
+    cur = parentMap.get(cur.id);
+  }
+  return path.join("  ›  ") || "根节点";
+}
+
+function selectNode(node) {
+  selectedId = node.id;
+  render();
+  const drawer = document.getElementById("drawer");
+  document.getElementById("drawerCrumb").textContent = getBreadcrumb(node);
+  document.getElementById("drawerTitle").textContent = node.title;
+  const body = document.getElementById("drawerBody");
+  body.innerHTML = "";
+
+  // Tool & URL pill
+  const tool = node.tool || (parentMap.get(node.id) && parentMap.get(node.id).tool);
+  const url = node.url || (parentMap.get(node.id) && parentMap.get(node.id).url);
+  if (tool || node.tag) {
+    const meta = document.createElement("div");
+    meta.className = "meta-row";
+    if (node.tag) meta.innerHTML += `<span class="pill">⏱ ${escapeHtml(node.tag)}</span>`;
+    if (tool) {
+      if (url) meta.innerHTML += `<a class="pill link-pill" href="${url}" target="_blank" rel="noopener">🛠 ${escapeHtml(tool)} ↗</a>`;
+      else meta.innerHTML += `<span class="pill">🛠 ${escapeHtml(tool)}</span>`;
+    }
+    body.appendChild(meta);
+  }
+
+  // Action instructions
+  const action = node.action || (node.isPrompt && parentMap.get(node.id) && parentMap.get(node.id).action);
+  if (action) {
+    const wrap = document.createElement("div");
+    wrap.innerHTML = `<div class="section-label">具体执行动作</div><div class="action-box">${escapeHtml(action)}</div>`;
+    body.appendChild(wrap);
+  }
+
+  // Prompt card (either directly on node or on its prompt child)
+  const promptNodes = [];
+  if (node.prompt) promptNodes.push(node);
+  else if (node.children) {
+    node.children.forEach(c => { if (c.prompt) promptNodes.push(c); });
+  }
+
+  promptNodes.forEach(pn => {
+    const card = document.createElement("div");
+    card.className = "prompt-card";
+    const title = pn.prompt_title || pn.title;
+    card.innerHTML = `
+      <div class="prompt-card-head">
+        <span>✨ ${escapeHtml(title)}</span>
+        <button class="copy-btn">📋 一键复制</button>
+      </div>
+      <div class="prompt-pre">${highlightPlaceholders(pn.prompt)}</div>
+    `;
+    card.querySelector(".copy-btn").addEventListener("click", () => copyText(pn.prompt));
+    body.appendChild(card);
+  });
+
+  // Child checklist overview if container node
+  if (!node.isPrompt && node.children && node.children.length > 0 && promptNodes.length === 0) {
+    const listWrap = document.createElement("div");
+    listWrap.innerHTML = `<div class="section-label">包含子项（点击跳转）</div>`;
+    node.children.forEach(ch => {
+      const btn = document.createElement("button");
+      btn.className = "btn";
+      btn.style.cssText = "width:100%; justify-content:flex-start; height:auto; padding:9px 12px; margin-bottom:7px; text-align:left; white-space:normal;";
+      btn.textContent = ch.title;
+      btn.addEventListener("click", () => {
+        collapsedSet.delete(node.id);
+        selectNode(ch);
+      });
+      listWrap.appendChild(btn);
+    });
+    body.appendChild(listWrap);
+  }
+
+  drawer.classList.add("open");
+}
+
+document.getElementById("drawerClose").addEventListener("click", () => {
+  document.getElementById("drawer").classList.remove("open");
+  selectedId = null;
+  render();
+});
+
+// ============================================================================
+// Pan & Zoom Interactions
+// ============================================================================
+const vp = document.getElementById("viewport");
+vp.addEventListener("mousedown", e => {
+  if (e.button !== 0) return;
+  isDragging = true; vp.classList.add("dragging");
+  startX = e.clientX - tx; startY = e.clientY - ty;
+});
+window.addEventListener("mousemove", e => {
+  if (!isDragging) return;
+  tx = e.clientX - startX; ty = e.clientY - startY;
+  applyTransform();
+});
+window.addEventListener("mouseup", () => {
+  isDragging = false; vp.classList.remove("dragging");
+});
+vp.addEventListener("wheel", e => {
+  e.preventDefault();
+  const rect = vp.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  const newScale = Math.max(0.25, Math.min(2.2, scale * factor));
+  tx = mx - (mx - tx) * (newScale / scale);
+  ty = my - (my - ty) * (newScale / scale);
+  scale = newScale;
+  applyTransform();
+}, { passive: false });
+
+document.getElementById("zoomIn").onclick = () => { scale = Math.min(2.2, scale * 1.15); applyTransform(); };
+document.getElementById("zoomOut").onclick = () => { scale = Math.max(0.25, scale * 0.85); applyTransform(); };
+document.getElementById("zoomReset").onclick = fitToScreen;
+document.getElementById("btnFit").onclick = fitToScreen;
+
+document.getElementById("btnExpandAll").onclick = () => {
+  collapsedSet.clear();
+  render();
+  setTimeout(fitToScreen, 30);
+};
+document.getElementById("btnCollapse2").onclick = () => {
+  collapsedSet.clear();
+  nodeIndex.forEach(n => { if (n._depth >= 2 && n.children && n.children.length) collapsedSet.add(n.id); });
+  render();
+  setTimeout(fitToScreen, 30);
+};
+
+// Search
+document.getElementById("searchInput").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase();
+  matchedIds.clear();
+  if (q) {
+    nodeIndex.forEach(n => {
+      const blob = [n.title, n.tool, n.action, n.prompt].filter(Boolean).join(" ").toLowerCase();
+      if (blob.includes(q)) {
+        matchedIds.add(n.id);
+        let p = parentMap.get(n.id);
+        while (p) { collapsedSet.delete(p.id); p = parentMap.get(p.id); }
+      }
+    });
+  }
+  render();
+});
+
+// ============================================================================
+// Playbook (All Prompts Cheatsheet) View
+// ============================================================================
+function buildPlaybook() {
+  const container = document.getElementById("playbookInner");
+  container.innerHTML = "";
+  DATA.children.forEach(phase => {
+    const card = document.createElement("div");
+    card.className = "pb-phase";
+    card.innerHTML = `<div class="pb-phase-title"><span class="pb-phase-bar" style="background:${phase.color}"></span>${escapeHtml(phase.title)}</div>`;
+    (phase.children || []).forEach(step => {
+      const item = document.createElement("div");
+      item.className = "pb-item";
+      const toolHtml = step.tool ? `<span class="pill" style="background:#F1F5F9;color:#334155">🛠 ${escapeHtml(step.tool)}</span>` : "";
+      item.innerHTML = `
+        <div class="pb-step-head">
+          <div class="pb-step-title">${escapeHtml(step.title)}</div>
+          ${toolHtml}
+        </div>
+        ${step.action ? `<div style="font-size:13px;color:#475569;line-height:1.65;margin-bottom:10px">${escapeHtml(step.action)}</div>` : ""}
+      `;
+      const pChildren = (step.children || []).filter(c => c.prompt);
+      pChildren.forEach(pc => {
+        const pCard = document.createElement("div");
+        pCard.className = "prompt-card";
+        pCard.innerHTML = `
+          <div class="prompt-card-head">
+            <span>✨ ${escapeHtml(pc.prompt_title || pc.title)}</span>
+            <button class="copy-btn">📋 一键复制</button>
+          </div>
+          <div class="prompt-pre">${highlightPlaceholders(pc.prompt)}</div>
+        `;
+        pCard.querySelector(".copy-btn").addEventListener("click", () => copyText(pc.prompt));
+        item.appendChild(pCard);
+      });
+      card.appendChild(item);
+    });
+    container.appendChild(card);
+  });
+}
+buildPlaybook();
+
+const btnMap = document.getElementById("btnMapView");
+const btnPB = document.getElementById("btnPlaybookView");
+const pbView = document.getElementById("playbook-view");
+btnMap.onclick = () => {
+  pbView.classList.remove("show");
+  btnMap.classList.add("active"); btnPB.classList.remove("active");
+};
+btnPB.onclick = () => {
+  pbView.classList.add("show");
+  btnPB.classList.add("active"); btnMap.classList.remove("active");
+};
+
+// ============================================================================
+// Export SVG & Copy Markdown Outline
+// ============================================================================
+document.getElementById("btnExportSVG").onclick = () => {
+  const scene = document.getElementById("scene");
+  const bbox = scene.getBBox();
+  const pad = 40;
+  const svgOut = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(bbox.width + pad*2)}" height="${Math.ceil(bbox.height + pad*2)}" viewBox="${bbox.x - pad} ${bbox.y - pad} ${bbox.width + pad*2} ${bbox.height + pad*2}" style="background:#F8FAFC;font-family:-apple-system,PingFang SC,Microsoft YaHei,sans-serif">` +
+    `<style>.link{fill:none;stroke-width:2.2;stroke-linecap:round;opacity:.8}.toggle-circle{fill:#fff;stroke-width:1.8}.toggle-text{font-size:11px;font-weight:700;text-anchor:middle;dominant-baseline:central}</style>` +
+    scene.innerHTML + `</svg>`;
+  const blob = new Blob([svgOut], { type: "image/svg+xml;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "allstar_product_dev_mindmap.svg";
+  a.click();
+  showToast("已导出高清 SVG 脑图文件！");
+};
+
+function toMarkdown(node, depth = 0) {
+  const prefix = depth === 0 ? "# " : depth === 1 ? "## " : depth === 2 ? "### " : "  ".repeat(depth - 3) + "- ";
+  let md = prefix + node.title + "\n";
+  if (node.tool) md += (depth >= 3 ? "  ".repeat(depth - 2) : "") + `- 工具：${node.tool}${node.url ? " (" + node.url + ")" : ""}\n`;
+  if (node.action) md += (depth >= 3 ? "  ".repeat(depth - 2) : "") + `- 动作：${node.action}\n`;
+  if (node.prompt) md += "\n```text\n" + node.prompt + "\n```\n\n";
+  (node.children || []).forEach(c => { md += toMarkdown(c, depth + 1); });
+  return md;
+}
+document.getElementById("btnCopyMD").onclick = () => {
+  copyText(toMarkdown(DATA), "完整 Markdown 大纲（含全部提示词）已复制，可直接导入 XMind / 幕布！");
+};
+
+// Initial render
+render();
+setTimeout(fitToScreen, 40);
+window.addEventListener("resize", () => setTimeout(fitToScreen, 60));
+</script>
+</body>
+</html>

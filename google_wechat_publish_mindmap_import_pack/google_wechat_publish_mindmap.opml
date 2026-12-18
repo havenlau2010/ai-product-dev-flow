@@ -6,7 +6,7 @@
   <body>
     <outline text="Google AI 微信公众号图文发布全流程保姆级实战手册（产品负责人重构版）">
       <outline text="文档导读与 Google AI 公众号创作全家桶（纯网页免安装矩阵）">
-        <outline text="核心工具矩阵与分工总览" _note="工具：Gemini Deep Research (https://gemini.google.com)&#10;执行动作：全球降维选题 / 深度调研：Gemini (Deep Research) — 自动规划检索路径，5 分钟横扫几十篇海外一手论文、Substac；零幻觉素材仓 / 听觉审稿：NotebookLM — 直读 YouTube 视频字幕、PDF 原书与你的旧文；100%；分节初稿 / 双栏微创去 AI 化：Gemini Canvas — 拒绝整篇重吐误伤好句子！左侧对话、右侧文档，鼠标框选哪 3 行硅">
+        <outline text="核心工具矩阵与分工总览" _note="工具：Google Stitch (https://stitch.withgoogle.com)&#10;执行动作：全球降维选题 / 深度调研：Gemini (Deep Research) — 自动规划检索路径，5 分钟横扫几十篇海外一手论文、Substac；零幻觉素材仓 / 听觉审稿：NotebookLM — 直读 YouTube 视频字幕、PDF 原书与你的旧文；100%；分节初稿 / 双栏微创去 AI 化：Gemini Canvas — 拒绝整篇重吐误伤好句子！左侧对话、右侧文档，鼠标框选哪 3 行硅">
           <outline text="全球降维选题 / 深度调研：Gemini (Deep Research) — 自动规划检索路径，5 分钟横扫几十篇海外一手论文、Substac"/>
           <outline text="零幻觉素材仓 / 听觉审稿：NotebookLM — 直读 YouTube 视频字幕、PDF 原书与你的旧文；100%"/>
           <outline text="分节初稿 / 双栏微创去 AI 化：Gemini Canvas — 拒绝整篇重吐误伤好句子！左侧对话、右侧文档，鼠标框选哪 3 行硅"/>

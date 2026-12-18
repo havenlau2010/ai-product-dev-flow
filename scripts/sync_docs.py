@@ -71,6 +71,20 @@ GUIDES = [
         "pack_dir": "bytedance_wechat_publish_mindmap_import_pack",
         "pack_stem": "bytedance_wechat_publish_mindmap",
     },
+    {
+        "key": "allstar_wechat",
+        "md_file": "全明星Pro跨厂微信公众号图文发布终极实战手册.md",
+        "js_var": "ALLSTAR_WECHAT_MD",
+        "pack_dir": "allstar_wechat_publish_mindmap_import_pack",
+        "pack_stem": "allstar_wechat_publish_mindmap",
+    },
+    {
+        "key": "allstar_product",
+        "md_file": "全明星Pro跨厂AI产品开发终极实战手册.md",
+        "js_var": "ALLSTAR_PRODUCT_MD",
+        "pack_dir": "allstar_product_dev_mindmap_import_pack",
+        "pack_stem": "allstar_product_dev_mindmap",
+    },
 ]
 
 
