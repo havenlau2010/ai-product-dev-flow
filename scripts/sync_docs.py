@@ -50,6 +50,27 @@ GUIDES = [
         "pack_dir": "bytedance_ai_product_dev_mindmap_import_pack",
         "pack_stem": "bytedance_ai_product_dev_mindmap",
     },
+    {
+        "key": "tencent_wechat",
+        "md_file": "腾讯AI微信公众号图文发布全流程保姆级实战手册.md",
+        "js_var": "TENCENT_WECHAT_MD",
+        "pack_dir": "tencent_wechat_publish_mindmap_import_pack",
+        "pack_stem": "tencent_wechat_publish_mindmap",
+    },
+    {
+        "key": "google_wechat",
+        "md_file": "GoogleAI微信公众号图文发布全流程保姆级实战手册.md",
+        "js_var": "GOOGLE_WECHAT_MD",
+        "pack_dir": "google_wechat_publish_mindmap_import_pack",
+        "pack_stem": "google_wechat_publish_mindmap",
+    },
+    {
+        "key": "bytedance_wechat",
+        "md_file": "字节火山AI微信公众号图文发布全流程保姆级实战手册.md",
+        "js_var": "BYTEDANCE_WECHAT_MD",
+        "pack_dir": "bytedance_wechat_publish_mindmap_import_pack",
+        "pack_stem": "bytedance_wechat_publish_mindmap",
+    },
 ]
 
 

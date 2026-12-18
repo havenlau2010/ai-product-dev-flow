@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>腾讯 AI 微信公众号图文发布全流程执行脑图（产品负责人重构版）</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --border: #E2E8F0;
+    --text: #0F172A;
+    --muted: #64748B;
+    --primary: #059669;
+    --prompt-bg: #FFFBEB;
+    --prompt-border: #F59E0B;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+  }
+
+  /* Top Toolbar */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 58px;
+    background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; z-index: 50; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: linear-gradient(135deg, #059669, #0D9488, #2563EB);
+    flex-shrink: 0;
+  }
+  .brand h1 { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  .controls { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .search-box {
+    position: relative; display: flex; align-items: center;
+  }
+  .search-box input {
+    width: 170px; height: 32px; padding: 0 10px 0 28px;
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: 12.5px; outline: none; background: #F1F5F9; transition: all .15s;
+  }
+  .search-box input:focus { background: #fff; border-color: var(--primary); width: 210px; }
+  .search-icon { position: absolute; left: 9px; font-size: 12px; color: var(--muted); pointer-events: none; }
+
+  .btn {
+    height: 32px; padding: 0 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: #fff; color: var(--text);
+    font-size: 12.5px; font-weight: 500; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
+    transition: all .15s;
+  }
+  .btn:hover { background: #F1F5F9; border-color: #CBD5E1; }
+  .btn.active { background: #ECFDF5; color: var(--primary); border-color: #6EE7B7; }
+  .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn.primary:hover { background: #047857; }
+  .divider { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
+
+  /* Mindmap Viewport */
+  #viewport {
+    position: fixed; top: 58px; left: 0; right: 0; bottom: 0;
+    overflow: hidden; cursor: grab;
+    background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  #viewport.dragging { cursor: grabbing; }
+  #canvas { width: 100%; height: 100%; display: block; user-select: none; }
+
+  /* SVG Node Styles */
+  .link { fill: none; stroke-width: 2.2; stroke-linecap: round; opacity: 0.78; transition: opacity .2s; }
+  .node-group { cursor: pointer; }
+  .node-rect {
+    transition: filter .15s, stroke-width .15s;
+  }
+  .node-group:hover .node-rect {
+    filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.14));
+  }
+  .node-group.selected .node-rect {
+    stroke-width: 2.8 !important;
+    filter: drop-shadow(0 0 0 3px rgba(26, 115, 232, 0.25));
+  }
+  .node-group.matched .node-rect {
+    stroke: #EF4444 !important; stroke-width: 2.8 !important;
+  }
+  .toggle-circle {
+    fill: #fff; stroke-width: 1.8; cursor: pointer;
+    transition: transform .15s;
+  }
+  .toggle-text {
+    font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central;
+    pointer-events: none;
+  }
+
+  /* Bottom Zoom Pill */
+  .zoom-pill {
+    position: fixed; left: 18px; bottom: 18px; z-index: 40;
+    background: rgba(255,255,255,0.95); border: 1px solid var(--border);
+    border-radius: 10px; box-shadow: var(--shadow);
+    display: flex; align-items: center; padding: 4px; gap: 2px;
+  }
+  .zoom-pill button {
+    width: 30px; height: 28px; border: none; background: transparent;
+    border-radius: 6px; cursor: pointer; font-size: 14px; color: var(--text);
+  }
+  .zoom-pill button:hover { background: #F1F5F9; }
+  .zoom-val { font-size: 12px; color: var(--muted); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+
+  .hint-bar {
+    position: fixed; left: 165px; bottom: 22px; z-index: 30;
+    font-size: 12px; color: var(--muted); background: rgba(255,255,255,0.85);
+    padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+  }
+
+  /* Right Detail & Prompt Drawer */
+  .drawer {
+    position: fixed; top: 58px; right: 0; bottom: 0; width: 420px; max-width: 92vw;
+    background: var(--surface); border-left: 1px solid var(--border);
+    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.08);
+    transform: translateX(100%); transition: transform .22s cubic-bezier(.2,.8,.2,1);
+    z-index: 45; display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-header {
+    padding: 16px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  }
+  .drawer-crumb { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+  .drawer-title { font-size: 16px; font-weight: 700; line-height: 1.4; }
+  .drawer-close {
+    width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+    background: #fff; cursor: pointer; font-size: 16px; color: var(--muted); flex-shrink: 0;
+  }
+  .drawer-close:hover { background: #F1F5F9; color: var(--text); }
+  .drawer-body { padding: 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: #EFF6FF; color: #1D4ED8; text-decoration: none;
+  }
+  .pill.link-pill:hover { background: #DBEAFE; }
+
+  .section-label {
+    font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.4px; margin-bottom: 6px;
+  }
+  .action-box {
+    background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 13.5px; line-height: 1.65; color: #334155;
+  }
+  .prompt-card {
+    background: var(--prompt-bg); border: 1.5px solid #FCD34D; border-radius: 12px;
+    overflow: hidden;
+  }
+  .prompt-card-head {
+    background: #FEF3C7; padding: 9px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border-bottom: 1px solid #FDE68A;
+  }
+  .prompt-card-head span { font-size: 13px; font-weight: 700; color: #92400E; }
+  .copy-btn {
+    background: #D97706; color: #fff; border: none; border-radius: 7px;
+    padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: background .15s;
+  }
+  .copy-btn:hover { background: #B45309; }
+  .prompt-pre {
+    padding: 14px; font-size: 13px; line-height: 1.72; color: #1E293B;
+    white-space: pre-wrap; word-break: break-word; font-family: inherit;
+  }
+  .placeholder {
+    background: #FDE68A; color: #92400E; padding: 1px 4px; border-radius: 4px; font-weight: 600;
+  }
+
+  /* All Prompts Playbook View */
+  #playbook-view {
+    position: fixed; top: 58px; left: 0; right: 0; bottom: 0;
+    background: var(--bg); overflow-y: auto; z-index: 48;
+    display: none; padding: 28px 20px 60px;
+  }
+  #playbook-view.show { display: block; }
+  .playbook-inner { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+  .pb-phase {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px 22px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .pb-phase-title {
+    font-size: 17px; font-weight: 800; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .pb-phase-bar { width: 5px; height: 20px; border-radius: 4px; }
+  .pb-item { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
+  .pb-item:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+  .pb-step-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .pb-step-title { font-size: 14.5px; font-weight: 700; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: all .2s; z-index: 99; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    .brand span, .hint-bar, .hide-sm { display: none; }
+    .search-box input { width: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="btn" href="../index.html" title="返回 AI 产品开发指南中心">← 指南中心</a>
+    <div class="brand-dot"></div>
+    <h1>腾讯 AI 微信公众号图文发布全流程执行脑图</h1>
+    <span>8 大分支 · 13 组提示词/模板 · 负责人重构版</span>
+  </div>
+  <div class="controls">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" type="text" placeholder="搜索步骤/工具/提示词..." />
+    </div>
+    <button class="btn active" id="btnMapView">🧠 脑图视图</button>
+    <button class="btn" id="btnPlaybookView">📋 提示词速查表</button>
+    <div class="divider hide-sm"></div>
+    <button class="btn hide-sm" id="btnExpandAll">展开全部</button>
+    <button class="btn hide-sm" id="btnCollapse2">仅看主干</button>
+    <button class="btn hide-sm" id="btnFit">适应屏幕</button>
+    <div class="divider hide-sm"></div>
+    <button class="btn" id="btnExportSVG">导出 SVG</button>
+    <button class="btn primary" id="btnCopyMD">复制 Markdown</button>
+  </div>
+</header>
+
+<div id="viewport">
+  <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+    <g id="scene"></g>
+  </svg>
+</div>
+
+<div class="zoom-pill">
+  <button id="zoomOut" title="缩小">−</button>
+  <span class="zoom-val" id="zoomVal">100%</span>
+  <button id="zoomIn" title="放大">+</button>
+  <button id="zoomReset" title="重置视角">⟲</button>
+</div>
+<div class="hint-bar">💡 滚轮缩放 · 拖拽画布 · 点击任意节点查看详细步骤与复制提示词</div>
+
+<aside class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div>
+      <div class="drawer-crumb" id="drawerCrumb"></div>
+      <div class="drawer-title" id="drawerTitle"></div>
+    </div>
+    <button class="drawer-close" id="drawerClose" title="关闭">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<section id="playbook-view">
+  <div class="playbook-inner" id="playbookInner"></div>
+</section>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+const DATA = {"id": "root", "title": "腾讯 AI 微信公众号图文发布全流程保姆级实战手册（产品负责人重构版）", "subtitle": "8 大分支 + 13 组可复制提示词/模板 + 全流程示范与急救包", "color": "#1E293B", "children": [{"id": "phase-0", "title": "文档导读与腾讯 AI 公众号创作全家桶（1 个微信号全打通）", "color": "#7C3AED", "tag": "1 个微信号全打通", "children": [{"id": "p0-1", "title": "核心工具矩阵与分工总览", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "选题雷达 / 爆文拆解：腾讯元宝（混元 + DeepSeek 双模） — 独家直连微信公众号全文索引 + 视频号/搜一搜热点，微信内刷到好；文风大脑 / 共创写稿 / 私域涨粉：ima.copilot（ima 知识库） — 微信文章一键转发入库；内置「笔记模式」挂载你自己的历史文章 / ；局部手术改稿 / 审校：腾讯文档 AI（智能文档） — 框选任意“硅胶味”句子浮窗局部重写，绝不误伤上下文好句子，支持手", "children": [{"id": "p0-1-b1", "title": "选题雷达 / 爆文拆解：腾讯元宝（混元 + DeepSeek 双模） — 独家直连微信公众号全文索引 + 视频号/搜一搜热点，微信内刷到好"}, {"id": "p0-1-b2", "title": "文风大脑 / 共创写稿 / 私域涨粉：ima.copilot（ima 知识库） — 微信文章一键转发入库；内置「笔记模式」挂载你自己的历史文章 / "}, {"id": "p0-1-b3", "title": "局部手术改稿 / 审校：腾讯文档 AI（智能文档） — 框选任意“硅胶味”句子浮窗局部重写，绝不误伤上下文好句子，支持手"}, {"id": "p0-1-b4", "title": "封面与国风/纪实配图：腾讯元宝画图（混元生图）+ 公众号原生 AI 配图 — 中文语境与东方人物审美极准；公众号后台自带原生 AI 配图直插正"}, {"id": "p0-1-b5", "title": "微信 SVG 交互卡 / 排版：CodeBuddy IDE — 降维大招：大白话生成符合微信白名单的「点击展开 SVG 交互图卡"}]}]}, {"id": "phase-1", "title": "第 0 阶段：主场基建、人机分工与个人文风建库（动笔前 15 分钟）", "color": "#4F46E5", "tag": "动笔前 15 分钟", "children": [{"id": "p1-1", "title": "1. 腾讯主场「微信 → ima → 元宝」零摩擦基建 3 步", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "绑定两个微信原生入口（手机躺着就能攒素材）：；在手机微信搜一搜关注/打开 「ima 知识库」小程序 与 「腾讯元宝」。以后在微信里刷到任何同赛道爆文、群聊精彩吐槽，直接点右上角 ··· 转发…；在 ima 建两个核心知识库（决定你写出来像不像活人）：", "children": [{"id": "p1-1-b1", "title": "绑定两个微信原生入口（手机躺着就能攒素材）："}, {"id": "p1-1-b2", "title": "在手机微信搜一搜关注/打开 「ima 知识库」小程序 与 「腾讯元宝」。以后在微信里刷到任何同赛道爆文、群聊精彩吐槽，直接点右上角 ··· 转发…"}, {"id": "p1-1-b3", "title": "在 ima 建两个核心知识库（决定你写出来像不像活人）："}, {"id": "p1-1-b4", "title": "打开 ima.qq.com 微信扫码登录，新建知识库 ① 《我的个人文风与代表作》（把你自己过去写得最好、读者留言最多的 5～10 篇公众号历史…"}, {"id": "p1-1-b5", "title": "新建知识库 ② 《公众号选题与灵感池》（存放平时转发收集的同行好文、读者私信痛点截图、自己散步时的随手笔记）。"}]}, {"id": "p1-2", "title": "2. 用 ima 从你的历史文章里提炼《个人文风基因卡》", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "点进 ima《我的个人文风与代表作》知识库，确认勾选 「基于当前知识库回答」，发送下面第一条指令，把生成的结果置顶保存为库内第一篇笔记：", "children": [{"id": "p1-2-p1", "title": "✨ 提示词 0.1｜基于历史代表作提炼《个人文风基因卡》（发给 ima 知识库）", "isPrompt": true, "prompt_title": "提示词 0.1｜基于历史代表作提炼《个人文风基因卡》（发给 ima 知识库）", "prompt": "✨ 提示词 0.1｜基于历史代表作提炼《个人文风基因卡》（发给 ima 知识库）\n\n请严格精读我导入当前知识库里的这几篇我亲手写的公众号历史文章，帮我逆向提炼一份不超过 250 字的《个人文风基因卡》，包含：\n1. 【我的句式指纹】：我习惯的平均句长、分段呼吸节奏（比如是否常把短句独立成段）、最常用的 5～8 个口语转场词和口头禅；\n2. 【我的叙事人设与温度】：我和读者说话的姿态是什么样的？（例如：像老同事下班撸串吐槽、坦诚自嘲、先共情再给解法）；\n3. 【我的绝对禁区】：对比常见的 AI 公文稿，我文章里从来不会出现的词、标点和说教句式有哪些？\n请用可直接作为后续写稿系统规则的条目格式输出。", "tool": "ima 知识库", "url": "https://ima.qq.com"}]}, {"id": "p1-3", "title": "3. 公众号选题红黑榜与版权/风控避坑卡", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "🟢 绿灯高打开+高在看：亲测实录型：《实测把 50 篇旧文喂进 ima 知识库，我治好了周更断更焦虑》（真实实验 + 具体获得感，极易获得读者点“在看”进入微信社交推荐流（）；🟢 绿灯高转发（社交货币）：小切口抄作业型：《不用买排版会员！用 AI 3 分钟做出大号同款点击交互图文》（痛点极准、省钱省事，同行和职场人极爱转进工作群或收藏吃灰。）；🟢 绿灯高留言互动：反共识痛点拆解：《为什么你用 AI 日更了 30 天公众号，活粉反而越来越", "children": [{"id": "p1-3-b1", "title": "🟢 绿灯高打开+高在看：亲测实录型：《实测把 50 篇旧文喂进 ima 知识库，我治好了周更断更焦虑》（真实实验 + 具体获得感，极易获得读者点“在看”进入微信社交推荐流（）"}, {"id": "p1-3-b2", "title": "🟢 绿灯高转发（社交货币）：小切口抄作业型：《不用买排版会员！用 AI 3 分钟做出大号同款点击交互图文》（痛点极准、省钱省事，同行和职场人极爱转进工作群或收藏吃灰。）"}, {"id": "p1-3-b3", "title": "🟢 绿灯高留言互动：反共识痛点拆解：《为什么你用 AI 日更了 30 天公众号，活粉反而越来越少？》（刺破虚假勤奋，评论区天然引发创作者抱团吐苦水，算法判定互动率极高。）"}, {"id": "p1-3-b4", "title": "🔴 红灯零推荐：教科书行业报告：《2026 人工智能赋能自媒体内容生态全解析》（微信订阅号与公域推荐流对“无个人视角、高同质化综述”完读率极低，首轮）"}, {"id": "p1-3-b5", "title": "🔴 红灯版权与违规雷区：直接从网页复制带外链图 / 百度搜图 / 封面用方正微软雅黑收费字体（① 外部图片贴入必弹「未经允许不可引用」裂图；② 公众号商业字体与图）"}]}]}, {"id": "phase-2", "title": "阶段 1：穿透微信生态做选题与立项（类比「调研与立项」）", "color": "#2563EB", "tag": "类比「调研与立项」", "children": [{"id": "p2-1", "title": "1.1 用腾讯元宝穿透「公众号存量爆文 + 评论区盲区」", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "独家优势操作：打开 腾讯元宝（yuanbao.tencent.com），点亮输入框下方的 「联网搜索」 与 「深度思考（DeepSeek-R1 / 混元 T1）」。元宝会直接检索微信公众号真实文章库，帮你避开别人写烂的车轱辘话：", "children": [{"id": "p2-1-p1", "title": "✨ 提示词 1.1｜穿透微信公众号生态找同题盲区与 HKR 立项（发给腾讯元宝 · 开启联网+深度思考）", "isPrompt": true, "prompt_title": "提示词 1.1｜穿透微信公众号生态找同题盲区与 HKR 立项（发给腾讯元宝 · 开启联网+深度思考）", "prompt": "✨ 提示词 1.1｜穿透微信公众号生态找同题盲区与 HKR 立项（发给腾讯元宝 · 开启联网+深度思考）\n\n我准备写一篇微信公众号图文，初步方向是：【填写你的初步想法，例如：分享普通创作者怎么用 AI 辅助写公众号图文，既提效又没有讨厌的 AI 塑料味】。\n我的目标读者是：【例如：用下班时间写公众号的职场人、独立开发者与个人 IP 博主】。\n\n请重点检索【微信公众号文章】及知乎/小红书相关真实讨论，帮我完成立项分析：\n1. 【存量套路排雷】：目前公众号上聊这个话题最泛滥的 3 种写法是什么？（列出这些已经被写烂的观点，我坚决不写）\n2. 【读者未满足痛点】：大家在相关文章评论区最常追问、最卡壳，但现有文章普遍没给透实操解法的 3 个具体痛点是什么？\n3. 【HKR 高分切口推荐】：结合 H（好奇反差）、K（可直接抄走的干货增量）、R（真实情绪共鸣），给我设计 3 个差异化极强的具体切口，并说明每个切口需要我提供什么亲身经历或实操截图做支撑。", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com"}]}, {"id": "p2-2", "title": "1.2 在微信内顺手拆解对标爆文节奏（元宝快捷用法）", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "如果你在微信订阅号里看到一篇同赛道 10w+ 好文，不用复制到电脑：直接在手机微信里把那篇文章转发给「腾讯元宝」，追问一句： 请帮我拆解这篇文章的：1) 前 3 行怎么勾住人的；2) 全文分几步推进、每多少字插一张什么类型的图；3) 哪两句话最让人想点“在看”转发。"}, {"id": "p2-3", "title": "1.3 结合个人真实碎片敲定《一页纸文章立项卡》（ima 知识库）", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "回到 ima《公众号选题与灵感池》知识库，把你选定的切口和 2～3 个只有你自己经历过的真实碎片喂进去，定下全文施工锚点：", "children": [{"id": "p2-3-p1", "title": "✨ 提示词 1.2｜融合真实经历生成《一页纸文章立项卡》（发给 ima 知识库）", "isPrompt": true, "prompt_title": "提示词 1.2｜融合真实经历生成《一页纸文章立项卡》（发给 ima 知识库）", "prompt": "✨ 提示词 1.2｜融合真实经历生成《一页纸文章立项卡》（发给 ima 知识库）\n\n基于调研结论，我决定写这个切口：【填写选定切口】。\n以下是我亲身经历的真实素材碎片（必须作为全文的情感与事实支点，严禁篡改或编造）：\n- 真实踩坑细节 1：【例如：上个月加班太累，直接丢一句话让 AI 帮我写完 3 篇周更稿，结果阅读量从 3000 跌到 600，一位关注两年的老读者留言说“怎么一股通报批评的公文味，取关了”】\n- 真实转折细节 2：【例如：后来我把过去 30 篇自己写的旧文全倒进 ima 知识库当文风底座，自己先用微信语音乱聊 3 分钟真话，再用四层清单剔除 AI 词、用 CodeBuddy 做原生 SVG 对比卡，单篇在看率创了新高】\n- 准备交付给读者的硬核资产：【例如：四层去 AI 味黑名单表 + 一键生成微信 SVG 对比卡提示词】\n\n请结合我的《个人文风基因卡》，生成一份 250 字以内的《一页纸文章立项卡》，包含：\n1. 目标读者具体画像；2. 贯穿全文的一句话主线；3. 叙事原型（亲测踩坑实验 + 方法论型）；4. 预计配图清单（封面 + 正文几张什么图）；5. 本篇明确砍掉不写的废话。", "tool": "ima 知识库", "url": "https://ima.qq.com"}]}, {"id": "p2-4", "title": "📌 阶段一示范成品：《一页纸文章立项卡》", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "目标读者：想靠公众号积累个人影响力，但下班写稿太慢、直接用 AI 写又羞于署名的兼职创作者。；一句话主线：别把 AI 当替你写稿的枪手，用微信主场知识库喂养它，让它当放大你真实经历的副驾驶。；叙事原型：亲测实验 + 抄作业方法论（先晒自己一键生稿阅读暴跌被老粉怼的真实伤疤，再拆解主场 4 步回血工作流）。", "children": [{"id": "p2-4-b1", "title": "目标读者：想靠公众号积累个人影响力，但下班写稿太慢、直接用 AI 写又羞于署名的兼职创作者。"}, {"id": "p2-4-b2", "title": "一句话主线：别把 AI 当替你写稿的枪手，用微信主场知识库喂养它，让它当放大你真实经历的副驾驶。"}, {"id": "p2-4-b3", "title": "叙事原型：亲测实验 + 抄作业方法论（先晒自己一键生稿阅读暴跌被老粉怼的真实伤疤，再拆解主场 4 步回血工作流）。"}, {"id": "p2-4-b4", "title": "预计配图清单：1 张双比例兼容插画封面 + 1 张后台阅读暴跌实拍打码图 + 1 张「微信原生 SVG 点击切换前后对比卡」 + 1 张人机分工…"}, {"id": "p2-4-b5", "title": "明确不写：不写大模型技术演进史，不堆砌海外需要翻墙绑卡的工具，不居高临下贩卖焦虑。"}]}, {"id": "p2-5", "title": "✅ 阶段一验收标准", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "完成《一页纸文章立项卡》，确保切口避开了腾讯元宝搜出的公众号烂大街套路，且嵌入了至少 2 个你自己的真实体感细节。"}]}, {"id": "phase-3", "title": "阶段 2：标题预埋、ima 笔记原味共创与分节初稿（类比「PRD 与研发」）", "color": "#0D9488", "tag": "类比「PRD 与研发", "children": [{"id": "p3-1", "title": "2.1 生成公众号消息流高打开率标题 + 首屏黄金 3 行", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "微信订阅号列表折叠越来越深，标题不仅要吸引点开，还要避免触发平台“夸张标题党”打压。先用元宝定下标题与首屏前 100 字：", "children": [{"id": "p3-1-p1", "title": "✨ 提示词 2.1｜5 维高打开率公众号标题 + 首屏前 3 行钩子（发给腾讯元宝）", "isPrompt": true, "prompt_title": "提示词 2.1｜5 维高打开率公众号标题 + 首屏前 3 行钩子（发给腾讯元宝）", "prompt": "✨ 提示词 2.1｜5 维高打开率公众号标题 + 首屏前 3 行钩子（发给腾讯元宝）\n\n基于下面这份《文章立项卡》：\n【粘贴立项卡】\n\n请帮我完成发布页钩子设计：\n1. 按以下 5 种微信公众号高点击范式，各写 2 个标题（共 10 个，严格控制在 16～25 字，自然克制不油腻，严禁“震惊/刚刚/删前速看”）：\n   - 【亲测反差型】（真实动作 + 意外结果）\n   - 【痛点戳心型】（一句话点穿创作者隐痛）\n   - 【具体获得型】（明确省下多少时间/可直接拿走什么模板）\n   - 【反共识洞察型】（推翻一个大家习以为常的错误用法）\n   - 【朋友私聊型】（像微信好友发来一句掏心窝的话）\n2. 挑出最推荐的 Top 2 标题，并紧扣我的「真实踩坑细节 1」写出开篇前 100 字（首屏黄金 3 行）：\n   - 铁律：第 1 句话必须直接落到具体的时间、屏幕画面或身体反应上；绝对禁止“在 AI 飞速发展的今天 / 大家都知道”这类废话铺垫；每段最多 2 句话。", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com"}]}, {"id": "p3-2", "title": "2.2 搭建预埋「配图/SVG 卡槽位」的呼吸感施工大纲", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "children": [{"id": "p3-2-p1", "title": "✨ 提示词 2.2｜带「图文/SVG 视觉锚点」的手机端呼吸感大纲（发给 ima 知识库 / 腾讯元宝）", "isPrompt": true, "prompt_title": "提示词 2.2｜带「图文/SVG 视觉锚点」的手机端呼吸感大纲（发给 ima 知识库 / 腾讯元宝）", "prompt": "✨ 提示词 2.2｜带「图文/SVG 视觉锚点」的手机端呼吸感大纲（发给 ima 知识库 / 腾讯元宝）\n\n选定标题：《【填写标题】》\n确认开篇前 100 字：【粘贴开头】\n\n请基于《文章立项卡》，帮我规划一份 2200～2800 字的《公众号图文呼吸感施工大纲》（共 3～4 个核心板块）。\n每个板块必须明确列出：\n1. 【本节只讲透的 1 个核心结论 & 字数预算】；\n2. 【作者真话槽位】：提示我用微信语音补哪一句亲身经历或踩坑吐槽；\n3. 【视觉呼吸锚点 [图 X]】：每 350～450 字（约手机 1.5 屏）安排 1 张视觉元素，标明用「实拍截图」「混元插画」还是「微信原生 SVG 前后对比卡」；\n4. 【口语扣主线转场句】：不用公文味十足的“第一、第二、第三”，设计一句像聊天一样的过渡句衔接到下一板块。", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com"}]}, {"id": "p3-3", "title": "2.3 杀手锏实操：在 ima「笔记模式」挂载代表作分节共创初稿", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "为什么这是腾讯系负责人的私藏王炸？ 普通人在空白聊天框让 AI 写稿，AI 只能调用全网平均语料（公文+营销号腔）；而在 ima 知识库中打开你的《我的个人文风与代表作》，新建一篇 ima 笔记（或锁定该知识库对话），每次只喂 1 个板块的口语碎片让它扩写，它会直接模仿你历史旧文的句式节奏和口头禅！ 实操步骤：", "children": [{"id": "p3-3-p1", "title": "✨ 提示词 2.3｜锚定个人历史文风库 · 分板块原味扩写初稿（发给 ima 知识库）", "isPrompt": true, "prompt_title": "提示词 2.3｜锚定个人历史文风库 · 分板块原味扩写初稿（发给 ima 知识库）", "prompt": "✨ 提示词 2.3｜锚定个人历史文风库 · 分板块原味扩写初稿（发给 ima 知识库）\n\n请严格参考当前知识库中我过往文章的句式节奏与《个人文风基因卡》，只帮我扩写大纲中的【第 X 板块：板块名称】（约 【650】 字）。\n\n这是我刚才用语音口述的本节真实细节与核心干货（语序较碎，但全是真话）：\n【粘贴你微信语音转文字的大白话原稿】\n\n扩写铁律：\n1. 最大限度保留我口述里的鲜活原词、自嘲和口语停顿，只帮我理顺推进逻辑，绝不把我的大白话“升级”成书面成语或公文汇报腔；\n2. 适配手机微信窄屏：每段严格 1～3 句话，关键判断句允许「单句独立成段」留出呼吸感；\n3. 在预定配图处保留醒目标记：`> 📸 【配图占位 X：画面与图注草稿】`；\n4. 绝对禁用：“说白了、值得注意的是、总而言之、本质上、这意味着、首先/其次/最后、赋能、抓手”以及破折号“——”。", "tool": "ima 知识库", "url": "https://ima.qq.com"}, {"id": "p3-3-b1", "title": "先在手机微信里对着「文件传输助手」按住语音转文字，像跟朋友吐槽一样把这一节你想说的干货和经历乱说 2 分钟，复制这段大白话草稿。"}, {"id": "p3-3-b2", "title": "在 ima 中勾选关联《我的个人文风与代表作》知识库，逐节发送下面提示词（铁律：严禁一次性生成整篇 3000 字，每次只写 1 节！）："}]}, {"id": "p3-4", "title": "📌 阶段二示范成品：标题 + 首屏 3 行 + 呼吸大纲核心节选", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "周三晚上十一点，公众号助手弹出一行掉粉提醒。 紧接着是一条置顶了我两年的老读者发来的私信：「最近这三篇是你自己写的吗？满屏都是“总而言之、值得注意的是”，看着像单位年底总结，先取关了。」 我捏着手机坐在沙发上，后背一阵发紧。 - [图 1 · 实拍打码截图]：公众号助手阅读完成率在第三屏断崖下跌的曲线图； - [图 2 · 混元暖调插画]：创作者把一摞旧日记喂进发光书架（隐喻 ima 个人文风库）； - [图 3 · 微信原生 SVG ", "children": [{"id": "p3-4-b1", "title": "选定标题：《连发 3 篇 AI 稿被老粉取关后，我用微信这套隐藏组合救回了阅读量》"}, {"id": "p3-4-b2", "title": "首屏黄金 3 行成品："}, {"id": "p3-4-b3", "title": "大纲视觉锚点节选："}]}, {"id": "p3-5", "title": "✅ 阶段二验收标准", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "分 3～4 次在 ima 拼完完整初稿，全程带着你自己旧文的熟悉语感，每 400 字左右有明确的视觉锚点占位，结尾回扣开篇老读者私信形成闭环。"}]}, {"id": "phase-4", "title": "阶段 3：四层「去 AI 化」微创手术与内容美化（类比「Code Review 与重构」）", "color": "#DC2626", "tag": "类比「Code Re", "children": [{"id": "p4-1", "title": "3.1 四层去 AI 化与内容美化质检表", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "L1 硬性黑名单清零：说白了、值得注意的是、不可否认、总而言之、本质上、这意味着、换句话说、首先…其次…最后、赋能/闭环/抓手、—— 破折号。（在腾讯文档按 Ctrl+F 逐词清剿，或用提示词 3.1 一键扫描替）；L2 句式与呼吸破冰：连续三句字数相近的主谓宾排比句；全篇到处是 1. 2. 3. 机械小圆点加粗列表，像产品说明书。（在 腾讯文档 AI 里只用鼠标框选那一段呆板文字 → 点浮窗 AI ）；L3 体感具象与神类比：“效果显", "children": [{"id": "p4-1-b1", "title": "L1 硬性黑名单清零：说白了、值得注意的是、不可否认、总而言之、本质上、这意味着、换句话说、首先…其次…最后、赋能/闭环/抓手、—— 破折号。（在腾讯文档按 Ctrl+F 逐词清剿，或用提示词 3.1 一键扫描替）"}, {"id": "p4-1-b2", "title": "L2 句式与呼吸破冰：连续三句字数相近的主谓宾排比句；全篇到处是 1. 2. 3. 机械小圆点加粗列表，像产品说明书。（在 腾讯文档 AI 里只用鼠标框选那一段呆板文字 → 点浮窗 AI ）"}, {"id": "p4-1-b3", "title": "L3 体感具象与神类比：“效果显著、非常震撼”等空泛形容词；干巴巴的技术/方法解释。（抽象形容词一律改成具体动作/体感；枯燥概念让元宝配 2 个做菜/开车）"}, {"id": "p4-1-b4", "title": "L4 权威信源核查与金句：AI 顺口胡编的“某研究显示 / 某名人曾说”或写错微信规则参数。（丢给 腾讯元宝（开启联网搜索） 逐条核查事实与微信官方规则；每板块提）"}]}, {"id": "p4-2", "title": "3.2 四层去 AI 化扫描 + 生活神类比与金句提纯", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "children": [{"id": "p4-2-p1", "title": "✨ 提示词 3.1｜四层「去 AI 化」微创诊断 + 金句提纯（发给腾讯元宝 / 腾讯文档 AI）", "isPrompt": true, "prompt_title": "提示词 3.1｜四层「去 AI 化」微创诊断 + 金句提纯（发给腾讯元宝 / 腾讯文档 AI）", "prompt": "✨ 提示词 3.1｜四层「去 AI 化」微创诊断 + 金句提纯（发给腾讯元宝 / 腾讯文档 AI）\n\n请扮演一位深耕微信公众号十年、对“AI 硅胶味”零容忍的毒舌主编，帮我对下面这篇初稿做「微创去 AI 化与内容点睛」（注意：我原本写得生动自然的口语句子请 100% 保留，只动有机器味和干巴的地方！）：\n\n1. 【L1 黑名单扫描】：揪出文中所有“说白了、值得注意的是、总而言之、本质上、这意味着、换句话说、不可否认、首先/其次/最后、赋能、抓手”和破折号“——”，直接删掉或换成自然聊天连接词。\n2. 【L2 敲碎报告腔】：找出连续 3 句以上句式工整对称的段落，敲碎成长短句交错，并在情绪转折处留出 2～3 个「短句独立成段」。\n3. 【L3 干巴段落转神类比】：挑出文中讲方法最枯燥的 1～2 处，给我换成普通人一秒听懂的生活类比，并把空洞情绪词改成具体的动作体感描写。\n4. 【L4 提炼 3 句朋友圈社交货币金句】：基于文章核心洞察，提炼 3 句不超过 26 字、克制锋利、让人忍不住划线或截图发朋友圈的金句，独立成段加粗放在对应板块结尾。\n\n请先输出《命中问题与修改说明（不超过 5 条）》，再输出精修后的完整正文。\n\n【粘贴初稿正文】：\n【在此粘贴】", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com"}]}, {"id": "p4-3", "title": "3.3 开启元宝联网做「防打假事实与微信合规体检」", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "children": [{"id": "p4-3-p1", "title": "✨ 提示词 3.2｜联网事实防打假 + 公众号违规导流词体检（发给腾讯元宝 · 开启联网搜索）", "isPrompt": true, "prompt_title": "提示词 3.2｜联网事实防打假 + 公众号违规导流词体检（发给腾讯元宝 · 开启联网搜索）", "prompt": "✨ 提示词 3.2｜联网事实防打假 + 公众号违规导流词体检（发给腾讯元宝 · 开启联网搜索）\n\n在排版群发前，请开启联网搜索帮我做最后一次「账号安全与信誉体检」：\n1. 核查文中提到的所有【具体数据、产品功能路径、引用观点】，如果有任何疑似不准确或过时的表述，请直接联网查证后给出准确说法；\n2. 扫描全文错别字、“的地得”混用、中英文数字漏空格、未闭合标点；\n3. 按微信公众平台运营规范，检查文中是否有容易触发限流或违规的「绝对化极限词、硬广诱导分享词（如“转发必中/不转不是…”）、违规外部导流话术」，给出安全优雅的替代表达。\n\n【粘贴精修定稿】：\n【在此粘贴】", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com"}]}, {"id": "p4-4", "title": "📌 阶段三示范成品：微创手术前后对比", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "❌ 原句（残留报告腔）： > 首先，ima 知识库可以存储你的历史文章；其次，它能帮助你保持统一的语言风格；最后，这能显著提升读者的阅读体验，避免出现严重的 AI 同质化问题。 ✅ 腾讯文档局部微创重构后： > 你把过去熬夜写出来的二十篇旧稿子丢进 ima，其实就像给 AI 喂了一罐你自家腌的老陈醋。 > 等它再开口帮你想句子时，出来的就不再是全网通用的白开水，而是带着你平时说话那股熟悉的酸爽劲儿。 > 工具决定下限，你攒下的真实人生碎"}, {"id": "p4-5", "title": "✅ 阶段三验收标准", "action": "黑名单套话与破折号清零；所有产品操作路径经元宝联网核实无误；自己用手机看一遍能画出至少 2 句想发朋友圈的金句。"}]}, {"id": "phase-5", "title": "阶段 4：混元配图 + CodeBuddy 微信原生 SVG 交互排版（类比「UI 与前端构建」）", "color": "#EA580C", "tag": "类比「UI 与前端构", "children": [{"id": "p5-1", "title": "4.1 用腾讯元宝画图生成「2.35:1 与 1:1 双裁剪安全」封面与插图", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "打开腾讯元宝切换至「AI 画图」（混元生图模型对中文隐喻和东方审美理解极好），先让元宝把整篇配图统一成一套画风词包：", "children": [{"id": "p5-1-p1", "title": "✨ 提示词 4.1｜统一东方杂志画风：双比例安全封面 + 正文插图词包（发给腾讯元宝）", "isPrompt": true, "prompt_title": "提示词 4.1｜统一东方杂志画风：双比例安全封面 + 正文插图词包（发给腾讯元宝）", "prompt": "✨ 提示词 4.1｜统一东方杂志画风：双比例安全封面 + 正文插图词包（发给腾讯元宝）\n\n我的公众号文章标题是：《【粘贴标题】》。\n请帮我设计一套全篇风格高度统一的「腾讯元宝 AI 画图」中文提示词（锁定画风：暖米白实色纸张底色 #FAF8F5、现代极简东方人文杂志插画风、墨绿 #059669 与暖琥珀金点缀、干净扁平线条，严禁廉价 3D 塑料感与欧美脸孔）：\n\n1. 【公众号头条大封面（横版宽图，兼容 2.35:1 与正中央 1:1 裁剪）】：\n   - ⚠️ 构图铁律：核心视觉主体必须严格收缩在画面**正中央 1:1 正方形安全区内**，左右两侧延展为干净柔和的米白桌面/留白纹理——确保微信后台裁 `2.35:1` 头条大图和 `1:1` 朋友圈分享小方图时，核心主体 100% 完整不被切断！画面不生成碎小文字。\n2. 【正文节奏插图（16:9 横图，全部要求带暖米白实色背景，严禁透明底防微信深色模式变黑）】：\n   - 按我文中的配图占位逐张写出画面主体与统一风格后缀：\n   【粘贴文中的 📸 配图占位清单】", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com"}]}, {"id": "p5-2", "title": "4.2 王炸大招：用 CodeBuddy 生成「大号同款微信原生点击交互 SVG 卡片」", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "你一定在顶级公众号里见过「手指点一下图片，原本的错误示范瞬间翻面变成正确示范」的高级交互图文！微信公众平台禁用了 JavaScript，但原生支持 SVG <animate> / <set> 点击动画与内联 <section> 样式。普通人手写 SVG 代码难如登天，但用 CodeBuddy IDE 只需 1 分钟！ 手把手 3 步操作：", "children": [{"id": "p5-2-p1", "title": "✨ 提示词 4.2｜生成可直接粘贴进公众号后台的「微信原生点击切换 SVG 交互卡片」（发给 CodeBuddy IDE）", "isPrompt": true, "prompt_title": "提示词 4.2｜生成可直接粘贴进公众号后台的「微信原生点击切换 SVG 交互卡片」（发给 CodeBuddy IDE）", "prompt": "✨ 提示词 4.2｜生成可直接粘贴进公众号后台的「微信原生点击切换 SVG 交互卡片」（发给 CodeBuddy IDE）\n\n请帮我在当前文件夹生成一个单文件 `svg-card.html`，里面包含一张专门用于微信公众号正文的「点击切换前后对比 · 原生 SVG 交互卡片」，并在页面顶部提供一个【📋 一键复制富文本到公众号后台】按钮。\n\n【交互卡片内容】：\n- 默认状态（卡片正面 · 红框警示）：标题「❌ 一键生成的硅胶 AI 稿（点击卡片看去 AI 化手术结果👆）」，正文展示这段反面示例：【粘贴 3-4 行 AI 原稿】\n- 点击后状态（卡片反面 · 绿框高光）：标题「✅ 四层手术后的活人感定稿」，正文展示这段正面示例：【粘贴 3-4 行精修定稿】\n\n【微信公众号 SVG 严格兼容铁律（务必遵守）】：\n1. 严禁在卡片内部依赖任何 `<script>` 或外部 CSS class！所有样式必须 100% 写在 `<section>` 的 inline `style=\"...\"` 或 `<svg>` 内部属性里；\n2. 点击切换请使用微信公众平台白名单原生支持的 SVG `<animate>` / `<set attributeName=\"visibility\" ... begin=\"click\" />`（或微信原生兼容的双层 SVG 点击触发机制），确保复制到 `mp.weixin.qq.com` 编辑器后在手机微信里点击依然能丝滑切换；\n3. 卡片底色使用实色暖白（`#FAF8F5`）与墨绿/珊瑚红边框，SVG `viewBox` 宽度设为 `720`，文字使用 `<foreignObject>` 或自动分行 `<tspan>` 确保在手机窄屏与微信深色模式下清晰可读不反白隐身；\n4. 顶部「一键复制」按钮使用富文本剪贴板（`ClipboardItem` `text/html` 或选中 DOM `execCommand('copy')`），让我点一下就能直接去公众号后台 `Ctrl+V` 粘贴生效。", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn"}, {"id": "p5-2-b1", "title": "打开 CodeBuddy IDE，新建英文文件夹 wechat-article-kit，切到右侧 Agent / Craft 智能体模式；"}, {"id": "p5-2-b2", "title": "发送下方 提示词 4.2，让它生成一个双击即开的 preview.html；"}, {"id": "p5-2-b3", "title": "双击打开 preview.html，先在浏览器里点一下体验翻面效果，然后点击页面顶部的 「📋 一键复制微信原生交互卡片（直接粘贴到公众号后台）」…"}]}, {"id": "p5-3", "title": "4.3 用 CodeBuddy 一键把全文 Markdown 渲染成「腾讯翠绿杂志风」微信富文本", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn", "action": "同样在 CodeBuddy（或配合开源 md.doocs.org），你可以用下面提示词把整篇定稿一键渲染成带内联样式的公众号全文，复制即用：", "children": [{"id": "p5-3-p1", "title": "✨ 提示词 4.3｜生成个人专属「Markdown 转微信公众号富文本一键排版器」（发给 CodeBuddy IDE）", "isPrompt": true, "prompt_title": "提示词 4.3｜生成个人专属「Markdown 转微信公众号富文本一键排版器」（发给 CodeBuddy IDE）", "prompt": "✨ 提示词 4.3｜生成个人专属「Markdown 转微信公众号富文本一键排版器」（发给 CodeBuddy IDE）\n\n请帮我在文件夹里生成一个单文件 `formatter.html`（双击即可在本地浏览器离线运行）：\n左边是文本框（默认预置好我下面这篇公众号定稿），右边是 375px 手机微信实时预览区（带「☀️ 浅色模式 / 🌙 微信深色模式」切换预览开关）和顶部的【📋 一键复制公众号排版全文】按钮。\n\n【微信排版黄金内联样式要求（全部编译为 inline style `<section>`，确保 Ctrl+V 贴入公众号后台零样式丢失）】：\n1. 正文：字号 `15px`，深炭灰 `#2B2B2B`，行高 `1.82`，字间距 `0.6px`，段间距 `18px`，段首绝不缩进两格，每段超过 4 行的自动保持清爽呼吸间距；\n2. 二级标题 `##`：居中墨绿胶囊标签或左侧 `4px` 翠绿竖线（主色 `#059669`），干净利落不花哨；\n3. 加粗 `**`：墨绿深色 `#047857` 配底部 35% 柔和浅绿荧光笔下划线，克制高级；\n4. 引用块 `>`（金句/清单框）：实色浅薄荷灰底 `#F0FDF4` + 左侧 `#059669` 竖条 + 圆角 `8px`；\n5. 图片占位与图注：图片下方 `*▲ 图注*` 自动渲染为 `12.5px` 居中浅灰图注；\n6. 深色模式安全：在「🌙 微信深色模式」预览开关下模拟微信夜间黑底渲染，帮我提前一眼看出有没有黑字隐身问题。\n\n【预置进左栏的我本篇公众号定稿】：\n【粘贴阶段 3 精修定稿】", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn"}]}, {"id": "p5-4", "title": "📌 阶段四示范成品：主场图文视觉组合包", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn", "action": "封面图：元宝画图直出暖米白东方极简插画（正中 1:1 区域为发光笔记本与茶杯，左右留白完美兼容 2.35:1 与朋友圈 1:1 方框）。；互动记忆点：文章第 2 板块嵌入 CodeBuddy 生成的「点击翻面看去 AI 化前后对比」原生 SVG 卡片——读者手指点一下当场变身，完读…；排版参数：套用 formatter.html 翠绿杂志风内联样式，点一下「🌙 深色模式开关」确认无任何黑底隐身元素后，一键复制贴入公众号后台。", "children": [{"id": "p5-4-b1", "title": "封面图：元宝画图直出暖米白东方极简插画（正中 1:1 区域为发光笔记本与茶杯，左右留白完美兼容 2.35:1 与朋友圈 1:1 方框）。"}, {"id": "p5-4-b2", "title": "互动记忆点：文章第 2 板块嵌入 CodeBuddy 生成的「点击翻面看去 AI 化前后对比」原生 SVG 卡片——读者手指点一下当场变身，完读…"}, {"id": "p5-4-b3", "title": "排版参数：套用 formatter.html 翠绿杂志风内联样式，点一下「🌙 深色模式开关」确认无任何黑底隐身元素后，一键复制贴入公众号后台。"}]}, {"id": "p5-5", "title": "✅ 阶段四验收标准", "tool": "微信公众平台 + 手机微信真机", "url": "https://mp.weixin.qq.com", "action": "全文复制到微信公众平台后台后，标题、荧光加粗、引用框、原生 SVG 点击交互卡 100% 原样保留；；封面通过 2.35:1 与 1:1 双裁剪框检查，所有本地插图直接拖入公众号官方图床（零外链防裂图）。", "children": [{"id": "p5-5-b1", "title": "全文复制到微信公众平台后台后，标题、荧光加粗、引用框、原生 SVG 点击交互卡 100% 原样保留；"}, {"id": "p5-5-b2", "title": "封面通过 2.35:1 与 1:1 双裁剪框检查，所有本地插图直接拖入公众号官方图床（零外链防裂图）。"}]}]}, {"id": "phase-6", "title": "阶段 5：手机微信双模真机验收、ima 私域涨粉钩子与复盘飞轮", "color": "#059669", "tag": "模块 6", "children": [{"id": "p6-1", "title": "5.1 腾讯主场独家涨粉王炸：文末挂载「ima 共享知识库」读者福利卡", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "为什么普通公众号文章读完就走、转粉率不到 1%？ 腾讯系产品负责人私藏打法：把你写过的历史精华文章 + 本篇提到的全套提示词放进一个公开的 ima 共享知识库（在 ima 里点知识库右上角「分享 → 生成二维码海报」），贴在公众号文末！", "children": [{"id": "p6-1-b1", "title": "对读者来说：扫码不用下载复杂软件，直接在微信「ima 小程序」里就能用 AI 随时向你的全部历史干货提问、复制提示词；"}, {"id": "p6-1-b2", "title": "对你来说：每一个加入你知识库的读者都沉淀成了你的长期高粘性铁粉，每次你往库里更新文章他们都能看到！"}]}, {"id": "p6-2", "title": "5.2 群发前手机微信「浅色 + 深色」双模真机预览 5 步检查", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "在 mp.weixin.qq.com 填好 60 字钩子摘要、勾选 原创声明、挂上 #合集标签（长尾连读涨粉核心）；；点击底部 「预览」 发送到自己个人微信号；；手机真机浅色模式滑读：测试首屏前 3 行吸不吸引人、点一下 SVG 交互卡翻面顺不顺畅、长按文末 ima 知识库二维码能不能秒识别；", "children": [{"id": "p6-2-b1", "title": "在 mp.weixin.qq.com 填好 60 字钩子摘要、勾选 原创声明、挂上 #合集标签（长尾连读涨粉核心）；"}, {"id": "p6-2-b2", "title": "点击底部 「预览」 发送到自己个人微信号；"}, {"id": "p6-2-b3", "title": "手机真机浅色模式滑读：测试首屏前 3 行吸不吸引人、点一下 SVG 交互卡翻面顺不顺畅、长按文末 ima 知识库二维码能不能秒识别；"}, {"id": "p6-2-b4", "title": "手机切换至「系统深色模式」再点开一次：确认没有任何图片黑字隐身或刺眼死白块；"}, {"id": "p6-2-b5", "title": "设定目标读者通勤/睡前黄金档（早 7:45 / 午 12:20 / 晚 20:45）定时发表。"}]}, {"id": "p6-3", "title": "5.3 冷启动社交裂变套件（朋友圈 + 置顶首评 + 视频号短图文复用）", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "微信生态最大的流量杠杆是「朋友圈熟人背书 → 点“在看”触发看一看推荐池 → 一稿多吃同步微信“小绿书”图片消息」：", "children": [{"id": "p6-3-p1", "title": "✨ 提示词 5.1｜微信生态社交裂变套件：摘要 + 朋友圈 3 版导语 + 置顶首评 + 小绿书改编（发给腾讯元宝）", "isPrompt": true, "prompt_title": "提示词 5.1｜微信生态社交裂变套件：摘要 + 朋友圈 3 版导语 + 置顶首评 + 小绿书改编（发给腾讯元宝）", "prompt": "✨ 提示词 5.1｜微信生态社交裂变套件：摘要 + 朋友圈 3 版导语 + 置顶首评 + 小绿书改编（发给腾讯元宝）\n\n我的公众号文章即将群发，标题是：《【粘贴标题】》，核心干货与文末福利是：【一句话概括核心干货 + 文末附赠了我的 ima 提示词共享知识库】。\n请帮我一次性生成微信主场冷启动弹药：\n1. 【公众号后台摘要（50～75 字）】：不重复标题！用一句扎心反差 + 亮出“内含可点击对比卡与提示词库”勾人点开。\n2. 【朋友圈助推导语（3 版，每版 75 字内，像真人发朋友圈聊天，绝不像微商硬广）】：\n   - 版本 A（自嘲踩坑故事版）\n   - 版本 B（划重点利他工具版）\n   - 版本 C（核心金句共鸣版）\n3. 【评论区“作者抢沙发置顶首评”（60 字内）】：引导读者去试玩正文第 2 节那个「点击翻面 SVG 卡片」，并抛一个一句话就能接住的互动小问题。\n4. 【微信“小绿书”（公众号图片消息）二次分发文案（120 字内）】：方便我明天把文中的 4 张高清信息卡单独发一条公众号横滑图片消息，吃透微信公域图片推荐流！", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com"}]}, {"id": "p6-4", "title": "5.4 48 小时公众号助手数据复盘 + 腾讯问卷反馈回流 ima", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "文章群发 48 小时后，打开手机 「公众号助手 App」 查看 送达阅读率、完读率、跳出断崖位置、在看与转发比，连同评论区留言和 wj.qq.com（腾讯问卷 AI）收集的读者投票一起导回 ima《公众号选题与灵感池》：", "children": [{"id": "p6-4-p1", "title": "✨ 提示词 5.2｜公众号助手 48h 数据归因 + 评论区孵化下期爆款（发给 ima 知识库）", "isPrompt": true, "prompt_title": "提示词 5.2｜公众号助手 48h 数据归因 + 评论区孵化下期爆款（发给 ima 知识库）", "prompt": "✨ 提示词 5.2｜公众号助手 48h 数据归因 + 评论区孵化下期爆款（发给 ima 知识库）\n\n请结合我知识库里的《文章立项卡》与历史文章表现，复盘这篇发布 48 小时后的真实数据：\n- 标题：《【标题】》\n- 公众号助手数据：常读用户打开率 【X%】，全文完读率 【X%】，【在看/点赞】数 【X】，转发分享数 【X】（其中朋友圈转发占 【X%】、微信好友私聊转发占 【X%】），阅读跳出最高的位置在【第 X 屏】；\n- 评论区高频留言与腾讯问卷读者投票结果：【粘贴 3～5 条真实读者留言】\n\n请帮我输出：\n1. 【微信算法推荐归因】：好友私聊转发高还是朋友圈转发高？哪一屏的跳出说明节奏拖沓了？下一篇写稿在开头或视觉锚点上要改哪 1 个具体动作？\n2. 【从留言区长出的 2 个下期高胜率选题】：直接抓住读者没看够的追问，设计 2 个能串成同一个 `#合集` 连载的新选题标题与一句话切口。", "tool": "ima 知识库", "url": "https://ima.qq.com"}]}, {"id": "p6-5", "title": "📌 阶段五示范成品：主场冷启动与私域闭环实录", "tool": "微信公众平台 + 手机微信真机", "url": "https://mp.weixin.qq.com", "action": "连发三篇一键 AI 稿被老读者取关后，我用微信自带知识库与原生点击交互卡重构了写稿流。内附去 AI 味黑名单与一键排版器。 👆 正文第 2 节那张红绿对比卡是可以直接用手指点开翻面的，大家试了没？顺便投个票：你平时看公众号看到哪一个词会一秒出戏觉得是 AI 写的？评论区揪 3 位走心留言送 1 对 1 改稿诊断～", "children": [{"id": "p6-5-b1", "title": "后台摘要（64 字）："}, {"id": "p6-5-b2", "title": "评论区置顶首评："}, {"id": "p6-5-b3", "title": "次日“小绿书”一稿两吃：把文中 4 张实底信息图发成公众号「图片消息（小绿书）」，获得公域推荐流额外 4000+ 曝光，顺着合集反哺长文阅读。"}]}, {"id": "p6-6", "title": "✅ 阶段五验收标准", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "手机浅色/深色双模式真机测试零瑕疵；文末 ima 共享知识库二维码可正常扫码提问；完成置顶首评并在 48h 后将复盘数据归档入 ima 形成下期选题。"}]}, {"id": "phase-7", "title": "阶段 6（附录）：腾讯 AI 公众号创作黑话对照表 & 6 大翻车急救包", "color": "#475569", "tag": "附录", "children": [{"id": "p7-1", "title": "1. 腾讯主场图文核心概念大白话对照表", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "元宝公众号全文检索：腾讯元宝独家打通的微信生态搜索能力，能搜到外网爬虫抓不到的公众号最新爆文与争议点。；ima 个人文风库：把你自己写得最好的旧文章存进 ima.qq.com，让 AI 顺着你自己的老语气扩写，根源防公文腔。；ima 共享知识库涨粉：把干货打包成公开 ima 知识库二维码放文末，读者微信扫码就能向你的全部历史文章提问，留存极高。", "children": [{"id": "p7-1-b1", "title": "元宝公众号全文检索：腾讯元宝独家打通的微信生态搜索能力，能搜到外网爬虫抓不到的公众号最新爆文与争议点。"}, {"id": "p7-1-b2", "title": "ima 个人文风库：把你自己写得最好的旧文章存进 ima.qq.com，让 AI 顺着你自己的老语气扩写，根源防公文腔。"}, {"id": "p7-1-b3", "title": "ima 共享知识库涨粉：把干货打包成公开 ima 知识库二维码放文末，读者微信扫码就能向你的全部历史文章提问，留存极高。"}, {"id": "p7-1-b4", "title": "微信原生 SVG 交互卡：不用 JS 脚本、纯靠微信白名单 <svg> 动画做出的“点击翻面/展开”高级互动图片卡片。"}, {"id": "p7-1-b5", "title": "内联样式（Inline CSS）：微信公众号后台会过滤外部 <style> 标签，CodeBuddy 把字号颜色全写进 <section style=\"...\"> 才能粘贴不丢样式。"}]}, {"id": "p7-2", "title": "2. 6 大高频翻车 1 分钟急救表", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "1. 贴进公众号后台，图片全裂开提示“不可引用”：从外部网页/文档连图带字直接复制粘贴，触发外链防盗链（图片统一存本地文件夹拖进公众号编辑器，或截图后直接在公众号后台 Ct）；2. CodeBuddy 做的 SVG 卡片贴进后台点不动了：代码里不小心用了 <script> 或微信不支持的外部 CSS 类（发回 CodeBuddy 强调：「严禁使用 JS script，只用）；3. 夜间深色模式下，卡片或流程图一片漆黑看不见字：用了透明背", "children": [{"id": "p7-2-b1", "title": "1. 贴进公众号后台，图片全裂开提示“不可引用”：从外部网页/文档连图带字直接复制粘贴，触发外链防盗链（图片统一存本地文件夹拖进公众号编辑器，或截图后直接在公众号后台 Ct）"}, {"id": "p7-2-b2", "title": "2. CodeBuddy 做的 SVG 卡片贴进后台点不动了：代码里不小心用了 <script> 或微信不支持的外部 CSS 类（发回 CodeBuddy 强调：「严禁使用 JS script，只用）"}, {"id": "p7-2-b3", "title": "3. 夜间深色模式下，卡片或流程图一片漆黑看不见字：用了透明背景 PNG 黑字，或外层 <section> 写了白底但文字没锁深色对比（图片一律重导为 #FAF8F5 暖白实色背景；在 formatter）"}, {"id": "p7-2-b4", "title": "4. 在 ima 共创时，AI 还是吐出了通用客服套话：提问时忘了勾选右上角/输入框的「基于当前知识库回答」（开启「基于当前知识库」，并在提示词首句指明「严格对齐库内《个人文风基）"}, {"id": "p7-2-b5", "title": "5. 转发朋友圈后封面大字左右被切掉一半：标题文字铺满了 2.35:1 左右边缘，超出了正中央 1:1 方框（封面主体与文字收缩到正中央正方形区内，后台上传封面时务必手动点开 1）"}]}]}]};
+
+// ============================================================================
+// State & Helpers
+// ============================================================================
+const collapsedSet = new Set();
+let selectedId = null;
+let matchedIds = new Set();
+let scale = 0.88, tx = 60, ty = 80;
+let isDragging = false, startX = 0, startY = 0;
+let nodeIndex = new Map();
+let parentMap = new Map();
+
+function indexTree(node, parent = null, phaseColor = "#1E293B", depth = 0) {
+  const color = depth === 1 && node.color ? node.color : phaseColor;
+  node._color = color;
+  node._depth = depth;
+  nodeIndex.set(node.id, node);
+  if (parent) parentMap.set(node.id, parent);
+  (node.children || []).forEach(c => indexTree(c, node, color, depth + 1));
+}
+indexTree(DATA);
+
+// Default: keep all phases and steps expanded so the full mindmap is visible immediately
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+function copyText(text, msg = "提示词已复制到剪贴板！") {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+  } else {
+    fallbackCopy(text, msg);
+  }
+}
+function fallbackCopy(text, msg) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); showToast(msg); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function highlightPlaceholders(str) {
+  return escapeHtml(str).replace(/【[^】]+】/g, m => `<span class="placeholder">${m}</span>`);
+}
+
+// ============================================================================
+// Text Wrapping & Layout Engine (Zero Overlap Guarantee)
+// ============================================================================
+function measureCharWidth(ch) {
+  return ch.charCodeAt(0) > 255 ? 13.5 : 7.5;
+}
+function wrapText(text, maxWidth, fontSize) {
+  const ratio = fontSize / 13.5;
+  const lines = [];
+  let line = "", w = 0;
+  for (const ch of text) {
+    const cw = measureCharWidth(ch) * ratio;
+    if (w + cw > maxWidth && line.length > 0) {
+      lines.push(line);
+      line = ch;
+      w = cw;
+    } else {
+      line += ch;
+      w += cw;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function measureNode(node) {
+  const d = node._depth;
+  const fontSize = d === 0 ? 16 : d === 1 ? 14 : 13;
+  const maxTextW = d === 0 ? 250 : d === 1 ? 230 : (node.isPrompt ? 290 : 280);
+  const padX = d === 0 ? 20 : 14;
+  const padY = d === 0 ? 14 : 9;
+  const lines = wrapText(node.title, maxTextW, fontSize);
+  let actualMaxW = 0;
+  lines.forEach(l => {
+    let lw = 0;
+    for (const ch of l) lw += measureCharWidth(ch) * (fontSize / 13.5);
+    if (lw > actualMaxW) actualMaxW = lw;
+  });
+  const extraSub = (d === 0 && node.subtitle) ? 20 : (node.tool && d === 2 ? 18 : 0);
+  const w = Math.max(120, Math.min(maxTextW + padX * 2, Math.ceil(actualMaxW + padX * 2 + 6)));
+  const lineH = fontSize * 1.42;
+  const h = Math.ceil(lines.length * lineH + padY * 2 + extraSub);
+  node._w = w; node._h = h; node._lines = lines; node._fontSize = fontSize; node._lineH = lineH;
+}
+
+const GAP_X = 56;
+const GAP_Y = 14;
+
+function computeSubtreeHeight(node) {
+  measureNode(node);
+  const children = (!collapsedSet.has(node.id) && node.children) ? node.children : [];
+  if (children.length === 0) {
+    node._subH = node._h;
+    return node._subH;
+  }
+  let total = 0;
+  children.forEach((c, i) => {
+    total += computeSubtreeHeight(c);
+    if (i > 0) total += GAP_Y;
+  });
+  // Add extra breathing room between Level 1 phases
+  if (node._depth === 0) total += (children.length - 1) * 16;
+  node._subH = Math.max(node._h, total);
+  return node._subH;
+}
+
+function assignCoords(node, x, topY) {
+  node._x = x;
+  node._y = topY + (node._subH - node._h) / 2;
+  const children = (!collapsedSet.has(node.id) && node.children) ? node.children : [];
+  if (children.length === 0) return;
+
+  const extraPhaseGap = node._depth === 0 ? 16 : 0;
+  let totalChildH = children.reduce((acc, c) => acc + c._subH, 0) + (children.length - 1) * (GAP_Y + extraPhaseGap);
+  let curY = topY + (node._subH - totalChildH) / 2;
+  const childX = x + node._w + GAP_X;
+  children.forEach(c => {
+    assignCoords(c, childX, curY);
+    curY += c._subH + GAP_Y + extraPhaseGap;
+  });
+}
+
+// ============================================================================
+// SVG Renderer
+// ============================================================================
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent = null) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function render() {
+  computeSubtreeHeight(DATA);
+  assignCoords(DATA, 0, 0);
+
+  const scene = document.getElementById("scene");
+  scene.innerHTML = "";
+  const linksLayer = el("g", { id: "links-layer" }, scene);
+  const nodesLayer = el("g", { id: "nodes-layer" }, scene);
+
+  function drawNode(node) {
+    const children = (!collapsedSet.has(node.id) && node.children) ? node.children : [];
+    const sx = node._x + node._w;
+    const sy = node._y + node._h / 2;
+
+    children.forEach(c => {
+      const ex = c._x;
+      const ey = c._y + c._h / 2;
+      const mx = (sx + ex) / 2;
+      el("path", {
+        class: "link",
+        d: `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ey}, ${ex} ${ey}`,
+        stroke: c._color
+      }, linksLayer);
+      drawNode(c);
+    });
+
+    const g = el("g", {
+      class: `node-group${selectedId === node.id ? " selected" : ""}${matchedIds.has(node.id) ? " matched" : ""}`,
+      transform: `translate(${node._x}, ${node._y})`
+    }, nodesLayer);
+
+    // Style by depth / type
+    const d = node._depth;
+    let fill = "#FFFFFF", stroke = node._color, strokeW = 1.6, textFill = "#0F172A", rx = 10;
+    if (d === 0) {
+      fill = "#1E293B"; stroke = "#0F172A"; strokeW = 2; textFill = "#FFFFFF"; rx = 14;
+    } else if (d === 1) {
+      fill = node._color; stroke = node._color; strokeW = 1.5; textFill = "#FFFFFF"; rx = 11;
+    } else if (node.isPrompt) {
+      fill = "#FFFBEB"; stroke = "#F59E0B"; strokeW = 1.8; textFill = "#92400E"; rx = 9;
+    } else if (d === 2) {
+      fill = "#FFFFFF"; stroke = node._color; strokeW = 1.6; textFill = "#0F172A"; rx = 10;
+    } else {
+      fill = "#F8FAFC"; stroke = "#CBD5E1"; strokeW = 1.3; textFill = "#334155"; rx = 8;
+    }
+
+    el("rect", {
+      class: "node-rect",
+      width: node._w, height: node._h, rx, ry: rx,
+      fill, stroke, "stroke-width": strokeW
+    }, g);
+
+    // Subtle left accent bar for Level 2 step cards
+    if (d === 2) {
+      el("rect", {
+        x: 0, y: 0, width: 5, height: node._h, rx: 3,
+        fill: node._color
+      }, g);
+    }
+
+    const padX = d === 0 ? 20 : 14;
+    const padY = d === 0 ? 14 : 9;
+    const textEl = el("text", {
+      x: padX + (d === 2 ? 3 : 0),
+      y: padY + node._fontSize * 0.92,
+      fill: textFill,
+      "font-size": node._fontSize,
+      "font-weight": d <= 1 || node.isPrompt ? "700" : (d === 2 ? "600" : "500")
+    }, g);
+
+    node._lines.forEach((line, idx) => {
+      const tspan = el("tspan", {
+        x: padX + (d === 2 ? 3 : 0),
+        dy: idx === 0 ? 0 : node._lineH
+      }, textEl);
+      tspan.textContent = line;
+    });
+
+    if (d === 0 && node.subtitle) {
+      const sub = el("text", {
+        x: padX, y: node._h - 12,
+        fill: "#CBD5E1", "font-size": 11.5
+      }, g);
+      sub.textContent = node.subtitle;
+    } else if (d === 2 && node.tool) {
+      const sub = el("text", {
+        x: padX + 3, y: node._h - 8,
+        fill: node._color, "font-size": 11, "font-weight": "600"
+      }, g);
+      sub.textContent = "🛠 " + node.tool;
+    }
+
+    g.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      selectNode(node);
+    });
+
+    // Expand / Collapse Toggle Button
+    if (node.children && node.children.length > 0 && d > 0) {
+      const isCol = collapsedSet.has(node.id);
+      const tg = el("g", {
+        transform: `translate(${node._w + 10}, ${node._h / 2})`
+      }, g);
+      el("circle", {
+        class: "toggle-circle", r: 9.5,
+        stroke: node._color
+      }, tg);
+      const tt = el("text", {
+        class: "toggle-text", fill: node._color
+      }, tg);
+      tt.textContent = isCol ? `+${node.children.length}` : "−";
+      tg.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (collapsedSet.has(node.id)) collapsedSet.delete(node.id);
+        else collapsedSet.add(node.id);
+        render();
+      });
+    }
+  }
+
+  drawNode(DATA);
+  applyTransform();
+}
+
+function applyTransform() {
+  document.getElementById("scene").setAttribute("transform", `translate(${tx}, ${ty}) scale(${scale})`);
+  document.getElementById("zoomVal").textContent = Math.round(scale * 100) + "%";
+}
+
+function fitToScreen() {
+  const vp = document.getElementById("viewport");
+  const bbox = document.getElementById("scene").getBBox();
+  if (!bbox.width || !bbox.height) return;
+  const pad = 50;
+  const sx = (vp.clientWidth - pad * 2) / bbox.width;
+  const sy = (vp.clientHeight - pad * 2) / bbox.height;
+  scale = Math.max(0.32, Math.min(1.05, Math.min(sx, sy)));
+  tx = (vp.clientWidth - bbox.width * scale) / 2 - bbox.x * scale;
+  ty = (vp.clientHeight - bbox.height * scale) / 2 - bbox.y * scale;
+  applyTransform();
+}
+
+// ============================================================================
+// Detail Drawer
+// ============================================================================
+function getBreadcrumb(node) {
+  const path = [];
+  let cur = parentMap.get(node.id);
+  while (cur) {
+    path.unshift(cur.title);
+    cur = parentMap.get(cur.id);
+  }
+  return path.join("  ›  ") || "根节点";
+}
+
+function selectNode(node) {
+  selectedId = node.id;
+  render();
+  const drawer = document.getElementById("drawer");
+  document.getElementById("drawerCrumb").textContent = getBreadcrumb(node);
+  document.getElementById("drawerTitle").textContent = node.title;
+  const body = document.getElementById("drawerBody");
+  body.innerHTML = "";
+
+  // Tool & URL pill
+  const tool = node.tool || (parentMap.get(node.id) && parentMap.get(node.id).tool);
+  const url = node.url || (parentMap.get(node.id) && parentMap.get(node.id).url);
+  if (tool || node.tag) {
+    const meta = document.createElement("div");
+    meta.className = "meta-row";
+    if (node.tag) meta.innerHTML += `<span class="pill">⏱ ${escapeHtml(node.tag)}</span>`;
+    if (tool) {
+      if (url) meta.innerHTML += `<a class="pill link-pill" href="${url}" target="_blank" rel="noopener">🛠 ${escapeHtml(tool)} ↗</a>`;
+      else meta.innerHTML += `<span class="pill">🛠 ${escapeHtml(tool)}</span>`;
+    }
+    body.appendChild(meta);
+  }
+
+  // Action instructions
+  const action = node.action || (node.isPrompt && parentMap.get(node.id) && parentMap.get(node.id).action);
+  if (action) {
+    const wrap = document.createElement("div");
+    wrap.innerHTML = `<div class="section-label">具体执行动作</div><div class="action-box">${escapeHtml(action)}</div>`;
+    body.appendChild(wrap);
+  }
+
+  // Prompt card (either directly on node or on its prompt child)
+  const promptNodes = [];
+  if (node.prompt) promptNodes.push(node);
+  else if (node.children) {
+    node.children.forEach(c => { if (c.prompt) promptNodes.push(c); });
+  }
+
+  promptNodes.forEach(pn => {
+    const card = document.createElement("div");
+    card.className = "prompt-card";
+    const title = pn.prompt_title || pn.title;
+    card.innerHTML = `
+      <div class="prompt-card-head">
+        <span>✨ ${escapeHtml(title)}</span>
+        <button class="copy-btn">📋 一键复制</button>
+      </div>
+      <div class="prompt-pre">${highlightPlaceholders(pn.prompt)}</div>
+    `;
+    card.querySelector(".copy-btn").addEventListener("click", () => copyText(pn.prompt));
+    body.appendChild(card);
+  });
+
+  // Child checklist overview if container node
+  if (!node.isPrompt && node.children && node.children.length > 0 && promptNodes.length === 0) {
+    const listWrap = document.createElement("div");
+    listWrap.innerHTML = `<div class="section-label">包含子项（点击跳转）</div>`;
+    node.children.forEach(ch => {
+      const btn = document.createElement("button");
+      btn.className = "btn";
+      btn.style.cssText = "width:100%; justify-content:flex-start; height:auto; padding:9px 12px; margin-bottom:7px; text-align:left; white-space:normal;";
+      btn.textContent = ch.title;
+      btn.addEventListener("click", () => {
+        collapsedSet.delete(node.id);
+        selectNode(ch);
+      });
+      listWrap.appendChild(btn);
+    });
+    body.appendChild(listWrap);
+  }
+
+  drawer.classList.add("open");
+}
+
+document.getElementById("drawerClose").addEventListener("click", () => {
+  document.getElementById("drawer").classList.remove("open");
+  selectedId = null;
+  render();
+});
+
+// ============================================================================
+// Pan & Zoom Interactions
+// ============================================================================
+const vp = document.getElementById("viewport");
+vp.addEventListener("mousedown", e => {
+  if (e.button !== 0) return;
+  isDragging = true; vp.classList.add("dragging");
+  startX = e.clientX - tx; startY = e.clientY - ty;
+});
+window.addEventListener("mousemove", e => {
+  if (!isDragging) return;
+  tx = e.clientX - startX; ty = e.clientY - startY;
+  applyTransform();
+});
+window.addEventListener("mouseup", () => {
+  isDragging = false; vp.classList.remove("dragging");
+});
+vp.addEventListener("wheel", e => {
+  e.preventDefault();
+  const rect = vp.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  const newScale = Math.max(0.25, Math.min(2.2, scale * factor));
+  tx = mx - (mx - tx) * (newScale / scale);
+  ty = my - (my - ty) * (newScale / scale);
+  scale = newScale;
+  applyTransform();
+}, { passive: false });
+
+document.getElementById("zoomIn").onclick = () => { scale = Math.min(2.2, scale * 1.15); applyTransform(); };
+document.getElementById("zoomOut").onclick = () => { scale = Math.max(0.25, scale * 0.85); applyTransform(); };
+document.getElementById("zoomReset").onclick = fitToScreen;
+document.getElementById("btnFit").onclick = fitToScreen;
+
+document.getElementById("btnExpandAll").onclick = () => {
+  collapsedSet.clear();
+  render();
+  setTimeout(fitToScreen, 30);
+};
+document.getElementById("btnCollapse2").onclick = () => {
+  collapsedSet.clear();
+  nodeIndex.forEach(n => { if (n._depth >= 2 && n.children && n.children.length) collapsedSet.add(n.id); });
+  render();
+  setTimeout(fitToScreen, 30);
+};
+
+// Search
+document.getElementById("searchInput").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase();
+  matchedIds.clear();
+  if (q) {
+    nodeIndex.forEach(n => {
+      const blob = [n.title, n.tool, n.action, n.prompt].filter(Boolean).join(" ").toLowerCase();
+      if (blob.includes(q)) {
+        matchedIds.add(n.id);
+        let p = parentMap.get(n.id);
+        while (p) { collapsedSet.delete(p.id); p = parentMap.get(p.id); }
+      }
+    });
+  }
+  render();
+});
+
+// ============================================================================
+// Playbook (All Prompts Cheatsheet) View
+// ============================================================================
+function buildPlaybook() {
+  const container = document.getElementById("playbookInner");
+  container.innerHTML = "";
+  DATA.children.forEach(phase => {
+    const card = document.createElement("div");
+    card.className = "pb-phase";
+    card.innerHTML = `<div class="pb-phase-title"><span class="pb-phase-bar" style="background:${phase.color}"></span>${escapeHtml(phase.title)}</div>`;
+    (phase.children || []).forEach(step => {
+      const item = document.createElement("div");
+      item.className = "pb-item";
+      const toolHtml = step.tool ? `<span class="pill" style="background:#F1F5F9;color:#334155">🛠 ${escapeHtml(step.tool)}</span>` : "";
+      item.innerHTML = `
+        <div class="pb-step-head">
+          <div class="pb-step-title">${escapeHtml(step.title)}</div>
+          ${toolHtml}
+        </div>
+        ${step.action ? `<div style="font-size:13px;color:#475569;line-height:1.65;margin-bottom:10px">${escapeHtml(step.action)}</div>` : ""}
+      `;
+      const pChildren = (step.children || []).filter(c => c.prompt);
+      pChildren.forEach(pc => {
+        const pCard = document.createElement("div");
+        pCard.className = "prompt-card";
+        pCard.innerHTML = `
+          <div class="prompt-card-head">
+            <span>✨ ${escapeHtml(pc.prompt_title || pc.title)}</span>
+            <button class="copy-btn">📋 一键复制</button>
+          </div>
+          <div class="prompt-pre">${highlightPlaceholders(pc.prompt)}</div>
+        `;
+        pCard.querySelector(".copy-btn").addEventListener("click", () => copyText(pc.prompt));
+        item.appendChild(pCard);
+      });
+      card.appendChild(item);
+    });
+    container.appendChild(card);
+  });
+}
+buildPlaybook();
+
+const btnMap = document.getElementById("btnMapView");
+const btnPB = document.getElementById("btnPlaybookView");
+const pbView = document.getElementById("playbook-view");
+btnMap.onclick = () => {
+  pbView.classList.remove("show");
+  btnMap.classList.add("active"); btnPB.classList.remove("active");
+};
+btnPB.onclick = () => {
+  pbView.classList.add("show");
+  btnPB.classList.add("active"); btnMap.classList.remove("active");
+};
+
+// ============================================================================
+// Export SVG & Copy Markdown Outline
+// ============================================================================
+document.getElementById("btnExportSVG").onclick = () => {
+  const scene = document.getElementById("scene");
+  const bbox = scene.getBBox();
+  const pad = 40;
+  const svgOut = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(bbox.width + pad*2)}" height="${Math.ceil(bbox.height + pad*2)}" viewBox="${bbox.x - pad} ${bbox.y - pad} ${bbox.width + pad*2} ${bbox.height + pad*2}" style="background:#F8FAFC;font-family:-apple-system,PingFang SC,Microsoft YaHei,sans-serif">` +
+    `<style>.link{fill:none;stroke-width:2.2;stroke-linecap:round;opacity:.8}.toggle-circle{fill:#fff;stroke-width:1.8}.toggle-text{font-size:11px;font-weight:700;text-anchor:middle;dominant-baseline:central}</style>` +
+    scene.innerHTML + `</svg>`;
+  const blob = new Blob([svgOut], { type: "image/svg+xml;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "tencent_wechat_publish_mindmap.svg";
+  a.click();
+  showToast("已导出高清 SVG 脑图文件！");
+};
+
+function toMarkdown(node, depth = 0) {
+  const prefix = depth === 0 ? "# " : depth === 1 ? "## " : depth === 2 ? "### " : "  ".repeat(depth - 3) + "- ";
+  let md = prefix + node.title + "\n";
+  if (node.tool) md += (depth >= 3 ? "  ".repeat(depth - 2) : "") + `- 工具：${node.tool}${node.url ? " (" + node.url + ")" : ""}\n`;
+  if (node.action) md += (depth >= 3 ? "  ".repeat(depth - 2) : "") + `- 动作：${node.action}\n`;
+  if (node.prompt) md += "\n```text\n" + node.prompt + "\n```\n\n";
+  (node.children || []).forEach(c => { md += toMarkdown(c, depth + 1); });
+  return md;
+}
+document.getElementById("btnCopyMD").onclick = () => {
+  copyText(toMarkdown(DATA), "完整 Markdown 大纲（含全部提示词）已复制，可直接导入 XMind / 幕布！");
+};
+
+// Initial render
+render();
+setTimeout(fitToScreen, 40);
+window.addEventListener("resize", () => setTimeout(fitToScreen, 60));
+</script>
+</body>
+</html>
