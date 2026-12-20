@@ -1,0 +1,55 @@
+name: Sync & Integrity Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check Markdown <-> index.html & Mindmap DATA consistency
+        run: python scripts/sync_docs.py --check
+
+      - name: Verify JS syntax and template placeholders across all 17 HTML files
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+          const root = process.cwd();
+          const htmls = [path.join(root, "index.html")];
+          for (const d of fs.readdirSync(root)) {
+            if (d.endsWith("_mindmap_import_pack")) {
+              const dir = path.join(root, d);
+              for (const f of fs.readdirSync(dir)) {
+                if (f.endsWith(".html")) htmls.push(path.join(dir, f));
+              }
+            }
+          }
+          const tplKeys = ["{{HTML_TITLE}}","{{PRIMARY}}","{{DOT_GRAD}}","{{ACTIVE_BG}}","{{ACTIVE_BD}}","{{PRIMARY_HOVER}}","{{BRAND_H1}}","{{SUBTITLE_SPAN}}","{{SVG_FILENAME}}","{{GUIDE_KEY}}","{{DATA_JSON}}"];
+          for (const h of htmls) {
+            const txt = fs.readFileSync(h, "utf8");
+            for (const k of tplKeys) {
+              if (txt.includes(k)) throw new Error("Unresolved placeholder " + k + " in " + h);
+            }
+            const scripts = [...txt.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
+            if (!scripts.length) throw new Error("No <script> block in " + h);
+            for (const m of scripts) new Function(m[1]);
+          }
+          console.log("Verified", htmls.length, "HTML files: ALL PASS");
+          '
