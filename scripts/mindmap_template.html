@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{{HTML_TITLE}}</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --surface-2: #F1F5F9;
+    --topbar-bg: rgba(255,255,255,0.95);
+    --grid-dot: #CBD5E1;
+    --border: #E2E8F0;
+    --text: #0F172A;
+    --text-2: #334155;
+    --muted: #64748B;
+    --primary: {{PRIMARY}};
+    --prompt-bg: #FFFBEB;
+    --prompt-head-bg: #FEF3C7;
+    --prompt-head-text: #92400E;
+    --prompt-border: #FCD34D;
+    --placeholder-bg: #FDE68A;
+    --placeholder-text: #92400E;
+    --pill-bg: #EFF6FF;
+    --pill-text: #1D4ED8;
+    --done-bg: #ECFDF5;
+    --done-text: #059669;
+    --done-bd: #6EE7B7;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+  [data-color-mode="dark"] {
+    --bg: #0B1120;
+    --surface: #111827;
+    --surface-2: #1E293B;
+    --topbar-bg: rgba(17, 24, 39, 0.94);
+    --grid-dot: #334155;
+    --border: #263244;
+    --text: #F1F5F9;
+    --text-2: #CBD5E1;
+    --muted: #94A3B8;
+    --prompt-bg: #231C0F;
+    --prompt-head-bg: #362812;
+    --prompt-head-text: #FDE68A;
+    --prompt-border: #854D0E;
+    --placeholder-bg: #713F12;
+    --placeholder-text: #FEF08A;
+    --pill-bg: #1E293B;
+    --pill-text: #93C5FD;
+    --done-bg: #064E3B;
+    --done-text: #6EE7B7;
+    --done-bd: #059669;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+  }
+
+  /* Top Toolbar */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 58px;
+    background: var(--topbar-bg); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; z-index: 50; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: {{DOT_GRAD}};
+    flex-shrink: 0;
+  }
+  .brand h1 { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  .controls { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .search-box {
+    position: relative; display: flex; align-items: center;
+  }
+  .search-box input {
+    width: 165px; height: 32px; padding: 0 10px 0 28px;
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: 12.5px; outline: none; background: var(--surface-2); color: var(--text); transition: all .15s;
+  }
+  .search-box input:focus { background: var(--surface); border-color: var(--primary); width: 205px; }
+  .search-icon { position: absolute; left: 9px; font-size: 12px; color: var(--muted); pointer-events: none; }
+
+  .btn {
+    height: 32px; padding: 0 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: 12.5px; font-weight: 500; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
+    transition: all .15s; font-family: inherit;
+  }
+  .btn:hover { background: var(--surface-2); border-color: var(--muted); }
+  .btn.active { background: {{ACTIVE_BG}}; color: var(--primary); border-color: {{ACTIVE_BD}}; }
+  [data-color-mode="dark"] .btn.active { background: rgba(59, 130, 246, 0.18); color: #93C5FD; border-color: #3B82F6; }
+  .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn.primary:hover { background: {{PRIMARY_HOVER}}; }
+  .btn.done-pill { background: var(--done-bg); color: var(--done-text); border-color: var(--done-bd); font-weight: 700; }
+  .divider { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
+
+  /* Mindmap Viewport */
+  #viewport {
+    position: fixed; top: 58px; left: 0; right: 0; bottom: 0;
+    overflow: hidden; cursor: grab;
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  #viewport.dragging { cursor: grabbing; }
+  #canvas { width: 100%; height: 100%; display: block; user-select: none; }
+
+  /* SVG Node Styles */
+  .link { fill: none; stroke-width: 2.2; stroke-linecap: round; opacity: 0.78; transition: opacity .2s; }
+  .node-group { cursor: pointer; transition: opacity .2s; }
+  .node-group.dimmed { opacity: 0.34; }
+  .node-rect {
+    transition: filter .15s, stroke-width .15s;
+  }
+  .node-group:hover .node-rect {
+    filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.14));
+  }
+  .node-group.selected .node-rect {
+    stroke-width: 2.8 !important;
+    filter: drop-shadow(0 0 0 3px rgba(26, 115, 232, 0.25));
+  }
+  .node-group.matched .node-rect {
+    stroke: #EF4444 !important; stroke-width: 2.8 !important;
+  }
+  .toggle-circle {
+    fill: var(--surface); stroke-width: 1.8; cursor: pointer;
+    transition: transform .15s;
+  }
+  .toggle-text {
+    font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central;
+    pointer-events: none;
+  }
+
+  /* Bottom Zoom Pill */
+  .zoom-pill {
+    position: fixed; left: 18px; bottom: 18px; z-index: 40;
+    background: var(--topbar-bg); border: 1px solid var(--border);
+    border-radius: 10px; box-shadow: var(--shadow);
+    display: flex; align-items: center; padding: 4px; gap: 2px;
+  }
+  .zoom-pill button {
+    width: 30px; height: 28px; border: none; background: transparent;
+    border-radius: 6px; cursor: pointer; font-size: 14px; color: var(--text);
+  }
+  .zoom-pill button:hover { background: var(--surface-2); }
+  .zoom-val { font-size: 12px; color: var(--muted); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+
+  .hint-bar {
+    position: fixed; left: 165px; bottom: 22px; z-index: 30;
+    font-size: 12px; color: var(--muted); background: var(--topbar-bg);
+    padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+  }
+
+  /* Right Detail & Prompt Drawer */
+  .drawer {
+    position: fixed; top: 58px; right: 0; bottom: 0; width: 420px; max-width: 92vw;
+    background: var(--surface); border-left: 1px solid var(--border);
+    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.14);
+    transform: translateX(100%); transition: transform .22s cubic-bezier(.2,.8,.2,1);
+    z-index: 45; display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-header {
+    padding: 16px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  }
+  .drawer-crumb { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+  .drawer-title { font-size: 16px; font-weight: 700; line-height: 1.4; }
+  .drawer-close {
+    width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface-2); cursor: pointer; font-size: 16px; color: var(--muted); flex-shrink: 0;
+  }
+  .drawer-close:hover { background: var(--border); color: var(--text); }
+  .drawer-body { padding: 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+
+  .step-done-btn {
+    width: 100%; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+    border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text);
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all .15s; font-family: inherit;
+  }
+  .step-done-btn:hover { border-color: var(--done-text); }
+  .step-done-btn.is-done {
+    background: var(--done-bg); border-color: var(--done-bd); color: var(--done-text);
+  }
+
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--pill-bg); color: var(--pill-text); text-decoration: none;
+  }
+  .pill.link-pill:hover { filter: brightness(0.95); }
+
+  .section-label {
+    font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.4px; margin-bottom: 6px;
+  }
+  .action-box {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 13.5px; line-height: 1.65; color: var(--text-2);
+    white-space: pre-wrap;
+  }
+  .prompt-card {
+    background: var(--prompt-bg); border: 1.5px solid var(--prompt-border); border-radius: 12px;
+    overflow: hidden;
+  }
+  .prompt-card-head {
+    background: var(--prompt-head-bg); padding: 9px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border-bottom: 1px solid var(--prompt-border);
+  }
+  .prompt-card-head span { font-size: 13px; font-weight: 700; color: var(--prompt-head-text); }
+  .copy-btn {
+    background: #D97706; color: #fff; border: none; border-radius: 7px;
+    padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: background .15s; flex-shrink: 0;
+  }
+  .copy-btn:hover { background: #B45309; }
+  .prompt-pre {
+    padding: 14px; font-size: 13px; line-height: 1.72; color: var(--text);
+    white-space: pre-wrap; word-break: break-word; font-family: inherit;
+  }
+  .placeholder {
+    background: var(--placeholder-bg); color: var(--placeholder-text); padding: 1px 4px; border-radius: 4px; font-weight: 600;
+  }
+
+  /* All Prompts Playbook View */
+  #playbook-view {
+    position: fixed; top: 58px; left: 0; right: 0; bottom: 0;
+    background: var(--bg); overflow-y: auto; z-index: 48;
+    display: none; padding: 28px 20px 60px;
+  }
+  #playbook-view.show { display: block; }
+  .playbook-inner { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+  .pb-phase {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px 22px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .pb-phase-title {
+    font-size: 17px; font-weight: 800; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .pb-check {
+    width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--border);
+    background: var(--surface-2); color: transparent; font-size: 12px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all .15s;
+  }
+  .pb-check.is-done {
+    background: var(--done-text); border-color: var(--done-text); color: #fff;
+  }
+  .pb-step-title-wrap { display: flex; align-items: center; gap: 9px; }
+  .pb-phase-bar { width: 5px; height: 20px; border-radius: 4px; }
+  .pb-item { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
+  .pb-item:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+  .pb-step-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .pb-step-title { font-size: 14.5px; font-weight: 700; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: all .2s; z-index: 99; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    .brand span, .hint-bar, .hide-sm { display: none; }
+    .search-box input { width: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="btn" id="backPortalLink" href="../index.html" title="返回 AI 产品开发指南中心">← 指南中心</a>
+    <div class="brand-dot"></div>
+    <h1>{{BRAND_H1}}</h1>
+    <span>{{SUBTITLE_SPAN}}</span>
+  </div>
+  <div class="controls">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" type="text" placeholder="搜索步骤/提示词 (/)..." />
+    </div>
+    <button class="btn done-pill" id="btnProgressFilter" title="点击切换：高亮未完成步骤">✅ 0/0</button>
+    <button class="btn active" id="btnMapView">🧠 脑图</button>
+    <button class="btn" id="btnPlaybookView">📋 速查表</button>
+    <div class="divider hide-sm"></div>
+    <button class="btn hide-sm" id="btnExpandAll">展开</button>
+    <button class="btn hide-sm" id="btnCollapse2">主干</button>
+    <button class="btn hide-sm" id="btnFit">适配</button>
+    <div class="divider hide-sm"></div>
+    <button class="btn hide-sm" id="btnExportSVG">SVG</button>
+    <button class="btn primary" id="btnCopyMD">复制 MD</button>
+    <button class="btn" id="btnThemeToggle" title="切换暗色/浅色主题">🌙</button>
+  </div>
+</header>
+
+<div id="viewport">
+  <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+    <g id="scene"></g>
+  </svg>
+</div>
+
+<div class="zoom-pill">
+  <button id="zoomOut" title="缩小">−</button>
+  <span class="zoom-val" id="zoomVal">100%</span>
+  <button id="zoomIn" title="放大">+</button>
+  <button id="zoomReset" title="重置视角">⟲</button>
+</div>
+<div class="hint-bar">💡 滚轮缩放 · 拖拽画布 · 点击任意节点查看详细步骤与复制提示词</div>
+
+<aside class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div>
+      <div class="drawer-crumb" id="drawerCrumb"></div>
+      <div class="drawer-title" id="drawerTitle"></div>
+    </div>
+    <button class="drawer-close" id="drawerClose" title="关闭">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<section id="playbook-view">
+  <div class="playbook-inner" id="playbookInner"></div>
+</section>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+const GUIDE_KEY = "{{GUIDE_KEY}}";
+const DATA = {{DATA_JSON}};
+
+// ============================================================================
+// Theme & Cross-Page Step Progress Sync (localStorage + ?theme= pass-through)
+// ============================================================================
+const THEME_KEY = "aipdf_v1_theme";
+const PROGRESS_KEY = "aipdf_v1_progress";
+let onlyPending = false;
+
+function normStep(s) {
+  return String(s || "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function getPreferredTheme() {
+  const params = new URLSearchParams(window.location.search);
+  const urlTheme = params.get("theme");
+  if (urlTheme === "dark" || urlTheme === "light") {
+    try { localStorage.setItem(THEME_KEY, urlTheme); } catch (e) {}
+    return urlTheme;
+  }
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch (e) {}
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function applyTheme(mode, reRender = false) {
+  document.documentElement.setAttribute("data-color-mode", mode);
+  try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+  const btn = document.getElementById("btnThemeToggle");
+  if (btn) btn.textContent = mode === "dark" ? "☀️" : "🌙";
+  const backLink = document.getElementById("backPortalLink");
+  if (backLink) backLink.href = `../index.html?theme=${mode}`;
+  if (reRender) render();
+}
+
+function loadAllProgress() {
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+function saveAllProgress(obj) {
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(obj)); } catch (e) {}
+}
+function isStepDone(stepTitle) {
+  const map = loadAllProgress()[GUIDE_KEY] || {};
+  return !!map[normStep(stepTitle)];
+}
+function toggleStepDone(stepTitle) {
+  const all = loadAllProgress();
+  if (!all[GUIDE_KEY]) all[GUIDE_KEY] = {};
+  const k = normStep(stepTitle);
+  if (all[GUIDE_KEY][k]) delete all[GUIDE_KEY][k];
+  else all[GUIDE_KEY][k] = true;
+  saveAllProgress(all);
+  updateProgressPill();
+  render();
+  buildPlaybook();
+  return !!all[GUIDE_KEY][k];
+}
+function getAllTrackableSteps() {
+  const steps = [];
+  (DATA.children || []).forEach(ph => {
+    (ph.children || []).forEach(st => {
+      if (st.title && st.title !== "核心工具矩阵与分工总览") steps.push(st);
+    });
+  });
+  return steps;
+}
+function updateProgressPill() {
+  const steps = getAllTrackableSteps();
+  const doneCnt = steps.filter(s => isStepDone(s.title)).length;
+  const pill = document.getElementById("btnProgressFilter");
+  if (pill) {
+    pill.textContent = onlyPending ? `⏳ 仅看未完成 (${doneCnt}/${steps.length})` : `✅ ${doneCnt}/${steps.length}`;
+    pill.classList.toggle("active", onlyPending);
+  }
+}
+
+applyTheme(getPreferredTheme(), false);
+document.getElementById("btnThemeToggle").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-color-mode") === "dark" ? "dark" : "light";
+  applyTheme(cur === "dark" ? "light" : "dark", true);
+});
+document.getElementById("btnProgressFilter").addEventListener("click", () => {
+  onlyPending = !onlyPending;
+  updateProgressPill();
+  render();
+  showToast(onlyPending ? "已淡化已完成步骤，聚焦待推进节点" : "已恢复显示全部步骤");
+});
+
+// ============================================================================
+// State & Helpers
+// ============================================================================
+const collapsedSet = new Set();
+let selectedId = null;
+let matchedIds = new Set();
+let scale = 0.88, tx = 60, ty = 80;
+let isDragging = false, startX = 0, startY = 0;
+let nodeIndex = new Map();
+let parentMap = new Map();
+
+function indexTree(node, parent = null, phaseColor = "#1E293B", depth = 0) {
+  const color = depth === 1 && node.color ? node.color : phaseColor;
+  node._color = color;
+  node._depth = depth;
+  nodeIndex.set(node.id, node);
+  if (parent) parentMap.set(node.id, parent);
+  (node.children || []).forEach(c => indexTree(c, node, color, depth + 1));
+}
+indexTree(DATA);
+
+// Default: keep all phases and steps expanded so the full mindmap is visible immediately
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+function copyText(text, msg = "提示词已复制到剪贴板！") {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+  } else {
+    fallbackCopy(text, msg);
+  }
+}
+function fallbackCopy(text, msg) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); showToast(msg); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function highlightPlaceholders(str) {
+  return escapeHtml(str).replace(/【[^】]+】/g, m => `<span class="placeholder">${m}</span>`);
+}
+
+// ============================================================================
+// Text Wrapping & Layout Engine (Zero Overlap Guarantee)
+// ============================================================================
+function measureCharWidth(ch) {
+  return ch.charCodeAt(0) > 255 ? 13.5 : 7.5;
+}
+function wrapText(text, maxWidth, fontSize) {
+  const ratio = fontSize / 13.5;
+  const lines = [];
+  let line = "", w = 0;
+  for (const ch of text) {
+    const cw = measureCharWidth(ch) * ratio;
+    if (w + cw > maxWidth && line.length > 0) {
+      lines.push(line);
+      line = ch;
+      w = cw;
+    } else {
+      line += ch;
+      w += cw;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function measureNode(node) {
+  const d = node._depth;
+  const fontSize = d === 0 ? 16 : d === 1 ? 14 : 13;
+  const maxTextW = d === 0 ? 250 : d === 1 ? 230 : (node.isPrompt ? 290 : 280);
+  const padX = d === 0 ? 20 : 14;
+  const padY = d === 0 ? 14 : 9;
+  const lines = wrapText(node.title, maxTextW, fontSize);
+  let actualMaxW = 0;
+  lines.forEach(l => {
+    let lw = 0;
+    for (const ch of l) lw += measureCharWidth(ch) * (fontSize / 13.5);
+    if (lw > actualMaxW) actualMaxW = lw;
+  });
+  const extraSub = (d === 0 && node.subtitle) ? 20 : (node.tool && d === 2 ? 18 : 0);
+  const w = Math.max(120, Math.min(maxTextW + padX * 2, Math.ceil(actualMaxW + padX * 2 + 6)));
+  const lineH = fontSize * 1.42;
+  const h = Math.ceil(lines.length * lineH + padY * 2 + extraSub);
+  node._w = w; node._h = h; node._lines = lines; node._fontSize = fontSize; node._lineH = lineH;
+}
+
+const GAP_X = 56;
+const GAP_Y = 14;
+
+function computeSubtreeHeight(node) {
+  measureNode(node);
+  const children = (!collapsedSet.has(node.id) && node.children) ? node.children : [];
+  if (children.length === 0) {
+    node._subH = node._h;
+    return node._subH;
+  }
+  let total = 0;
+  children.forEach((c, i) => {
+    total += computeSubtreeHeight(c);
+    if (i > 0) total += GAP_Y;
+  });
+  // Add extra breathing room between Level 1 phases
+  if (node._depth === 0) total += (children.length - 1) * 16;
+  node._subH = Math.max(node._h, total);
+  return node._subH;
+}
+
+function assignCoords(node, x, topY) {
+  node._x = x;
+  node._y = topY + (node._subH - node._h) / 2;
+  const children = (!collapsedSet.has(node.id) && node.children) ? node.children : [];
+  if (children.length === 0) return;
+
+  const extraPhaseGap = node._depth === 0 ? 16 : 0;
+  let totalChildH = children.reduce((acc, c) => acc + c._subH, 0) + (children.length - 1) * (GAP_Y + extraPhaseGap);
+  let curY = topY + (node._subH - totalChildH) / 2;
+  const childX = x + node._w + GAP_X;
+  children.forEach(c => {
+    assignCoords(c, childX, curY);
+    curY += c._subH + GAP_Y + extraPhaseGap;
+  });
+}
+
+// ============================================================================
+// SVG Renderer
+// ============================================================================
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent = null) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function render() {
+  computeSubtreeHeight(DATA);
+  assignCoords(DATA, 0, 0);
+
+  const scene = document.getElementById("scene");
+  scene.innerHTML = "";
+  const linksLayer = el("g", { id: "links-layer" }, scene);
+  const nodesLayer = el("g", { id: "nodes-layer" }, scene);
+
+  function drawNode(node) {
+    const children = (!collapsedSet.has(node.id) && node.children) ? node.children : [];
+    const sx = node._x + node._w;
+    const sy = node._y + node._h / 2;
+
+    children.forEach(c => {
+      const ex = c._x;
+      const ey = c._y + c._h / 2;
+      const mx = (sx + ex) / 2;
+      el("path", {
+        class: "link",
+        d: `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ey}, ${ex} ${ey}`,
+        stroke: c._color
+      }, linksLayer);
+      drawNode(c);
+    });
+
+    const isDark = document.documentElement.getAttribute("data-color-mode") === "dark";
+    const stepDone = node._depth === 2 && isStepDone(node.title);
+    const parentStep = node._depth > 2 ? parentMap.get(node.id) : null;
+    const isDimmed = onlyPending && (stepDone || (parentStep && parentStep._depth === 2 && isStepDone(parentStep.title)));
+
+    const g = el("g", {
+      class: `node-group${selectedId === node.id ? " selected" : ""}${matchedIds.has(node.id) ? " matched" : ""}${isDimmed ? " dimmed" : ""}`,
+      transform: `translate(${node._x}, ${node._y})`
+    }, nodesLayer);
+
+    // Style by depth / type (light & dark mode aware)
+    const d = node._depth;
+    let fill = isDark ? "#1E293B" : "#FFFFFF", stroke = node._color, strokeW = 1.6, textFill = isDark ? "#F1F5F9" : "#0F172A", rx = 10;
+    if (d === 0) {
+      fill = isDark ? "#0F172A" : "#1E293B"; stroke = isDark ? "#38BDF8" : "#0F172A"; strokeW = 2; textFill = "#FFFFFF"; rx = 14;
+    } else if (d === 1) {
+      fill = node._color; stroke = node._color; strokeW = 1.5; textFill = "#FFFFFF"; rx = 11;
+    } else if (node.isPrompt) {
+      fill = isDark ? "#2C2210" : "#FFFBEB"; stroke = "#F59E0B"; strokeW = 1.8; textFill = isDark ? "#FDE68A" : "#92400E"; rx = 9;
+    } else if (d === 2) {
+      fill = stepDone ? (isDark ? "#0B2922" : "#F0FDF4") : (isDark ? "#172033" : "#FFFFFF");
+      stroke = stepDone ? "#10B981" : node._color;
+      strokeW = stepDone ? 2 : 1.6;
+      textFill = isDark ? "#F1F5F9" : "#0F172A";
+      rx = 10;
+    } else {
+      fill = isDark ? "#111827" : "#F8FAFC"; stroke = isDark ? "#334155" : "#CBD5E1"; strokeW = 1.3; textFill = isDark ? "#CBD5E1" : "#334155"; rx = 8;
+    }
+
+    el("rect", {
+      class: "node-rect",
+      width: node._w, height: node._h, rx, ry: rx,
+      fill, stroke, "stroke-width": strokeW
+    }, g);
+
+    // Subtle left accent bar for Level 2 step cards
+    if (d === 2) {
+      el("rect", {
+        x: 0, y: 0, width: 5, height: node._h, rx: 3,
+        fill: stepDone ? "#10B981" : node._color
+      }, g);
+      if (stepDone) {
+        const badge = el("g", { transform: `translate(${node._w - 13}, 12)` }, g);
+        el("circle", { r: 8, fill: "#10B981" }, badge);
+        const bt = el("text", { fill: "#FFFFFF", "font-size": 10, "font-weight": "800", "text-anchor": "middle", "dominant-baseline": "central" }, badge);
+        bt.textContent = "✓";
+      }
+    }
+
+    const padX = d === 0 ? 20 : 14;
+    const padY = d === 0 ? 14 : 9;
+    const textEl = el("text", {
+      x: padX + (d === 2 ? 3 : 0),
+      y: padY + node._fontSize * 0.92,
+      fill: textFill,
+      "font-size": node._fontSize,
+      "font-weight": d <= 1 || node.isPrompt ? "700" : (d === 2 ? "600" : "500")
+    }, g);
+
+    node._lines.forEach((line, idx) => {
+      const tspan = el("tspan", {
+        x: padX + (d === 2 ? 3 : 0),
+        dy: idx === 0 ? 0 : node._lineH
+      }, textEl);
+      tspan.textContent = line;
+    });
+
+    if (d === 0 && node.subtitle) {
+      const sub = el("text", {
+        x: padX, y: node._h - 12,
+        fill: "#CBD5E1", "font-size": 11.5
+      }, g);
+      sub.textContent = node.subtitle;
+    } else if (d === 2 && node.tool) {
+      const sub = el("text", {
+        x: padX + 3, y: node._h - 8,
+        fill: node._color, "font-size": 11, "font-weight": "600"
+      }, g);
+      sub.textContent = "🛠 " + node.tool;
+    }
+
+    g.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      selectNode(node);
+    });
+
+    // Expand / Collapse Toggle Button
+    if (node.children && node.children.length > 0 && d > 0) {
+      const isCol = collapsedSet.has(node.id);
+      const tg = el("g", {
+        transform: `translate(${node._w + 10}, ${node._h / 2})`
+      }, g);
+      el("circle", {
+        class: "toggle-circle", r: 9.5,
+        stroke: node._color
+      }, tg);
+      const tt = el("text", {
+        class: "toggle-text", fill: node._color
+      }, tg);
+      tt.textContent = isCol ? `+${node.children.length}` : "−";
+      tg.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (collapsedSet.has(node.id)) collapsedSet.delete(node.id);
+        else collapsedSet.add(node.id);
+        render();
+      });
+    }
+  }
+
+  drawNode(DATA);
+  applyTransform();
+}
+
+function applyTransform() {
+  document.getElementById("scene").setAttribute("transform", `translate(${tx}, ${ty}) scale(${scale})`);
+  document.getElementById("zoomVal").textContent = Math.round(scale * 100) + "%";
+}
+
+function fitToScreen() {
+  const vp = document.getElementById("viewport");
+  const bbox = document.getElementById("scene").getBBox();
+  if (!bbox.width || !bbox.height) return;
+  const pad = 50;
+  const sx = (vp.clientWidth - pad * 2) / bbox.width;
+  const sy = (vp.clientHeight - pad * 2) / bbox.height;
+  scale = Math.max(0.32, Math.min(1.05, Math.min(sx, sy)));
+  tx = (vp.clientWidth - bbox.width * scale) / 2 - bbox.x * scale;
+  ty = (vp.clientHeight - bbox.height * scale) / 2 - bbox.y * scale;
+  applyTransform();
+}
+
+// ============================================================================
+// Detail Drawer
+// ============================================================================
+function getBreadcrumb(node) {
+  const path = [];
+  let cur = parentMap.get(node.id);
+  while (cur) {
+    path.unshift(cur.title);
+    cur = parentMap.get(cur.id);
+  }
+  return path.join("  ›  ") || "根节点";
+}
+
+function selectNode(node) {
+  selectedId = node.id;
+  render();
+  const drawer = document.getElementById("drawer");
+  document.getElementById("drawerCrumb").textContent = getBreadcrumb(node);
+  document.getElementById("drawerTitle").textContent = node.title;
+  const body = document.getElementById("drawerBody");
+  body.innerHTML = "";
+
+  // Step completion toggle button (for depth-2 step or its direct child)
+  let stepNodeForCheck = node._depth === 2 ? node : (parentMap.get(node.id) && parentMap.get(node.id)._depth === 2 ? parentMap.get(node.id) : null);
+  if (stepNodeForCheck && stepNodeForCheck.title !== "核心工具矩阵与分工总览") {
+    const doneBtn = document.createElement("button");
+    const refreshDoneBtn = () => {
+      const done = isStepDone(stepNodeForCheck.title);
+      doneBtn.className = "step-done-btn" + (done ? " is-done" : "");
+      doneBtn.textContent = done ? "✅ 本步已完成（点击取消打卡）" : "○ 标记本步已完成（同步至指南中心）";
+    };
+    refreshDoneBtn();
+    doneBtn.addEventListener("click", () => {
+      const nowDone = toggleStepDone(stepNodeForCheck.title);
+      refreshDoneBtn();
+      showToast(nowDone ? "✅ 已打卡完成本步！" : "已取消本步完成状态");
+    });
+    body.appendChild(doneBtn);
+  }
+
+  // Tool & URL pill
+  const tool = node.tool || (parentMap.get(node.id) && parentMap.get(node.id).tool);
+  const url = node.url || (parentMap.get(node.id) && parentMap.get(node.id).url);
+  if (tool || node.tag) {
+    const meta = document.createElement("div");
+    meta.className = "meta-row";
+    if (node.tag) meta.innerHTML += `<span class="pill">⏱ ${escapeHtml(node.tag)}</span>`;
+    if (tool) {
+      if (url) meta.innerHTML += `<a class="pill link-pill" href="${url}" target="_blank" rel="noopener">🛠 ${escapeHtml(tool)} ↗</a>`;
+      else meta.innerHTML += `<span class="pill">🛠 ${escapeHtml(tool)}</span>`;
+    }
+    body.appendChild(meta);
+  }
+
+  // Action instructions
+  const action = node.action || (node.isPrompt && parentMap.get(node.id) && parentMap.get(node.id).action);
+  if (action) {
+    const wrap = document.createElement("div");
+    wrap.innerHTML = `<div class="section-label">具体执行动作</div><div class="action-box">${escapeHtml(action)}</div>`;
+    body.appendChild(wrap);
+  }
+
+  // Prompt card (either directly on node or on its prompt child)
+  const promptNodes = [];
+  if (node.prompt) promptNodes.push(node);
+  else if (node.children) {
+    node.children.forEach(c => { if (c.prompt) promptNodes.push(c); });
+  }
+
+  promptNodes.forEach(pn => {
+    const card = document.createElement("div");
+    card.className = "prompt-card";
+    const title = pn.prompt_title || pn.title;
+    card.innerHTML = `
+      <div class="prompt-card-head">
+        <span>✨ ${escapeHtml(title)}</span>
+        <button class="copy-btn">📋 一键复制</button>
+      </div>
+      <div class="prompt-pre">${highlightPlaceholders(pn.prompt)}</div>
+    `;
+    card.querySelector(".copy-btn").addEventListener("click", () => copyText(pn.prompt));
+    body.appendChild(card);
+  });
+
+  // Child checklist overview if container node
+  if (!node.isPrompt && node.children && node.children.length > 0 && promptNodes.length === 0) {
+    const listWrap = document.createElement("div");
+    listWrap.innerHTML = `<div class="section-label">包含子项（点击跳转）</div>`;
+    node.children.forEach(ch => {
+      const btn = document.createElement("button");
+      btn.className = "btn";
+      btn.style.cssText = "width:100%; justify-content:flex-start; height:auto; padding:9px 12px; margin-bottom:7px; text-align:left; white-space:normal;";
+      btn.textContent = ch.title;
+      btn.addEventListener("click", () => {
+        collapsedSet.delete(node.id);
+        selectNode(ch);
+      });
+      listWrap.appendChild(btn);
+    });
+    body.appendChild(listWrap);
+  }
+
+  drawer.classList.add("open");
+}
+
+document.getElementById("drawerClose").addEventListener("click", () => {
+  document.getElementById("drawer").classList.remove("open");
+  selectedId = null;
+  render();
+});
+
+// ============================================================================
+// Pan & Zoom Interactions
+// ============================================================================
+const vp = document.getElementById("viewport");
+vp.addEventListener("mousedown", e => {
+  if (e.button !== 0) return;
+  isDragging = true; vp.classList.add("dragging");
+  startX = e.clientX - tx; startY = e.clientY - ty;
+});
+window.addEventListener("mousemove", e => {
+  if (!isDragging) return;
+  tx = e.clientX - startX; ty = e.clientY - startY;
+  applyTransform();
+});
+window.addEventListener("mouseup", () => {
+  isDragging = false; vp.classList.remove("dragging");
+});
+vp.addEventListener("wheel", e => {
+  e.preventDefault();
+  const rect = vp.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  const newScale = Math.max(0.25, Math.min(2.2, scale * factor));
+  tx = mx - (mx - tx) * (newScale / scale);
+  ty = my - (my - ty) * (newScale / scale);
+  scale = newScale;
+  applyTransform();
+}, { passive: false });
+
+document.getElementById("zoomIn").onclick = () => { scale = Math.min(2.2, scale * 1.15); applyTransform(); };
+document.getElementById("zoomOut").onclick = () => { scale = Math.max(0.25, scale * 0.85); applyTransform(); };
+document.getElementById("zoomReset").onclick = fitToScreen;
+document.getElementById("btnFit").onclick = fitToScreen;
+
+document.getElementById("btnExpandAll").onclick = () => {
+  collapsedSet.clear();
+  render();
+  setTimeout(fitToScreen, 30);
+};
+document.getElementById("btnCollapse2").onclick = () => {
+  collapsedSet.clear();
+  nodeIndex.forEach(n => { if (n._depth >= 2 && n.children && n.children.length) collapsedSet.add(n.id); });
+  render();
+  setTimeout(fitToScreen, 30);
+};
+
+// Search
+document.getElementById("searchInput").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase();
+  matchedIds.clear();
+  if (q) {
+    nodeIndex.forEach(n => {
+      const blob = [n.title, n.tool, n.action, n.prompt].filter(Boolean).join(" ").toLowerCase();
+      if (blob.includes(q)) {
+        matchedIds.add(n.id);
+        let p = parentMap.get(n.id);
+        while (p) { collapsedSet.delete(p.id); p = parentMap.get(p.id); }
+      }
+    });
+  }
+  render();
+});
+
+// ============================================================================
+// Playbook (All Prompts Cheatsheet) View
+// ============================================================================
+function buildPlaybook() {
+  const container = document.getElementById("playbookInner");
+  container.innerHTML = "";
+  DATA.children.forEach(phase => {
+    const card = document.createElement("div");
+    card.className = "pb-phase";
+    card.innerHTML = `<div class="pb-phase-title"><span class="pb-phase-bar" style="background:${phase.color}"></span>${escapeHtml(phase.title)}</div>`;
+    (phase.children || []).forEach(step => {
+      const item = document.createElement("div");
+      item.className = "pb-item";
+      const trackable = step.title && step.title !== "核心工具矩阵与分工总览";
+      const done = trackable && isStepDone(step.title);
+      const toolHtml = step.tool ? `<span class="pill">🛠 ${escapeHtml(step.tool)}</span>` : "";
+      item.innerHTML = `
+        <div class="pb-step-head">
+          <div class="pb-step-title-wrap">
+            ${trackable ? `<button class="pb-check${done ? " is-done" : ""}" title="标记本步完成">✓</button>` : ""}
+            <div class="pb-step-title">${escapeHtml(step.title)}</div>
+          </div>
+          ${toolHtml}
+        </div>
+        ${step.action ? `<div style="font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:10px;white-space:pre-wrap">${escapeHtml(step.action)}</div>` : ""}
+      `;
+      const chk = item.querySelector(".pb-check");
+      if (chk) {
+        chk.addEventListener("click", () => {
+          const nowDone = toggleStepDone(step.title);
+          showToast(nowDone ? "✅ 已打卡完成本步！" : "已取消本步完成状态");
+        });
+      }
+      const pChildren = (step.children || []).filter(c => c.prompt);
+      pChildren.forEach(pc => {
+        const pCard = document.createElement("div");
+        pCard.className = "prompt-card";
+        pCard.innerHTML = `
+          <div class="prompt-card-head">
+            <span>✨ ${escapeHtml(pc.prompt_title || pc.title)}</span>
+            <button class="copy-btn">📋 一键复制</button>
+          </div>
+          <div class="prompt-pre">${highlightPlaceholders(pc.prompt)}</div>
+        `;
+        pCard.querySelector(".copy-btn").addEventListener("click", () => copyText(pc.prompt));
+        item.appendChild(pCard);
+      });
+      card.appendChild(item);
+    });
+    container.appendChild(card);
+  });
+}
+buildPlaybook();
+
+const btnMap = document.getElementById("btnMapView");
+const btnPB = document.getElementById("btnPlaybookView");
+const pbView = document.getElementById("playbook-view");
+btnMap.onclick = () => {
+  pbView.classList.remove("show");
+  btnMap.classList.add("active"); btnPB.classList.remove("active");
+};
+btnPB.onclick = () => {
+  pbView.classList.add("show");
+  btnPB.classList.add("active"); btnMap.classList.remove("active");
+};
+
+// ============================================================================
+// Export SVG & Copy Markdown Outline
+// ============================================================================
+document.getElementById("btnExportSVG").onclick = () => {
+  const scene = document.getElementById("scene");
+  const bbox = scene.getBBox();
+  const pad = 40;
+  const svgOut = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(bbox.width + pad*2)}" height="${Math.ceil(bbox.height + pad*2)}" viewBox="${bbox.x - pad} ${bbox.y - pad} ${bbox.width + pad*2} ${bbox.height + pad*2}" style="background:#F8FAFC;font-family:-apple-system,PingFang SC,Microsoft YaHei,sans-serif">` +
+    `<style>.link{fill:none;stroke-width:2.2;stroke-linecap:round;opacity:.8}.toggle-circle{fill:#fff;stroke-width:1.8}.toggle-text{font-size:11px;font-weight:700;text-anchor:middle;dominant-baseline:central}</style>` +
+    scene.innerHTML + `</svg>`;
+  const blob = new Blob([svgOut], { type: "image/svg+xml;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "{{SVG_FILENAME}}";
+  a.click();
+  showToast("已导出高清 SVG 脑图文件！");
+};
+
+function toMarkdown(node, depth = 0) {
+  const prefix = depth === 0 ? "# " : depth === 1 ? "## " : depth === 2 ? "### " : "  ".repeat(depth - 3) + "- ";
+  let md = prefix + node.title + "\n";
+  if (node.tool) md += (depth >= 3 ? "  ".repeat(depth - 2) : "") + `- 工具：${node.tool}${node.url ? " (" + node.url + ")" : ""}\n`;
+  if (node.action) md += (depth >= 3 ? "  ".repeat(depth - 2) : "") + `- 动作：${node.action}\n`;
+  if (node.prompt) md += "\n```text\n" + node.prompt + "\n```\n\n";
+  (node.children || []).forEach(c => { md += toMarkdown(c, depth + 1); });
+  return md;
+}
+document.getElementById("btnCopyMD").onclick = () => {
+  copyText(toMarkdown(DATA), "完整 Markdown 大纲（含全部提示词）已复制，可直接导入 XMind / 幕布！");
+};
+
+// Keyboard shortcuts
+document.addEventListener("keydown", e => {
+  if ((e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) && document.activeElement.tagName !== "INPUT") {
+    e.preventDefault();
+    document.getElementById("searchInput").focus();
+  } else if (e.key === "Escape") {
+    document.getElementById("drawer").classList.remove("open");
+    selectedId = null;
+    render();
+  }
+});
+
+// Initial render
+updateProgressPill();
+render();
+setTimeout(fitToScreen, 40);
+window.addEventListener("resize", () => setTimeout(fitToScreen, 60));
+</script>
+</body>
+</html>

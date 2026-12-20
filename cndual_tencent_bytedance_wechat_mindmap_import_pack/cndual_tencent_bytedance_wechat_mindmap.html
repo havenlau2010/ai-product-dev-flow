@@ -3,18 +3,54 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>腾讯 Buddy One × 字节火山 Pro 国产双雄 · 微信公众号 AI 图文终极执行脑图</title>
+<title>腾讯 Buddy One × 字节火山 Pro 国产双雄 · 微信公众号 AI 图文终极执行脑图（2026 版）</title>
 <style>
   :root {
     --bg: #F8FAFC;
     --surface: #FFFFFF;
+    --surface-2: #F1F5F9;
+    --topbar-bg: rgba(255,255,255,0.95);
+    --grid-dot: #CBD5E1;
     --border: #E2E8F0;
     --text: #0F172A;
+    --text-2: #334155;
     --muted: #64748B;
     --primary: #E11D48;
     --prompt-bg: #FFFBEB;
-    --prompt-border: #F59E0B;
+    --prompt-head-bg: #FEF3C7;
+    --prompt-head-text: #92400E;
+    --prompt-border: #FCD34D;
+    --placeholder-bg: #FDE68A;
+    --placeholder-text: #92400E;
+    --pill-bg: #EFF6FF;
+    --pill-text: #1D4ED8;
+    --done-bg: #ECFDF5;
+    --done-text: #059669;
+    --done-bd: #6EE7B7;
     --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+  [data-color-mode="dark"] {
+    --bg: #0B1120;
+    --surface: #111827;
+    --surface-2: #1E293B;
+    --topbar-bg: rgba(17, 24, 39, 0.94);
+    --grid-dot: #334155;
+    --border: #263244;
+    --text: #F1F5F9;
+    --text-2: #CBD5E1;
+    --muted: #94A3B8;
+    --prompt-bg: #231C0F;
+    --prompt-head-bg: #362812;
+    --prompt-head-text: #FDE68A;
+    --prompt-border: #854D0E;
+    --placeholder-bg: #713F12;
+    --placeholder-text: #FEF08A;
+    --pill-bg: #1E293B;
+    --pill-text: #93C5FD;
+    --done-bg: #064E3B;
+    --done-text: #6EE7B7;
+    --done-bd: #059669;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -26,7 +62,7 @@
   /* Top Toolbar */
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; height: 58px;
-    background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);
+    background: var(--topbar-bg); backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 18px; z-index: 50; gap: 12px;
@@ -45,31 +81,33 @@
     position: relative; display: flex; align-items: center;
   }
   .search-box input {
-    width: 170px; height: 32px; padding: 0 10px 0 28px;
+    width: 165px; height: 32px; padding: 0 10px 0 28px;
     border: 1px solid var(--border); border-radius: 8px;
-    font-size: 12.5px; outline: none; background: #F1F5F9; transition: all .15s;
+    font-size: 12.5px; outline: none; background: var(--surface-2); color: var(--text); transition: all .15s;
   }
-  .search-box input:focus { background: #fff; border-color: var(--primary); width: 210px; }
+  .search-box input:focus { background: var(--surface); border-color: var(--primary); width: 205px; }
   .search-icon { position: absolute; left: 9px; font-size: 12px; color: var(--muted); pointer-events: none; }
 
   .btn {
     height: 32px; padding: 0 10px; border-radius: 8px;
-    border: 1px solid var(--border); background: #fff; color: var(--text);
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
     font-size: 12.5px; font-weight: 500; cursor: pointer; text-decoration: none;
     display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
-    transition: all .15s;
+    transition: all .15s; font-family: inherit;
   }
-  .btn:hover { background: #F1F5F9; border-color: #CBD5E1; }
+  .btn:hover { background: var(--surface-2); border-color: var(--muted); }
   .btn.active { background: #FFF1F2; color: var(--primary); border-color: #FDA4AF; }
+  [data-color-mode="dark"] .btn.active { background: rgba(59, 130, 246, 0.18); color: #93C5FD; border-color: #3B82F6; }
   .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
   .btn.primary:hover { background: #BE123C; }
+  .btn.done-pill { background: var(--done-bg); color: var(--done-text); border-color: var(--done-bd); font-weight: 700; }
   .divider { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
 
   /* Mindmap Viewport */
   #viewport {
     position: fixed; top: 58px; left: 0; right: 0; bottom: 0;
     overflow: hidden; cursor: grab;
-    background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
     background-size: 24px 24px;
   }
   #viewport.dragging { cursor: grabbing; }
@@ -77,7 +115,8 @@
 
   /* SVG Node Styles */
   .link { fill: none; stroke-width: 2.2; stroke-linecap: round; opacity: 0.78; transition: opacity .2s; }
-  .node-group { cursor: pointer; }
+  .node-group { cursor: pointer; transition: opacity .2s; }
+  .node-group.dimmed { opacity: 0.34; }
   .node-rect {
     transition: filter .15s, stroke-width .15s;
   }
@@ -92,7 +131,7 @@
     stroke: #EF4444 !important; stroke-width: 2.8 !important;
   }
   .toggle-circle {
-    fill: #fff; stroke-width: 1.8; cursor: pointer;
+    fill: var(--surface); stroke-width: 1.8; cursor: pointer;
     transition: transform .15s;
   }
   .toggle-text {
@@ -103,7 +142,7 @@
   /* Bottom Zoom Pill */
   .zoom-pill {
     position: fixed; left: 18px; bottom: 18px; z-index: 40;
-    background: rgba(255,255,255,0.95); border: 1px solid var(--border);
+    background: var(--topbar-bg); border: 1px solid var(--border);
     border-radius: 10px; box-shadow: var(--shadow);
     display: flex; align-items: center; padding: 4px; gap: 2px;
   }
@@ -111,12 +150,12 @@
     width: 30px; height: 28px; border: none; background: transparent;
     border-radius: 6px; cursor: pointer; font-size: 14px; color: var(--text);
   }
-  .zoom-pill button:hover { background: #F1F5F9; }
+  .zoom-pill button:hover { background: var(--surface-2); }
   .zoom-val { font-size: 12px; color: var(--muted); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
 
   .hint-bar {
     position: fixed; left: 165px; bottom: 22px; z-index: 30;
-    font-size: 12px; color: var(--muted); background: rgba(255,255,255,0.85);
+    font-size: 12px; color: var(--muted); background: var(--topbar-bg);
     padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
   }
 
@@ -124,7 +163,7 @@
   .drawer {
     position: fixed; top: 58px; right: 0; bottom: 0; width: 420px; max-width: 92vw;
     background: var(--surface); border-left: 1px solid var(--border);
-    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.08);
+    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.14);
     transform: translateX(100%); transition: transform .22s cubic-bezier(.2,.8,.2,1);
     z-index: 45; display: flex; flex-direction: column;
   }
@@ -137,49 +176,61 @@
   .drawer-title { font-size: 16px; font-weight: 700; line-height: 1.4; }
   .drawer-close {
     width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
-    background: #fff; cursor: pointer; font-size: 16px; color: var(--muted); flex-shrink: 0;
+    background: var(--surface-2); cursor: pointer; font-size: 16px; color: var(--muted); flex-shrink: 0;
   }
-  .drawer-close:hover { background: #F1F5F9; color: var(--text); }
+  .drawer-close:hover { background: var(--border); color: var(--text); }
   .drawer-body { padding: 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+
+  .step-done-btn {
+    width: 100%; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+    border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text);
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all .15s; font-family: inherit;
+  }
+  .step-done-btn:hover { border-color: var(--done-text); }
+  .step-done-btn.is-done {
+    background: var(--done-bg); border-color: var(--done-bd); color: var(--done-text);
+  }
 
   .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .pill {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    background: #EFF6FF; color: #1D4ED8; text-decoration: none;
+    background: var(--pill-bg); color: var(--pill-text); text-decoration: none;
   }
-  .pill.link-pill:hover { background: #DBEAFE; }
+  .pill.link-pill:hover { filter: brightness(0.95); }
 
   .section-label {
     font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase;
     letter-spacing: 0.4px; margin-bottom: 6px;
   }
   .action-box {
-    background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px 14px; font-size: 13.5px; line-height: 1.65; color: #334155;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 13.5px; line-height: 1.65; color: var(--text-2);
+    white-space: pre-wrap;
   }
   .prompt-card {
-    background: var(--prompt-bg); border: 1.5px solid #FCD34D; border-radius: 12px;
+    background: var(--prompt-bg); border: 1.5px solid var(--prompt-border); border-radius: 12px;
     overflow: hidden;
   }
   .prompt-card-head {
-    background: #FEF3C7; padding: 9px 14px;
+    background: var(--prompt-head-bg); padding: 9px 14px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    border-bottom: 1px solid #FDE68A;
+    border-bottom: 1px solid var(--prompt-border);
   }
-  .prompt-card-head span { font-size: 13px; font-weight: 700; color: #92400E; }
+  .prompt-card-head span { font-size: 13px; font-weight: 700; color: var(--prompt-head-text); }
   .copy-btn {
     background: #D97706; color: #fff; border: none; border-radius: 7px;
     padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
-    transition: background .15s;
+    transition: background .15s; flex-shrink: 0;
   }
   .copy-btn:hover { background: #B45309; }
   .prompt-pre {
-    padding: 14px; font-size: 13px; line-height: 1.72; color: #1E293B;
+    padding: 14px; font-size: 13px; line-height: 1.72; color: var(--text);
     white-space: pre-wrap; word-break: break-word; font-family: inherit;
   }
   .placeholder {
-    background: #FDE68A; color: #92400E; padding: 1px 4px; border-radius: 4px; font-weight: 600;
+    background: var(--placeholder-bg); color: var(--placeholder-text); padding: 1px 4px; border-radius: 4px; font-weight: 600;
   }
 
   /* All Prompts Playbook View */
@@ -191,13 +242,23 @@
   #playbook-view.show { display: block; }
   .playbook-inner { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
   .pb-phase {
-    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
     padding: 20px 22px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
   }
   .pb-phase-title {
     font-size: 17px; font-weight: 800; margin-bottom: 14px;
     display: flex; align-items: center; gap: 10px;
   }
+  .pb-check {
+    width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--border);
+    background: var(--surface-2); color: transparent; font-size: 12px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all .15s;
+  }
+  .pb-check.is-done {
+    background: var(--done-text); border-color: var(--done-text); color: #fff;
+  }
+  .pb-step-title-wrap { display: flex; align-items: center; gap: 9px; }
   .pb-phase-bar { width: 5px; height: 20px; border-radius: 4px; }
   .pb-item { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
   .pb-item:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
@@ -223,25 +284,27 @@
 
 <header class="topbar">
   <div class="brand">
-    <a class="btn" href="../index.html" title="返回 AI 产品开发指南中心">← 指南中心</a>
+    <a class="btn" id="backPortalLink" href="../index.html" title="返回 AI 产品开发指南中心">← 指南中心</a>
     <div class="brand-dot"></div>
     <h1>🔥 腾讯 Buddy One × 字节火山 Pro · 公众号图文执行脑图</h1>
-    <span>8 大分支 · 13 组提示词/模板 · 负责人重构版</span>
+    <span>8 大分支 · 13 组提示词/模板 · 2026 最新版</span>
   </div>
   <div class="controls">
     <div class="search-box">
       <span class="search-icon">🔍</span>
-      <input id="searchInput" type="text" placeholder="搜索步骤/工具/提示词..." />
+      <input id="searchInput" type="text" placeholder="搜索步骤/提示词 (/)..." />
     </div>
-    <button class="btn active" id="btnMapView">🧠 脑图视图</button>
-    <button class="btn" id="btnPlaybookView">📋 提示词速查表</button>
+    <button class="btn done-pill" id="btnProgressFilter" title="点击切换：高亮未完成步骤">✅ 0/0</button>
+    <button class="btn active" id="btnMapView">🧠 脑图</button>
+    <button class="btn" id="btnPlaybookView">📋 速查表</button>
     <div class="divider hide-sm"></div>
-    <button class="btn hide-sm" id="btnExpandAll">展开全部</button>
-    <button class="btn hide-sm" id="btnCollapse2">仅看主干</button>
-    <button class="btn hide-sm" id="btnFit">适应屏幕</button>
+    <button class="btn hide-sm" id="btnExpandAll">展开</button>
+    <button class="btn hide-sm" id="btnCollapse2">主干</button>
+    <button class="btn hide-sm" id="btnFit">适配</button>
     <div class="divider hide-sm"></div>
-    <button class="btn" id="btnExportSVG">导出 SVG</button>
-    <button class="btn primary" id="btnCopyMD">复制 Markdown</button>
+    <button class="btn hide-sm" id="btnExportSVG">SVG</button>
+    <button class="btn primary" id="btnCopyMD">复制 MD</button>
+    <button class="btn" id="btnThemeToggle" title="切换暗色/浅色主题">🌙</button>
   </div>
 </header>
 
@@ -277,7 +340,104 @@
 <div class="toast" id="toast">已复制到剪贴板</div>
 
 <script>
-const DATA = {"id": "root", "title": "腾讯 Buddy One × 字节火山 Pro｜微信公众号图文发布终极实战手册（国产双雄重构版）", "subtitle": "8 大分支 + 13 组可复制提示词/模板 + 全流程示范与急救包", "color": "#1E293B", "children": [{"id": "phase-0", "title": "文档导读：腾讯 Buddy One × 字节火山 Pro 国产双雄互补矩阵", "color": "#7C3AED", "tag": "工具全景", "children": [{"id": "p0-1", "title": "1. 各环节“只用单项冠军”调度总表（绝不硬用弱项）", "tool": "WorkBuddy Code 5.0 (Buddy One)", "url": "https://www.workbuddy.ai", "action": "创作环节：唯一首选冠军产品（所属订阅）；微信域选题查重：腾讯元宝（混元 + DeepSeek）（腾讯生态）；公域情绪热榜雷达：豆包（联网搜索）（字节生态）", "children": [{"id": "p0-1-b1", "title": "创作环节：唯一首选冠军产品（所属订阅）"}, {"id": "p0-1-b2", "title": "微信域选题查重：腾讯元宝（混元 + DeepSeek）（腾讯生态）"}, {"id": "p0-1-b3", "title": "公域情绪热榜雷达：豆包（联网搜索）（字节生态）"}, {"id": "p0-1-b4", "title": "语音采访榨真故事：豆包 App 实时语音 / 飞书妙记（字节生态）"}, {"id": "p0-1-b5", "title": "个人文风库 & 文末吸粉：ima 知识库（ima.copilot）（腾讯生态）"}]}, {"id": "p0-2", "title": "2. 跨厂零损耗接力协议（3 条铁律）", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "统一 Markdown 中间件：从第 1 阶段立项到第 4 阶段排版，所有文字只以纯 Markdown（# 标题、- 列表、> 金句块）在腾讯与…；本地建一个总控工作目录：在电脑建一个英文目录（如 wechat-dual-studio/），里面只放 3 个东西：check_ai_taste.…；35 分钟快评极速流（日更赶稿版）：遇到突发热点来不及走完整 8 步时，只走 3 棒接力：腾讯元宝 3 分钟搜公众号盲区 ➔ 豆包语音 5 分钟", "children": [{"id": "p0-2-b1", "title": "统一 Markdown 中间件：从第 1 阶段立项到第 4 阶段排版，所有文字只以纯 Markdown（# 标题、- 列表、> 金句块）在腾讯与…"}, {"id": "p0-2-b2", "title": "本地建一个总控工作目录：在电脑建一个英文目录（如 wechat-dual-studio/），里面只放 3 个东西：check_ai_taste.…"}, {"id": "p0-2-b3", "title": "35 分钟快评极速流（日更赶稿版）：遇到突发热点来不及走完整 8 步时，只走 3 棒接力：腾讯元宝 3 分钟搜公众号盲区 ➔ 豆包语音 5 分钟…"}]}]}, {"id": "phase-1", "title": "第 0 阶段：零海外网络极速基建与「双域资产库」搭建（一次性 15 分钟）", "color": "#4F46E5", "tag": "一次性 15 分钟", "children": [{"id": "p1-1", "title": "0.1 腾讯 Buddy One 侧 3 项必配基建", "tool": "WorkBuddy Code 5.0 (Buddy One)", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】ima 知识库（混元 T1 / DeepSeek-R1）｜【开关】必开：个人知识库挂载、公开知识库二维码分享；必关：全网泛搜干扰｜【参数】导入 5~10 篇历史原创代表作（单库聚焦 1 个垂直号文风，避免混杂多种体裁）｜【省钱替代】免费版 ima 个人库日常存取已够用\n【模型】CodeBuddy / WorkBuddy Code｜【开关】必开：Code Agent 模式、本地终端执行权限；必关：无须开启外部联网插件｜【参数】绑定纯英文工作目录 wechat-dual-studio/；默认模型自动路由即可｜【省钱替代】轻量脚本与 HTML 生成切快模型档省 Buddy 额度", "children": [{"id": "p1-1-cfg1", "title": "⚙️ 模型配置｜ima 知识库（混元 T1 / DeepSeek-R1）（导入 5~10 篇历史原创代表作（单库聚焦 1 个垂直号文风，避免混…）", "action": "模型：ima 知识库（混元 T1 / DeepSeek-R1）\n开关：必开：个人知识库挂载、公开知识库二维码分享；必关：全网泛搜干扰\n参数：导入 5~10 篇历史原创代表作（单库聚焦 1 个垂直号文风，避免混杂多种体裁）\n省钱替代：免费版 ima 个人库日常存取已够用"}, {"id": "p1-1-cfg2", "title": "⚙️ 模型配置｜CodeBuddy / WorkBuddy Code（绑定纯英文工作目录 wechat-dual-studio/；默认模型…）", "action": "模型：CodeBuddy / WorkBuddy Code\n开关：必开：Code Agent 模式、本地终端执行权限；必关：无须开启外部联网插件\n参数：绑定纯英文工作目录 wechat-dual-studio/；默认模型自动路由即可\n省钱替代：轻量脚本与 HTML 生成切快模型档省 Buddy 额度"}, {"id": "p1-1-b1", "title": "建「个人历史爆文原味库」（ima 知识库）：微信扫码登录 https://ima.qq.com 及手机「ima 知识库」小程序，新建知识库《我的…"}, {"id": "p1-1-b2", "title": "建「公众号共享资料库」（私域涨粉钩子）：新建公开知识库《读者专属工具包与实战资料库》，提前放好 3 份高价值清单/提示词 PDF，生成「公开分享…"}, {"id": "p1-1-b3", "title": "登录 CodeBuddy / WorkBuddy Code：安装并微信扫码登录，验证 Buddy One 会员额度生效，打开你的 wechat-…"}]}, {"id": "p1-2", "title": "0.2 字节火山 Pro 侧 3 项必配基建", "tool": "飞书多维表格 AI", "url": "https://www.feishu.cn", "action": "⚙️ 模型与参数设置：\n【模型】火山方舟 Pro（Doubao-1.5-Pro）｜【开关】必开：月度消费硬封顶（¥20）+ 短信预警；必关：无上限自动续费｜【参数】预设推理参数：temperature=0.3~0.4，top_p=0.85，max_tokens=900｜【省钱替代】日常轻量改稿优先走豆包网页端免费额度\n【模型】飞书多维表格 AI 字段｜【开关】必开：AI 字段自动填充与触发条件；必关：全表每次手动重算（防重复耗额度）｜【参数】触发条件设为「新增选题或填入 72h 数据时触发」，输出限定简短分类标签｜【省钱替代】普通文本列手动筛选，仅对高潜选题启用 AI 字段", "children": [{"id": "p1-2-cfg1", "title": "⚙️ 模型配置｜火山方舟 Pro（Doubao-1.5-Pro）（预设推理参数：temperature=0.3~0.4，top_p=0…）", "action": "模型：火山方舟 Pro（Doubao-1.5-Pro）\n开关：必开：月度消费硬封顶（¥20）+ 短信预警；必关：无上限自动续费\n参数：预设推理参数：temperature=0.3~0.4，top_p=0.85，max_tokens=900\n省钱替代：日常轻量改稿优先走豆包网页端免费额度"}, {"id": "p1-2-cfg2", "title": "⚙️ 模型配置｜飞书多维表格 AI 字段（触发条件设为「新增选题或填入 72h 数据时触发」，输出限定简短分类…）", "action": "模型：飞书多维表格 AI 字段\n开关：必开：AI 字段自动填充与触发条件；必关：全表每次手动重算（防重复耗额度）\n参数：触发条件设为「新增选题或填入 72h 数据时触发」，输出限定简短分类标签\n省钱替代：普通文本列手动筛选，仅对高潜选题启用 AI 字段"}, {"id": "p1-2-b1", "title": "搭「飞书多维表格 AI 选题与复盘看板」：打开 https://www.feishu.cn 新建多维表格《公众号双雄创作流水线》，设好字段：选题…"}, {"id": "p1-2-b2", "title": "收藏即梦 AI + 豆包 + 扣子 Pro：分别用同一字节账号登录 https://jimeng.jianying.com、https://ww…"}, {"id": "p1-2-b3", "title": "火山方舟 Pro 费用熔断保护（若接入扣子自动质检或批量改写）：登录 https://www.volcengine.com → 火山方舟 → 费…"}]}, {"id": "p1-3", "title": "0.3 永久写入两家系统的「反 AI 味宪法」（ima + 豆包同步固化）", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "⚙️ 模型与参数设置：\n【模型】ima 笔记规则 + 豆包常用设定｜【开关】必开：ima 知识库上下文记忆、豆包个人偏好/常用指令；必关：过长多轮历史闲聊混用｜【参数】宪法字数控制在 350 字内（高权重指令密度），避免冗长规则被长对话稀释｜【省钱替代】两端均为免费基础配置项，零额外配额消耗", "children": [{"id": "p1-3-cfg1", "title": "⚙️ 模型配置｜ima 笔记规则 + 豆包常用设定（宪法字数控制在 350 字内（高权重指令密度），避免冗长规则被长对话…）", "action": "模型：ima 笔记规则 + 豆包常用设定\n开关：必开：ima 知识库上下文记忆、豆包个人偏好/常用指令；必关：过长多轮历史闲聊混用\n参数：宪法字数控制在 350 字内（高权重指令密度），避免冗长规则被长对话稀释\n省钱替代：两端均为免费基础配置项，零额外配额消耗"}, {"id": "p1-3-p1", "title": "✨ 提示词 0.1｜国产双雄通用「反 AI 味文风宪法」（存入 ima 笔记规则 & 豆包常用设定）", "isPrompt": true, "prompt_title": "提示词 0.1｜国产双雄通用「反 AI 味文风宪法」（存入 ima 笔记规则 & 豆包常用设定）", "prompt": "✨ 提示词 0.1｜国产双雄通用「反 AI 味文风宪法」（存入 ima 笔记规则 & 豆包常用设定）\n\n请把以下规则设为我公众号写作的永久铁律，后续所有改稿、扩写与标题生成必须无条件遵守：\n1. 【禁用词黑名单】严禁出现：总而言之、综上所述、值得注意的是、显而易见、赋能、抓手、闭环、底层逻辑、降维打击、破局、重塑、颠覆性、毋庸置疑、在这个瞬息万变的时代、归根结底、是一把双刃剑。\n2. 【禁用句式】严禁滥用「不是……而是……」「不仅……更……」排比，整篇文章此类转折最多出现 1 次；正文严禁出现中文破折号「——」（如需停顿改用逗号或括号）。\n3. 【移动端节奏】单段绝不超过 3 行（手机屏幕约 90~120 字），每写 2 个观点段落必须插入 1 个具体时间/金额/报错/对话细节，禁止空泛鸡汤升华。\n4. 【人称与态度】用第一人称「我」和读者对话，像跟朋友在咖啡馆复盘踩坑，允许保留小缺点和真实犹豫，绝不装腔作势当人生导师。", "tool": "ima 知识库", "url": "https://ima.qq.com"}]}, {"id": "p1-4", "title": "✅ 第 0 阶段验收标准", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "ima 个人文风库已导入至少 5 篇旧文、公开涨粉知识库二维码已生成；飞书多维表格已建表；CodeBuddy 已打开本地工作目录。"}]}, {"id": "phase-2", "title": "阶段 1：双域热点穿透选题与爆款标题包（元宝 × 豆包）", "color": "#2563EB", "tag": "元宝 × 豆包", "children": [{"id": "p2-1", "title": "1.1 腾讯元宝穿透微信公众号存量库找“信息差盲区”", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "⚙️ 模型与参数设置：\n【模型】腾讯元宝（DeepSeek-R1 / 混元 T1）｜【开关】必开：联网搜索（穿透公众号存量全文库）、深度思考；必关：纯离线闲聊模式｜【参数】思考深度：高（用于同题归纳与盲区反推）；等效 temperature=0.3（重事实归因、禁编造案例）｜【省钱替代】快速扫热点时切 混元 TurboS + 联网搜索（响应更快）\n\n打开 腾讯元宝（https://yuanbao.tencent.com），点亮输入框下方的 「联网搜索」 与 「深度思考（DeepSeek-R1）」，先扫清公众号站内同行已经写烂的角度：", "children": [{"id": "p2-1-cfg1", "title": "⚙️ 模型配置｜腾讯元宝（DeepSeek-R1 / 混元 T1）（思考深度：高（用于同题归纳与盲区反推）；等效 temperature…）", "action": "模型：腾讯元宝（DeepSeek-R1 / 混元 T1）\n开关：必开：联网搜索（穿透公众号存量全文库）、深度思考；必关：纯离线闲聊模式\n参数：思考深度：高（用于同题归纳与盲区反推）；等效 temperature=0.3（重事实归因、禁编造案例）\n省钱替代：快速扫热点时切 混元 TurboS + 联网搜索（响应更快）"}, {"id": "p2-1-p1", "title": "✨ 提示词 1.1｜公众号存量同题拆解与盲区雷达（发给腾讯元宝）", "isPrompt": true, "prompt_title": "提示词 1.1｜公众号存量同题拆解与盲区雷达（发给腾讯元宝）", "prompt": "✨ 提示词 1.1｜公众号存量同题拆解与盲区雷达（发给腾讯元宝）\n\n我想写一篇面向【目标读者，如：个人公众号创作者 / 副业个体户】的实操文章，大方向是：【填写方向，例如：同时订阅腾讯 Buddy One 和字节火山 Pro，如何组合做出高阅读公众号图文】。\n请你重点检索微信公众号近 60 天的存量文章和微信搜一搜高频问题，输出 3 份清单：\n1. 【已被写烂的同质化角度 Top 3】：列出同行都在反复抄的观点，我坚决避开。\n2. 【评论区真实高频痛点 Top 3】：大家看完教程后依然卡住、吐槽最多但没人讲透的实操细节。\n3. 【3 个反常识切入角度】：每个角度用「痛点钩子 + 反直觉结论 + 预期实操证据」一句话概括。", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com"}]}, {"id": "p2-2", "title": "1.2 豆包扫描抖音 / 小红书公域情绪词，合成 4 组高点击标题", "tool": "豆包 (网页 + App 实时语音)", "url": "https://www.doubao.com", "action": "⚙️ 模型与参数设置：\n【模型】豆包（标准对话档 / Doubao-1.5-Pro）｜【开关】必开：联网搜索（抓抖音/小红书实时热词）；必关：重度长思考（防标题写得过于学术呆板）｜【参数】思考深度：关闭/轻度；等效 temperature=0.75~0.85，top_p=0.9（释放网感与口语张力）｜【省钱替代】豆包网页/App 默认免费对话档即可无限次刷标题\n\n将元宝找出的最佳切入点丢给 豆包（开启联网搜索），融合公域短视频/图文平台的强情绪词汇，把“干巴巴的教程名”升级为“忍不住点开的微信标题”：", "children": [{"id": "p2-2-cfg1", "title": "⚙️ 模型配置｜豆包（标准对话档 / Doubao-1.5-Pro）（思考深度：关闭/轻度；等效 temperature=0.75~0.8…）", "action": "模型：豆包（标准对话档 / Doubao-1.5-Pro）\n开关：必开：联网搜索（抓抖音/小红书实时热词）；必关：重度长思考（防标题写得过于学术呆板）\n参数：思考深度：关闭/轻度；等效 temperature=0.75~0.85，top_p=0.9（释放网感与口语张力）\n省钱替代：豆包网页/App 默认免费对话档即可无限次刷标题"}, {"id": "p2-2-p1", "title": "✨ 提示词 1.2｜融合公域网感的公众号 4 维度标题工坊（发给豆包）", "isPrompt": true, "prompt_title": "提示词 1.2｜融合公域网感的公众号 4 维度标题工坊（发给豆包）", "prompt": "✨ 提示词 1.2｜融合公域网感的公众号 4 维度标题工坊（发给豆包）\n\n我确定了本期公众号选题核心结论：【粘贴元宝选定的反常识切入角度】。\n请结合抖音、小红书近期真实高赞爆款的口语表达习惯，帮我生成 4 组共 12 个公众号标题（每条严格控制在 16~26 个汉字，禁止标题党欺骗、禁止“震惊/必看”等低质词）：\n- 第 1 组（真实踩坑反差型）：先露丑/先赔时间，再给解法；\n- 第 2 组（具体数字效率型）：带具体耗时、成本或步骤数；\n- 第 3 组（直接利他拿来就用型）：突出读完能直接拷走的提示词/模板；\n- 第 4 组（情绪共鸣对话型）：像朋友发微信吐槽的一句大实话。\n最后请给出你最推荐的 Top 2 主标题，并说明在微信订阅号折叠列表里的前 12 字抓眼点。", "tool": "豆包 (网页 + App 实时语音)", "url": "https://www.doubao.com"}]}, {"id": "p2-3", "title": "📌 阶段一示范成品：立项卡与锁定主标题", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "避开的烂大街角度：泛泛对比腾讯元宝和豆包哪个更聪明。；锁定的反常识盲区：只用一家 AI 写公众号一定会陷入「同门自审盲区」（越改越像机器），而海外会员又搜不到微信生态且生图中文乱码；国内双会员按“主…；锁定主标题：只订腾讯和字节双会员：我把公众号写稿压到 1 小时，AI 味清零的 5 步接力（25 字，前 12 字「只订腾讯和字节双会员」直击目…", "children": [{"id": "p2-3-b1", "title": "避开的烂大街角度：泛泛对比腾讯元宝和豆包哪个更聪明。"}, {"id": "p2-3-b2", "title": "锁定的反常识盲区：只用一家 AI 写公众号一定会陷入「同门自审盲区」（越改越像机器），而海外会员又搜不到微信生态且生图中文乱码；国内双会员按“主…"}, {"id": "p2-3-b3", "title": "锁定主标题：只订腾讯和字节双会员：我把公众号写稿压到 1 小时，AI 味清零的 5 步接力（25 字，前 12 字「只订腾讯和字节双会员」直击目…"}, {"id": "p2-3-b4", "title": "同步动作：将该选题录入飞书多维表格，状态标记为「撰写中」。"}]}]}, {"id": "phase-3", "title": "阶段 2：5 分钟实时语音榨真故事 × 历史旧文锁结构（豆包语音 × ima）", "color": "#0D9488", "tag": "豆包语音 × ima", "children": [{"id": "p3-1", "title": "2.1 豆包 App 实时语音「记者 5 连追问」采风", "tool": "飞书多维表格 / 妙记", "url": "https://www.feishu.cn", "action": "⚙️ 模型与参数设置：\n【模型】豆包实时语音（端到端语音大模型）｜【开关】必开：允许随时打断对话、通话记录自动转文字；必关：联网搜索（防止它打断你去查资料）｜【参数】单次追问轮次控制 5 轮（约 5 分钟）；语气设为自然口语，保留原始停顿与吐槽原词｜【省钱替代】电脑端可改用 飞书妙记 录音转写，免费额度充裕\n\n打开手机 豆包 App，点击底部的 「语音通话 / 实时语音」（或者在电脑边干活边开 飞书妙记 录音），直接把下面这段话念给它听（或先在对话框发文字再切语音）：", "children": [{"id": "p3-1-cfg1", "title": "⚙️ 模型配置｜豆包实时语音（端到端语音大模型）（单次追问轮次控制 5 轮（约 5 分钟）；语气设为自然口语，保留原始…）", "action": "模型：豆包实时语音（端到端语音大模型）\n开关：必开：允许随时打断对话、通话记录自动转文字；必关：联网搜索（防止它打断你去查资料）\n参数：单次追问轮次控制 5 轮（约 5 分钟）；语气设为自然口语，保留原始停顿与吐槽原词\n省钱替代：电脑端可改用 飞书妙记 录音转写，免费额度充裕"}, {"id": "p3-1-p1", "title": "✨ 提示词 2.1｜豆包实时语音「毒舌记者 5 连追问」采风指令（发给豆包 App）", "isPrompt": true, "prompt_title": "提示词 2.1｜豆包实时语音「毒舌记者 5 连追问」采风指令（发给豆包 App）", "prompt": "✨ 提示词 2.1｜豆包实时语音「毒舌记者 5 连追问」采风指令（发给豆包 App）\n\n接下来 5 分钟请你扮演一位专栏采访记者，我要口述今天公众号文章的真实经历，主题是【粘贴主标题】。\n规则如下：\n1. 不要一次性抛 5 个问题，每次只问我 1 个非常具体的细节问题（比如具体哪个时间点卡住了、当时界面报了什么错、删掉哪一步之后省了多少分钟）。\n2. 如果我回答得太虚、太官方，立刻打断我追问一个具体场景或数字。\n3. 问满 5 轮后，自动把我刚才口述的全部干货整理成一份保留我原本口语语气和吐槽金句的《原始素材逐字稿》，绝不要擅自改写成书面公文体。\n准备好了请直接向我提第 1 个问题！", "tool": "豆包 (网页 + App 实时语音)", "url": "https://www.doubao.com"}]}, {"id": "p3-2", "title": "2.2 丢进 ima 知识库，挂载你的历史旧文生成“原味骨架大纲”", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "⚙️ 模型与参数设置：\n【模型】ima 知识库（DeepSeek-R1 / 混元 T1）｜【开关】必开：勾选「基于当前知识库回答」、深度思考；必关：全网搜索（防止泛化稀释你的个人文风）｜【参数】思考深度：高（用于结构节奏拆解与埋点规划）；等效 temperature=0.35，严格锁死知识库参考权重｜【省钱替代】熟悉框架后可切 ima 混元标准档 快速出骨架\n\n把豆包语音生成的《原始素材逐字稿》复制到 ima 知识库（https://ima.qq.com），打开你的《我的公众号原味文风库》，勾选 「基于当前知识库回答」，发送下方提示词：", "children": [{"id": "p3-2-cfg1", "title": "⚙️ 模型配置｜ima 知识库（DeepSeek-R1 / 混元 T1）（思考深度：高（用于结构节奏拆解与埋点规划）；等效 temperatu…）", "action": "模型：ima 知识库（DeepSeek-R1 / 混元 T1）\n开关：必开：勾选「基于当前知识库回答」、深度思考；必关：全网搜索（防止泛化稀释你的个人文风）\n参数：思考深度：高（用于结构节奏拆解与埋点规划）；等效 temperature=0.35，严格锁死知识库参考权重\n省钱替代：熟悉框架后可切 ima 混元标准档 快速出骨架"}, {"id": "p3-2-p1", "title": "✨ 提示词 2.2｜挂载个人历史文风的黄金节奏大纲（发给 ima 知识库）", "isPrompt": true, "prompt_title": "提示词 2.2｜挂载个人历史文风的黄金节奏大纲（发给 ima 知识库）", "prompt": "✨ 提示词 2.2｜挂载个人历史文风的黄金节奏大纲（发给 ima 知识库）\n\n请严格学习本知识库里我历史代表作的段落节奏、过渡语习惯和自嘲分寸，结合下面这份我刚刚语音口述的《原始素材逐字稿》，帮我搭一份约 2200~2600 字的公众号文章大纲。\n硬性结构要求：\n1. 【黄金开头 150 字】：直接从一个具体尴尬场景或反常识数字切入，禁止任何宏观背景铺垫。\n2. 【3~4 个核心模块】：每个模块必须写明「小标题 + 读者痛点 + 我口述里的哪段真事放这里 + 这一段给读者的可复用干货」。\n3. 【配图与互动埋点】：提前标出哪 2 处适合放即梦信息图、哪 1 处适合塞 CodeBuddy 做的「点击翻面 SVG 知识卡」。\n4. 【克制结尾】：不喊口号，留 1 个自然引导读者去文末扫码领《ima 共享资料库》或投腾讯问卷的钩子。\n\n【我的原始素材逐字稿】：\n【粘贴上一步的豆包口述逐字稿】", "tool": "ima 知识库", "url": "https://ima.qq.com"}]}]}, {"id": "phase-4", "title": "阶段 3：国产异构红蓝对抗去 AI 化 + 本地量化质检单测（元宝/ima × 豆包 × CodeBuddy）", "color": "#DC2626", "tag": "元宝/ima × 豆", "children": [{"id": "p4-1", "title": "3.1 蓝军分段起草：逻辑严密零跑偏（ima / 腾讯元宝）", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "⚙️ 模型与参数设置：\n【模型】ima 笔记模式 / 腾讯元宝（混元 T1）｜【开关】必开：ima 勾选「基于当前知识库回答」；必关：联网搜索（防擅自引入未核实的外部二手案例）｜【参数】单次分段生成上限 1000~1200 字；等效 temperature=0.55~0.65，兼顾逻辑严密与故事还原度｜【省钱替代】腾讯元宝 混元标准档（关重思考，出稿流畅且更快）\n\n确认大纲后，在 ima 笔记模式 或 腾讯元宝 中按模块分段生成初稿（每次只生成 1~2 个小节，避免长文本降智）：", "children": [{"id": "p4-1-cfg1", "title": "⚙️ 模型配置｜ima 笔记模式 / 腾讯元宝（混元 T1）（单次分段生成上限 1000~1200 字；等效 temperatur…）", "action": "模型：ima 笔记模式 / 腾讯元宝（混元 T1）\n开关：必开：ima 勾选「基于当前知识库回答」；必关：联网搜索（防擅自引入未核实的外部二手案例）\n参数：单次分段生成上限 1000~1200 字；等效 temperature=0.55~0.65，兼顾逻辑严密与故事还原度\n省钱替代：腾讯元宝 混元标准档（关重思考，出稿流畅且更快）"}, {"id": "p4-1-p1", "title": "✨ 提示词 3.1｜蓝军分段起草指令（发给 ima / 腾讯元宝）", "isPrompt": true, "prompt_title": "提示词 3.1｜蓝军分段起草指令（发给 ima / 腾讯元宝）", "prompt": "✨ 提示词 3.1｜蓝军分段起草指令（发给 ima / 腾讯元宝）\n\n请严格按照刚才定稿的大纲，先撰写【开头 + 第 1、2 模块】（约 1200 字）。\n强约束：\n1. 必须 100% 保留我《原始素材逐字稿》里提到的具体踩坑细节、工具按钮名和真实数字，不得自行捏造案例。\n2. 严格执行《反 AI 味文风宪法》：禁用破折号「——」、禁用“综上所述/赋能/抓手/底层逻辑”、单段不超过 110 字。\n3. 直接输出纯 Markdown 格式，小标题用 `##` 和 `###`，金句或踩坑提醒用 `>` 引用块标出。", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com"}]}, {"id": "p4-2", "title": "3.2 红军异构换脑：专杀 DeepSeek/混元「总结感与排比腔」（豆包）", "tool": "火山方舟 (Volcengine Ark)", "url": "https://www.volcengine.com", "action": "⚙️ 模型与参数设置：\n【模型】豆包（常规对话模型，新建纯净会话）｜【开关】必开：新建无历史污染对话；必关：深度思考（防改回说教报告腔）、联网搜索｜【参数】思考深度：关闭；等效 temperature=0.7~0.8，top_p=0.9（专攻口语化换血与短段拆解）｜【省钱替代】豆包网页端免费档即可完成；批处理可用火山方舟 Doubao-1.5-Pro（temp=0.4）\n\n把腾讯系写完的完整初稿，跨厂复制进字节豆包新对话，启动异构毒舌主编模式：", "children": [{"id": "p4-2-cfg1", "title": "⚙️ 模型配置｜豆包（常规对话模型，新建纯净会话）（思考深度：关闭；等效 temperature=0.7~0.8，top…）", "action": "模型：豆包（常规对话模型，新建纯净会话）\n开关：必开：新建无历史污染对话；必关：深度思考（防改回说教报告腔）、联网搜索\n参数：思考深度：关闭；等效 temperature=0.7~0.8，top_p=0.9（专攻口语化换血与短段拆解）\n省钱替代：豆包网页端免费档即可完成；批处理可用火山方舟 Doubao-1.5-Pro（temp=0.4）"}, {"id": "p4-2-p1", "title": "✨ 提示词 3.2｜红军异构“去 GPT/DeepSeek 机器腔”外科改写（发给豆包）", "isPrompt": true, "prompt_title": "提示词 3.2｜红军异构“去 GPT/DeepSeek 机器腔”外科改写（发给豆包）", "prompt": "✨ 提示词 3.2｜红军异构“去 GPT/DeepSeek 机器腔”外科改写（发给豆包）\n\n下面是一篇由另一家大模型协助起草的公众号初稿，它最大的毛病是逻辑虽然对，但带有一股挥之不去的「结构化报告味、排比总结腔和微弱爹味」。\n请你作为百万粉公众号毒舌主编，只做“语言换血”而不删减任何真实操作步骤和数据：\n1. 【砍掉 AI 标志句式】：把所有「不是 A，而是 B」「不仅……更……」「第一/第二/第三」机械总分句，改写成自然推进的因果短句或大白话口语。\n2. 【删掉空洞过渡与鸡汤】：每段结尾凡是“这让我们意识到/归根结底/在 AI 时代”这类升华废话，直接整句删掉，干脆利落收尾。\n3. 【拉高手机阅读呼吸感】：把所有超过 120 字的厚重段落拆成短段，并在关键干货处用加粗标出视觉锚点（每屏最多 2 处加粗，绝不花哨）。\n4. 【输出两件东西】：先列出你帮我揪出的「Top 5 最重 AI 味原句对比表」，再输出完整的纯 Markdown 改写定稿。\n\n【待换血初稿】：\n【粘贴腾讯元宝/ima 生成的完整初稿】", "tool": "豆包 (网页 + App 实时语音)", "url": "https://www.doubao.com"}]}, {"id": "p4-3", "title": "3.3 CodeBuddy 本地 Python 量化质检单测（零容忍硬过关）", "tool": "WorkBuddy Code 5.0 (Buddy One)", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】CodeBuddy / WorkBuddy Code（Code Agent 模式）｜【开关】必开：本地终端执行权限、文件读写权限；必关：联网搜索｜【参数】零幻觉脚本执行模式（temperature≈0.1~0.2）；硬指标阈值：违禁词 =0、破折号 =0、单段上限 130 字｜【省钱替代】建好 check_ai_taste.py 后，后续直接本地终端运行 python，0 Token 消耗\n\n不要凭肉眼感觉“差不多没 AI 味了”！把豆包改写后的文本保存为 wechat-dual-studio/draft.md，在 CodeBuddy IDE / WorkBuddy Code 终端直接让它创建并运行下面这套量化质检脚本——直到脚本输出 ✅ 全部 4 项硬指标归零通过 才允许进入排版！", "children": [{"id": "p4-3-cfg1", "title": "⚙️ 模型配置｜CodeBuddy / WorkBuddy Code（Cod…（零幻觉脚本执行模式（temperature≈0.1~0.2）；硬指标…）", "action": "模型：CodeBuddy / WorkBuddy Code（Code Agent 模式）\n开关：必开：本地终端执行权限、文件读写权限；必关：联网搜索\n参数：零幻觉脚本执行模式（temperature≈0.1~0.2）；硬指标阈值：违禁词 =0、破折号 =0、单段上限 130 字\n省钱替代：建好 check_ai_taste.py 后，后续直接本地终端运行 python，0 Token 消耗"}, {"id": "p4-3-p1", "title": "✨ 3.3 CodeBuddy 本地 Python 量化质检单测（零容忍硬过关） · 可复制模板", "isPrompt": true, "prompt_title": "3.3 CodeBuddy 本地 Python 量化质检单测（零容忍硬过关） · 可复制模板", "prompt": "# 🛠️ 脚本 3.3｜CodeBuddy 本地去 AI 味硬指标量化质检脚本 (check_ai_taste.py)\n# 用法：在 CodeBuddy 终端运行 python check_ai_taste.py draft.md\nimport re\nimport sys\nfrom pathlib import Path\n\nBANNED_WORDS = [\n    \"总而言之\", \"综上所述\", \"值得注意的是\", \"显而易见\", \"毋庸置疑\",\n    \"赋能\", \"抓手\", \"底层逻辑\", \"降维打击\", \"颠覆性\", \"归根结底\",\n    \"双刃剑\", \"瞬息万变\", \"不可否认\", \"换句话说\", \"综上所述\",\n]\nAI_PATTERNS = [\n    (r\"不是[^，。！？\\n]{2,20}而是\", \"「不是…而是…」套话句式\"),\n    (r\"不仅[^，。！？\\n]{2,20}更\", \"「不仅…更…」排比句式\"),\n    (r\"——\", \"中文破折号（AI 高频痕迹）\"),\n]\n\ndef audit(md_path: str) -> int:\n    text = Path(md_path).read_text(encoding=\"utf-8\")\n    # 剔除代码块后再检查正文\n    body = re.sub(r\"```[\\s\\S]*?```\", \"\", text)\n    issues = []\n\n    for w in BANNED_WORDS:\n        cnt = body.count(w)\n        if cnt:\n            issues.append(f\"[违禁词] 「{w}」出现 {cnt} 次\")\n\n    for pat, label in AI_PATTERNS:\n        hits = re.findall(pat, body)\n        if hits:\n            issues.append(f\"[机器句式/标点] {label} 出现 {len(hits)} 次 -> 示例: {hits[:2]}\")\n\n    long_paras = []\n    for idx, line in enumerate(body.splitlines(), 1):\n        s = line.strip()\n        if not s or s.startswith((\"#\", \">\", \"-\", \"*\", \"|\", \"!\")):\n            continue\n        if len(s) > 130:\n            long_paras.append((idx, len(s), s[:28]))\n    for idx, length, head in long_paras:\n        issues.append(f\"[超长压迫段] 第 {idx} 行共 {length} 字 (>130字): {head}...\")\n\n    if not issues:\n        print(\"✅ 质检满分通过！违禁词=0、机器破折号/排比=0、超长手机段落=0，可进入视觉与排版阶段！\")\n        return 0\n    print(f\"❌ 检出 {len(issues)} 处 AI 痕迹或手机阅读痛点，请立刻定向修复：\")\n    for item in issues:\n        print(\"  -\", item)\n    return 1\n\nif __name__ == \"__main__\":\n    target = sys.argv[1] if len(sys.argv) > 1 else \"draft.md\"\n    sys.exit(audit(target))", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn"}]}, {"id": "p4-4", "title": "3.4 腾讯文档 AI 划词微创打磨（保真收尾）", "tool": "腾讯文档 AI", "url": "https://docs.qq.com", "action": "⚙️ 模型与参数设置：\n【模型】腾讯文档 AI（划词改写引擎）｜【开关】必开：仅选中单句触发局部浮窗改写；必关：全文一键润色（防破坏已过单测的节奏）｜【参数】改写风格选「更自然口语 / 精简」；单次框选 ≤ 2 句（约 60 字内），保真微创｜【省钱替代】腾讯文档基础划词改写已含在生态权益内，免额外调用大模型\n\n如果脚本只剩最后 2~3 处细微句子需要润色，把 draft.md 粘进 腾讯文档（https://docs.qq.com），只用鼠标框选那一句点浮窗 「AI 改写 → 更自然口语」，绝不整段重写误伤已经通过的好句子。", "children": [{"id": "p4-4-cfg1", "title": "⚙️ 模型配置｜腾讯文档 AI（划词改写引擎）（改写风格选「更自然口语 / 精简」；单次框选 ≤ 2 句（约 60 …）", "action": "模型：腾讯文档 AI（划词改写引擎）\n开关：必开：仅选中单句触发局部浮窗改写；必关：全文一键润色（防破坏已过单测的节奏）\n参数：改写风格选「更自然口语 / 精简」；单次框选 ≤ 2 句（约 60 字内），保真微创\n省钱替代：腾讯文档基础划词改写已含在生态权益内，免额外调用大模型"}]}]}, {"id": "phase-5", "title": "阶段 4：中文商业海报天花板 × 微信原生零 JS 交互排版（即梦 × CodeBuddy × 扣子）", "color": "#EA580C", "tag": "即梦 × CodeB", "children": [{"id": "p5-1", "title": "4.1 即梦 AI（Seedream）零乱码直出 900×383 爆款中文封面", "tool": "即梦 AI (Seedream)", "url": "https://jimeng.jianying.com", "action": "⚙️ 模型与参数设置：\n【模型】即梦 AI（Seedream 旗舰生图档）｜【开关】必开：高清画质（4K）、中文排版精准渲染；必关：杂乱艺术滤镜与多余装饰水印｜【参数】画幅比例：21:9（或自定义 2.35:1 适配 900×383）；核心主标题锁死正中央 1:1 安全区；单次生成 4 张择优｜【省钱替代】试构图阶段先用 2K 标准分辨率 抽卡，定版后再点「高清放大至 4K」省积分\n\n这是国产双雄相对海外会员的绝对降维打击环节：即梦 Seedream 原生支持高审美汉字大字排版，无需 PS 叠字！注意公众号首图有两个尺寸陷阱：信息流显示 2.35:1（900×383），转发好友卡片会居中裁成 1:1（383×383），所以提示词必须锁死「主标题集中在画布正中央安全区内」：", "children": [{"id": "p5-1-cfg1", "title": "⚙️ 模型配置｜即梦 AI（Seedream 旗舰生图档）（画幅比例：21:9（或自定义 2.35:1 适配 900×383）；…）", "action": "模型：即梦 AI（Seedream 旗舰生图档）\n开关：必开：高清画质（4K）、中文排版精准渲染；必关：杂乱艺术滤镜与多余装饰水印\n参数：画幅比例：21:9（或自定义 2.35:1 适配 900×383）；核心主标题锁死正中央 1:1 安全区；单次生成 4 张择优\n省钱替代：试构图阶段先用 2K 标准分辨率 抽卡，定版后再点「高清放大至 4K」省积分"}, {"id": "p5-1-p1", "title": "✨ 提示词 4.1｜即梦 AI 原生中文大字 900×383 公众号封面（发给即梦 Seedream，比例选 21:9 或自定义 2.35:1）", "isPrompt": true, "prompt_title": "提示词 4.1｜即梦 AI 原生中文大字 900×383 公众号封面（发给即梦 Seedream，比例选 21:9 或自定义 2.35:1）", "prompt": "✨ 提示词 4.1｜即梦 AI 原生中文大字 900×383 公众号封面（发给即梦 Seedream，比例选 21:9 或自定义 2.35:1）\n\n商业杂志编辑风公众号宽屏封面海报，极简高对比视觉。\n画布背景：深墨蓝与暖米白撞色几何留白，右侧点缀 subtle 科技光效与抽象流程图线条。\n核心文字排版（严格置于画布正中央 1:1 居中安全区内，左右两侧留出足够边距防止微信转发裁切）：\n主标题超大号粗黑体白字（带微妙深色投影）：「国产双 AI 封神」\n副标题醒目暖橙色胶囊标签黑字：「1 小时日更 · 零 AI 味」\n要求：所有汉字笔画清晰锐利无错别字，禁止额外英文乱码和多余水印，整体呈现一线科技自媒体高级感，超清 4K。", "tool": "即梦 AI (Seedream)", "url": "https://jimeng.jianying.com"}]}, {"id": "p5-2", "title": "4.2 正文配图防裂图铁律（即梦信息图 + 公众号后台原生图床）", "tool": "腾讯文档 AI", "url": "https://docs.qq.com", "action": "⚙️ 模型与参数设置：\n【模型】即梦 AI（Seedream 信息图模式）｜【开关】必开：参考图风格锁定（统一深蓝+暖橙+米白）、本地原图下载；必关：透明底 PNG（防微信夜间模式隐身）｜【参数】画幅比例：16:9（横版架构图）或 1:1（对比卡片）；分辨率 2K/4K 实底背景｜【省钱替代】简单概念配图可直接用 公众号编辑器自带原生 AI 配图，免积分且直入微信图床", "children": [{"id": "p5-2-cfg1", "title": "⚙️ 模型配置｜即梦 AI（Seedream 信息图模式）（画幅比例：16:9（横版架构图）或 1:1（对比卡片）；分辨率 2K…）", "action": "模型：即梦 AI（Seedream 信息图模式）\n开关：必开：参考图风格锁定（统一深蓝+暖橙+米白）、本地原图下载；必关：透明底 PNG（防微信夜间模式隐身）\n参数：画幅比例：16:9（横版架构图）或 1:1（对比卡片）；分辨率 2K/4K 实底背景\n省钱替代：简单概念配图可直接用 公众号编辑器自带原生 AI 配图，免积分且直入微信图床"}, {"id": "p5-2-b1", "title": "架构图 / 对比卡片：用即梦 AI 按 16:9 生成 2 张统一配色（深蓝+暖橙+米白）的中文极简插画或概念图。"}, {"id": "p5-2-b2", "title": "防裂图红线：所有本地生成图一律直接从电脑上传至微信公众平台素材库，或直接调用公众号编辑器自带的「原生 AI 配图」，严禁从飞书、腾讯文档或第三方…"}]}, {"id": "p5-3", "title": "4.3 CodeBuddy 一键生成「微信白名单内联排版器 + 点击翻面 SVG 交互卡」", "tool": "WorkBuddy Code 5.0 (Buddy One)", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】CodeBuddy / WorkBuddy Code（Code Agent 模式）｜【开关】必开：单文件离线 HTML 输出、纯内联 style=\"...\" 约束；必关：任何 <script> / onclick 与海外 CDN｜【参数】低温度精确代码模式（temperature≈0.2）；SVG 强制纯 SMIL <animate begin=\"click\" fill=\"freeze\"/>｜【省钱替代】首次建好 wechat_formatter.html 后，日常排版离线双击本地运行，0 配额消耗\n\n不需要每年花几百块买第三方微信排版 VIP！直接让 CodeBuddy IDE / WorkBuddy Code 在你本地目录生成微信专属视觉组件。下面是一套实测 100% 符合微信公众平台白名单、零 JavaScript、手机端手指一点立刻翻面切换答案的原生 SVG 交互卡片模板，直接让 CodeBuddy 替你替换成每期文章的金句/避坑对比： 如何把纯 Markdown 零成本转为微信富文本？ 在 CodeBuddy 中运行下面一句", "children": [{"id": "p5-3-cfg1", "title": "⚙️ 模型配置｜CodeBuddy / WorkBuddy Code（Cod…（低温度精确代码模式（temperature≈0.2）；SVG 强制纯…）", "action": "模型：CodeBuddy / WorkBuddy Code（Code Agent 模式）\n开关：必开：单文件离线 HTML 输出、纯内联 style=\"...\" 约束；必关：任何 <script> / onclick 与海外 CDN\n参数：低温度精确代码模式（temperature≈0.2）；SVG 强制纯 SMIL <animate begin=\"click\" fill=\"freeze\"/>\n省钱替代：首次建好 wechat_formatter.html 后，日常排版离线双击本地运行，0 配额消耗"}, {"id": "p5-3-p1", "title": "✨ 4.3 CodeBuddy 一键生成「微信白名单内联排版器 + 点击翻面 SVG 交互卡」 · 可复制模板", "isPrompt": true, "prompt_title": "4.3 CodeBuddy 一键生成「微信白名单内联排版器 + 点击翻面 SVG 交互卡」 · 可复制模板", "prompt": "<!-- 🛠️ 模板 4.2｜微信原生白名单零 JS「点击翻面」SVG 交互知识卡（交由 CodeBuddy 按期替换文案） -->\n<section style=\"margin: 22px 0; text-align: center;\">\n  <svg viewBox=\"0 0 680 230\" width=\"100%\" style=\"display:block; border-radius:14px; overflow:hidden; box-shadow:0 8px 24px rgba(15,23,42,0.08);\" xmlns=\"http://www.w3.org/2000/svg\">\n    <!-- 正面：痛点问题卡（点击后透明度淡出切换） -->\n    <g id=\"frontCard\" opacity=\"1\">\n      <rect width=\"680\" height=\"230\" rx=\"14\" fill=\"#0F172A\"/>\n      <rect x=\"28\" y=\"26\" width=\"170\" height=\"30\" rx=\"15\" fill=\"#E11D48\"/>\n      <text x=\"113\" y=\"46\" fill=\"#FFFFFF\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">👆 点此卡片翻转看真相<\/text>\n      <text x=\"340\" y=\"112\" fill=\"#FFFFFF\" font-size=\"25\" font-weight=\"bold\" text-anchor=\"middle\">为什么单用一家 AI 改稿越改越油？<\/text>\n      <text x=\"340\" y=\"154\" fill=\"#94A3B8\" font-size=\"16\" text-anchor=\"middle\">提示：同源模型有相同注意力盲区（轻触卡片揭晓双雄解法）<\/text>\n      <animate attributeName=\"opacity\" from=\"1\" to=\"0\" dur=\"0.35s\" begin=\"click\" fill=\"freeze\"/>\n    <\/g>\n    <!-- 背面：双雄破局解法卡（初始隐藏，点击正面后淡入） -->\n    <g id=\"backCard\" opacity=\"0\" pointer-events=\"none\">\n      <rect width=\"680\" height=\"230\" rx=\"14\" fill=\"#FFF1F2\" stroke=\"#FDA4AF\" stroke-width=\"2\"/>\n      <rect x=\"28\" y=\"24\" width=\"166\" height=\"30\" rx=\"15\" fill=\"#059669\"/>\n      <text x=\"111\" y=\"44\" fill=\"#FFFFFF\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">✅ 国产双雄异构解法<\/text>\n      <text x=\"340\" y=\"106\" fill=\"#0F172A\" font-size=\"22\" font-weight=\"bold\" text-anchor=\"middle\">元宝/ima 起草 ➔ 豆包换脑 ➔ Python 禁词归 0<\/text>\n      <text x=\"340\" y=\"148\" fill=\"#475569\" font-size=\"16\" text-anchor=\"middle\">再用即梦直出 900×383 中文大字封面 + CodeBuddy 零 JS 排版<\/text>\n      <text x=\"340\" y=\"186\" fill=\"#E11D48\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">（全程国内直连免梯子，单篇耗时压至 1 小时内）<\/text>\n      <animate attributeName=\"opacity\" from=\"0\" to=\"1\" dur=\"0.35s\" begin=\"frontCard.click\" fill=\"freeze\"/>\n    <\/g>\n  <\/svg>\n<\/section>", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn"}, {"id": "p5-3-p2", "title": "✨ 提示词 4.3｜让 CodeBuddy 生成专属离线微信内联排版工坊（发给 CodeBuddy IDE）", "isPrompt": true, "prompt_title": "提示词 4.3｜让 CodeBuddy 生成专属离线微信内联排版工坊（发给 CodeBuddy IDE）", "prompt": "✨ 提示词 4.3｜让 CodeBuddy 生成专属离线微信内联排版工坊（发给 CodeBuddy IDE）\n\n请在当前目录生成一个单文件 `wechat_formatter.html`（离线双击打开，不依赖任何海外 CDN）：\n1. 左侧为 Markdown 输入框，右侧为 375px 手机仿真实时预览区；\n2. 视觉风格设定为「高端科技财经号」：正文 15px、`#1E293B` 深灰字、行高 1.78、字间距 0.5px、二级标题带 `#E11D48` 中国红左侧竖条、`>` 引用块带暖灰浅底，所有样式全部编译为纯内联 `style=\"...\"` 属性（不写 `<style>` 标签，确保粘贴进微信公众号后台 100% 保留样式）；\n3. 顶部提供「一键复制微信富文本（使用 ClipboardItem text/html）」和「插入点击翻面 SVG 模板」两个按钮。", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn"}]}, {"id": "p5-4", "title": "4.4 进阶自动化：扣子 Pro（Coze）工作流一键推送公众号草稿箱", "tool": "扣子 (Coze) 工作流", "url": "https://www.coze.cn", "action": "⚙️ 模型与参数设置：\n【模型】扣子 Pro（Coze 工作流 + 火山方舟 Doubao-1.5-Pro）｜【开关】必开：微信公众平台 IP 白名单、uploadimg 素材上传节点与草稿箱插件；必关：高温度自由改写｜【参数】LLM 终检节点参数：temperature=0.2~0.3，top_p=0.85，max_tokens=900；火山方舟月度 ¥20 硬封顶｜【省钱替代】非日更账号直接用 4.3 本地排版器 Ctrl+V 贴后台，免建扣子工作流\n\n如果你是高频日更号，可以在 扣子 Pro（https://www.coze.cn） 搭一条 3 节点自动流： [输入 Markdown 与封面图] ➔ [火山方舟 Doubao-1.5-Pro 错别字/敏感词终检节点] ➔ [微信公众号官方插件：上传草稿箱]", "children": [{"id": "p5-4-cfg1", "title": "⚙️ 模型配置｜扣子 Pro（Coze 工作流 + 火山方舟 Doubao-…（LLM 终检节点参数：temperature=0.2~0.3，top…）", "action": "模型：扣子 Pro（Coze 工作流 + 火山方舟 Doubao-1.5-Pro）\n开关：必开：微信公众平台 IP 白名单、uploadimg 素材上传节点与草稿箱插件；必关：高温度自由改写\n参数：LLM 终检节点参数：temperature=0.2~0.3，top_p=0.85，max_tokens=900；火山方舟月度 ¥20 硬封顶\n省钱替代：非日更账号直接用 4.3 本地排版器 Ctrl+V 贴后台，免建扣子工作流"}, {"id": "p5-4-b1", "title": "避坑提醒：在微信公众平台「设置与开发 → 基本配置」中拿到 AppID 与 AppSecret 后，务必把扣子插件说明页提供的出口 IP 加入微…"}]}]}, {"id": "phase-6", "title": "阶段 5：真机双模验收、私域锁粉与一稿四吃复盘（全链路闭环）", "color": "#059669", "tag": "全链路闭环", "children": [{"id": "p6-1", "title": "5.1 手机微信真机「浅色 + 深色模式」强制 3 分钟验收", "tool": "即梦 AI (Seedream)", "url": "https://jimeng.jianying.com", "action": "群发前绝不只在电脑屏幕看！在微信公众平台点击 「预览」 发送到自己手机微信，逐项打勾：", "children": [{"id": "p6-1-b1", "title": "转发卡片裁切检查：在手机上点预览文章右上角转发给自己「文件传输助手」，看 1:1 小方图里的即梦封面大字有没有被左右切掉半个字。"}, {"id": "p6-1-b2", "title": "微信深色模式验收：手机系统切到「深色模式」重新打开文章——检查内联文字颜色不要写死纯黑 #000000（改用 #1E293B 或 #333333…"}, {"id": "p6-1-b3", "title": "SVG 点击翻面实测：手指真机轻点卡片，确认丝滑翻转且字号不挤出屏幕。"}]}, {"id": "p6-2", "title": "5.2 文末「ima 共享知识库 + 腾讯问卷」双钩子涨粉与选题收割", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "⚙️ 模型与参数设置：\n【模型】ima 公开共享知识库｜【开关】必开：公开只读分享链接与二维码；必关：允许陌生访客随意编辑删除文档｜【参数】置顶 3 份高价值提示词/脚本清单作为私域转化钩子｜【省钱替代】ima 免费公开共享库即可长期承载涨粉\n【模型】腾讯问卷 AI（AI 一键建问卷）｜【开关】必开：微信原生小程序卡片嵌入、防重复提交；必关：强制收集手机号等高门槛字段｜【参数】题目数量严格控在 3 题（2 单选 + 1 选填留言），5 秒完答率最高｜【省钱替代】腾讯问卷免费基础版即自带 AI 生题与统计看板\n\n在文章末尾紧跟一段自然引导，形成“读完 → 领资料关注 → 投票定下期”闭环：", "children": [{"id": "p6-2-cfg1", "title": "⚙️ 模型配置｜ima 公开共享知识库（置顶 3 份高价值提示词/脚本清单作为私域转化钩子）", "action": "模型：ima 公开共享知识库\n开关：必开：公开只读分享链接与二维码；必关：允许陌生访客随意编辑删除文档\n参数：置顶 3 份高价值提示词/脚本清单作为私域转化钩子\n省钱替代：ima 免费公开共享库即可长期承载涨粉"}, {"id": "p6-2-cfg2", "title": "⚙️ 模型配置｜腾讯问卷 AI（AI 一键建问卷）（题目数量严格控在 3 题（2 单选 + 1 选填留言），5 秒完答率…）", "action": "模型：腾讯问卷 AI（AI 一键建问卷）\n开关：必开：微信原生小程序卡片嵌入、防重复提交；必关：强制收集手机号等高门槛字段\n参数：题目数量严格控在 3 题（2 单选 + 1 选填留言），5 秒完答率最高\n省钱替代：腾讯问卷免费基础版即自带 AI 生题与统计看板"}, {"id": "p6-2-b1", "title": "私域资料钩子：贴出第 0 阶段准备好的 ima 公开共享知识库二维码（例如「扫码免费进我的《AI 实战提示词共享库》，本文全部提示词与 Pyth…"}, {"id": "p6-2-b2", "title": "下期选题投票：用 腾讯问卷 AI（https://wj.qq.com）30 秒生成 3 题极简投票，以微信原生小程序卡片直接插在文末，读者不跳出…"}]}, {"id": "p6-3", "title": "5.3 72 小时数据复盘（飞书多维表格 AI）+ 一稿四吃全网分发（豆包）", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "⚙️ 模型与参数设置：\n【模型】豆包（标准对话档，一稿四吃裂变）｜【开关】必开：按平台结构化分块输出；必关：深度思考（保持短视频与小红书强口语节奏）｜【参数】等效 temperature=0.7~0.8，top_p=0.9；严格限制小绿书 ≤ 280 字、视频号口播 ≈ 240 字｜【省钱替代】豆包网页/App 免费档即可直接完成四平台改写\n【模型】飞书多维表格 AI 字段 / 腾讯元宝（DeepSeek-R1）｜【开关】必开：元宝深度思考（用于漏斗数据归因）；必关：无数据主观猜测｜【参数】思考深度：高（等效 temperature=0.25~0.35）；聚焦打开率/完读率/分享率三层漏斗定位短板｜【省钱替代】单篇轻量复盘直接用 腾讯元宝免费档，多篇沉淀再入飞书 AI 字段\n\n发文 72 小时后，把公众号后台的阅读完成率、分享率、划线金句和读者留言粘贴进 飞书多维表格，让 AI 字段自动归纳爆点与流失点；再把定稿喂给 豆包，1 分钟实现一稿四吃（微信小绿书、小红书图文、视频号 60 秒口播、朋友圈引流短评）：", "children": [{"id": "p6-3-cfg1", "title": "⚙️ 模型配置｜豆包（标准对话档，一稿四吃裂变）（等效 temperature=0.7~0.8，top_p=0.9；严…）", "action": "模型：豆包（标准对话档，一稿四吃裂变）\n开关：必开：按平台结构化分块输出；必关：深度思考（保持短视频与小红书强口语节奏）\n参数：等效 temperature=0.7~0.8，top_p=0.9；严格限制小绿书 ≤ 280 字、视频号口播 ≈ 240 字\n省钱替代：豆包网页/App 免费档即可直接完成四平台改写"}, {"id": "p6-3-cfg2", "title": "⚙️ 模型配置｜飞书多维表格 AI 字段 / 腾讯元宝（DeepSeek-R…（思考深度：高（等效 temperature=0.25~0.35）；聚…）", "action": "模型：飞书多维表格 AI 字段 / 腾讯元宝（DeepSeek-R1）\n开关：必开：元宝深度思考（用于漏斗数据归因）；必关：无数据主观猜测\n参数：思考深度：高（等效 temperature=0.25~0.35）；聚焦打开率/完读率/分享率三层漏斗定位短板\n省钱替代：单篇轻量复盘直接用 腾讯元宝免费档，多篇沉淀再入飞书 AI 字段"}, {"id": "p6-3-p1", "title": "✨ 提示词 5.1｜公众号长文“一稿四吃”跨平台矩阵裂变（发给豆包）", "isPrompt": true, "prompt_title": "提示词 5.1｜公众号长文“一稿四吃”跨平台矩阵裂变（发给豆包）", "prompt": "✨ 提示词 5.1｜公众号长文“一稿四吃”跨平台矩阵裂变（发给豆包）\n\n下面是我刚发布的公众号长文定稿，请基于原文的真实干货和金句，一口气帮我改写成 4 份适配不同平台算法和用户习惯的引流物料：\n1. 【微信“小绿书”图片配文（280 字内）】：适合配 4 张干货截图直接发公众号图文消息，短句分行、带 3 个精准标签；\n2. 【小红书图文笔记（含封面大字文案 + 4 页轮播图文字提纲 + 350 字正文）】：口语种草风，突出“拿来就能用”；\n3. 【视频号 60 秒竖屏口播稿（约 240 字）】：前 3 秒必须用反常识提问留人，标出停顿换气和画面提示，文末引导点左下角挂载本文公众号链接；\n4. 【朋友圈发布推荐语（2 版，每版 50 字内）】：1 版克制专业风，1 版好友闲聊吐槽风。\n\n【公众号定稿原文】：\n【粘贴定稿 Markdown】", "tool": "豆包 (网页 + App 实时语音)", "url": "https://www.doubao.com"}, {"id": "p6-3-p2", "title": "✨ 提示词 5.2｜72 小时阅读漏斗归因与下期迭代（发给飞书多维表格 AI / 腾讯元宝）", "isPrompt": true, "prompt_title": "提示词 5.2｜72 小时阅读漏斗归因与下期迭代（发给飞书多维表格 AI / 腾讯元宝）", "prompt": "✨ 提示词 5.2｜72 小时阅读漏斗归因与下期迭代（发给飞书多维表格 AI / 腾讯元宝）\n\n这是我本期公众号发文 72 小时后的真实数据：\n- 送达人数：【】｜首日打开率：【】｜完整读完率：【】｜分享转发率：【】｜新增关注：【】\n- 读者高频点赞/划线句子：【粘贴 2 句】\n- 读者吐槽或追问留言：【粘贴 3 条】\n请用大白话直接诊断：\n1. 问题出在「标题封面打开率」还是「前 300 字跳出」还是「干货不够可转发」？\n2. 结合读者留言，直接帮我定出下一期最稳爆的 2 个延展选题。", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com"}]}]}, {"id": "phase-7", "title": "阶段 6（附录）：国产双雄高频翻车急救与配额省钱铁律", "color": "#475569", "tag": "附录", "children": [{"id": "p7-1", "title": "核心工具矩阵与分工总览", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "1. 从腾讯文档/飞书粘进公众号后图片全裂：触发源平台防盗链，微信后台无法抓取外链图（所有即梦配图统一先存本地文件夹，再手动批量上传微信公众平台素材库）；2. 扣子 Pro 推草稿箱报错 40164：微信公众平台未把扣子服务器出口 IP 加白（登录 mp.weixin.qq.com → 设置与开发 → 基本配置）；3. 即梦封面在好友转发卡片里大字被切半：微信好友转发会把 2.35:1 首图居中裁成 1:1（重跑提示词 4.1，强制写明", "children": [{"id": "p7-1-b1", "title": "1. 从腾讯文档/飞书粘进公众号后图片全裂：触发源平台防盗链，微信后台无法抓取外链图（所有即梦配图统一先存本地文件夹，再手动批量上传微信公众平台素材库）"}, {"id": "p7-1-b2", "title": "2. 扣子 Pro 推草稿箱报错 40164：微信公众平台未把扣子服务器出口 IP 加白（登录 mp.weixin.qq.com → 设置与开发 → 基本配置）"}, {"id": "p7-1-b3", "title": "3. 即梦封面在好友转发卡片里大字被切半：微信好友转发会把 2.35:1 首图居中裁成 1:1（重跑提示词 4.1，强制写明「主标题严锁画布正中央 1:1 居中安全）"}, {"id": "p7-1-b4", "title": "4. SVG 翻面卡片粘进后台后点击无反应：误用了 <script> 或 onclick 被微信安全过滤（必须使用纯 SMIL 动画 <animate ... begin=\"）"}, {"id": "p7-1-b5", "title": "5. 写到一半发现文章依然带“DeepSeek 腔”：只在单家工具里反复让它“改自然点”（立即把文稿丢进字节豆包执行提示词 3.2 异构换脑，再用 CodeB）"}]}]}]};
+const GUIDE_KEY = "cndual_wechat";
+const DATA = {"id": "root", "title": "腾讯 Buddy One × 字节火山 Pro｜微信公众号图文发布终极实战手册（2026 国产双雄重构版）", "subtitle": "8 大分支 + 13 组可复制提示词/模板 + 全流程示范与急救包", "color": "#1E293B", "children": [{"id": "phase-0", "title": "文档导读：腾讯 Buddy One × 字节火山 Pro 国产双雄互补矩阵（2026-12 基线版）", "color": "#7C3AED", "tag": "2026-12 基线", "children": [{"id": "p0-1", "title": "1. 各环节“只用单项冠军”调度总表（绝不硬用弱项）", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "创作环节：唯一首选冠军产品（所属订阅）；微信域选题查重：腾讯元宝（专家模式：混元 Hy4 / DeepSeek R2）（腾讯 Buddy One）；公域情绪热榜雷达：豆包（豆包大模型 2.1 Pro 联网搜索）（字节生态）", "children": [{"id": "p0-1-b1", "title": "创作环节：唯一首选冠军产品（所属订阅）"}, {"id": "p0-1-b2", "title": "微信域选题查重：腾讯元宝（专家模式：混元 Hy4 / DeepSeek R2）（腾讯 Buddy One）"}, {"id": "p0-1-b3", "title": "公域情绪热榜雷达：豆包（豆包大模型 2.1 Pro 联网搜索）（字节生态）"}, {"id": "p0-1-b4", "title": "语音采访榨真故事：豆包 SeedRealtime 全双工语音 / 飞书妙记（字节生态）"}, {"id": "p0-1-b5", "title": "个人文风库 & 文末吸粉：ima（知识 Agent & Skills 扩展）（腾讯 Buddy One）"}]}, {"id": "p0-2", "title": "2. 跨厂零损耗接力协议（3 条铁律）", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "统一 Markdown 中间件：从第 1 阶段立项到第 4 阶段排版，所有文字只以纯 Markdown（# 标题、- 列表、> 金句块）在腾讯与…；本地建一个总控工作目录：在电脑建一个英文目录（如 wechat-dual-studio/），由 Buddy One（CodeBuddy Craf…；35 分钟快评极速流（日更赶稿版）：遇到突发热点来不及走完整 8 步时，只走 3 棒接力：腾讯元宝（混元 Hy4-Flash）3 分钟搜公众号盲", "children": [{"id": "p0-2-b1", "title": "统一 Markdown 中间件：从第 1 阶段立项到第 4 阶段排版，所有文字只以纯 Markdown（# 标题、- 列表、> 金句块）在腾讯与…"}, {"id": "p0-2-b2", "title": "本地建一个总控工作目录：在电脑建一个英文目录（如 wechat-dual-studio/），由 Buddy One（CodeBuddy Craf…"}, {"id": "p0-2-b3", "title": "35 分钟快评极速流（日更赶稿版）：遇到突发热点来不及走完整 8 步时，只走 3 棒接力：腾讯元宝（混元 Hy4-Flash）3 分钟搜公众号盲…"}]}, {"id": "p0-3", "title": "💡 2026 国产双雄最新模型与思考档位速查表", "tool": "字节 TRAE IDE / CLI", "url": "https://www.trae.cn", "action": "腾讯 · 混元 Hy4：770B MoE / 1M 超长上下文 / 原生多模态 / Computer Use 旗舰主力（腾讯元宝穿透公众号长文库、ima 知识 Agent 挂载多篇历史爆文）；腾讯 · 混元 Hy4-Flash：腾讯生态极速省配额快档，低延迟、高吞吐（突发热点 35 分钟快评初筛、ima 快速出二级骨架、轻量文本校对）；腾讯 · DeepSeek V4 / V4.1-Flash + DeepSeek R2：新一代语言/脚", "children": [{"id": "p0-3-b1", "title": "腾讯 · 混元 Hy4：770B MoE / 1M 超长上下文 / 原生多模态 / Computer Use 旗舰主力（腾讯元宝穿透公众号长文库、ima 知识 Agent 挂载多篇历史爆文）"}, {"id": "p0-3-b2", "title": "腾讯 · 混元 Hy4-Flash：腾讯生态极速省配额快档，低延迟、高吞吐（突发热点 35 分钟快评初筛、ima 快速出二级骨架、轻量文本校对）"}, {"id": "p0-3-b3", "title": "腾讯 · DeepSeek V4 / V4.1-Flash + DeepSeek R2：新一代语言/脚本主力（V4 / V4.1-Flash）+ 深度逻辑推理王牌（R2）（公众号同题盲区深度反推与 72h 漏斗归因（DeepSeek R2 ）"}, {"id": "p0-3-b4", "title": "腾讯 · Hy Image 3.5：中文精准排版 + 原生 Alpha 透明通道图像引擎（腾讯生态内一键生成免抠图原生 Alpha 透明图标、章节分隔小贴图与）"}, {"id": "p0-3-b5", "title": "字节 · 豆包大模型 2.1 Pro：字节旗舰大模型，网感强、结构化终检稳、火山方舟主力 API（抖音/小红书公域情绪穿透、豆包工作自动推草稿流水线终检节点、TRAE）"}]}]}, {"id": "phase-1", "title": "第 0 阶段：零海外网络极速基建与「双域资产库」搭建（一次性 15 分钟）", "color": "#4F46E5", "tag": "一次性 15 分钟", "children": [{"id": "p1-1", "title": "0.1 腾讯 Buddy One 侧 3 项必配基建", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】ima 知识 Agent（混元 Hy4 / DeepSeek R2 + Skills 扩展）｜【开关】必开：个人知识库挂载、文风 Skill 开关、公开知识库二维码分享；必关：全网泛搜干扰｜【参数】导入 5~10 篇历史原创代表作（单库聚焦 1 个垂直号文风，避免混杂多种体裁）｜【省钱替代】免费版 ima 个人库 + 混元 Hy4-Flash 日常存取已够用\n【模型】CodeBuddy（Craft 模式）/ WorkBuddy｜【开关】必开：Craft 模式、Buddy One 统一数据池与本地终端执行权限；必关：无须开启外部联网插件｜【参数】绑定纯英文工作目录 wechat-dual-studio/；默认模型自动路由即可｜【省钱替代】轻量脚本与 HTML 生成切 混元 Hy4-Flash 或 DeepSeek V4.1-Flash 省 Buddy One 积分池", "children": [{"id": "p1-1-cfg1", "title": "⚙️ 模型配置｜ima 知识 Agent（混元 Hy4 / DeepSeek…（导入 5~10 篇历史原创代表作（单库聚焦 1 个垂直号文风，避免混…）", "action": "模型：ima 知识 Agent（混元 Hy4 / DeepSeek R2 + Skills 扩展）\n开关：必开：个人知识库挂载、文风 Skill 开关、公开知识库二维码分享；必关：全网泛搜干扰\n参数：导入 5~10 篇历史原创代表作（单库聚焦 1 个垂直号文风，避免混杂多种体裁）\n省钱替代：免费版 ima 个人库 + 混元 Hy4-Flash 日常存取已够用"}, {"id": "p1-1-cfg2", "title": "⚙️ 模型配置｜CodeBuddy（Craft 模式）/ WorkBuddy（绑定纯英文工作目录 wechat-dual-studio/；默认模型…）", "action": "模型：CodeBuddy（Craft 模式）/ WorkBuddy\n开关：必开：Craft 模式、Buddy One 统一数据池与本地终端执行权限；必关：无须开启外部联网插件\n参数：绑定纯英文工作目录 wechat-dual-studio/；默认模型自动路由即可\n省钱替代：轻量脚本与 HTML 生成切 混元 Hy4-Flash 或 DeepSeek V4.1-Flash 省 Buddy One 积分池"}, {"id": "p1-1-b1", "title": "建「个人历史爆文原味库」（ima 知识 Agent & Skills 扩展）：用微信扫码登录 Buddy One 统一账号（共享积分池与数据池）…"}, {"id": "p1-1-b2", "title": "建「公众号共享资料库」（私域涨粉钩子）：新建公开知识库《读者专属工具包与实战资料库》，提前放好 3 份高价值清单/提示词 PDF，生成「公开分享…"}, {"id": "p1-1-b3", "title": "登录 CodeBuddy（Craft 模式）/ WorkBuddy：安装并微信扫码登录，验证 Buddy One 会员统一积分池生效，打开你的 …"}]}, {"id": "p1-2", "title": "0.2 字节火山 Pro 侧 3 项必配基建", "tool": "豆包工作 (Doubao Work)", "url": "https://www.doubao.com/work", "action": "⚙️ 模型与参数设置：\n【模型】火山方舟 Pro（豆包大模型 2.1 Pro）｜【开关】必开：月度消费硬封顶（¥20）+ 短信预警；必关：无上限自动续费｜【参数】预设推理参数：temperature=0.3~0.4，top_p=0.85，max_tokens=900｜【省钱替代】日常轻量改稿优先走豆包网页端 豆包 2.1 标准 免费额度；API 批量终检可切 豆包 2.1 Lite\n【模型】飞书多维表格 AI 字段 + 豆包工作连接器｜【开关】必开：AI 字段自动填充与飞书连接器同步；必关：全表每次手动重算（防重复耗额度）｜【参数】触发条件设为「新增选题或填入 72h 数据时触发」，输出限定简短分类标签｜【省钱替代】普通文本列手动筛选，仅对高潜选题启用 AI 字段", "children": [{"id": "p1-2-cfg1", "title": "⚙️ 模型配置｜火山方舟 Pro（豆包大模型 2.1 Pro）（预设推理参数：temperature=0.3~0.4，top_p=0…）", "action": "模型：火山方舟 Pro（豆包大模型 2.1 Pro）\n开关：必开：月度消费硬封顶（¥20）+ 短信预警；必关：无上限自动续费\n参数：预设推理参数：temperature=0.3~0.4，top_p=0.85，max_tokens=900\n省钱替代：日常轻量改稿优先走豆包网页端 豆包 2.1 标准 免费额度；API 批量终检可切 豆包 2.1 Lite"}, {"id": "p1-2-cfg2", "title": "⚙️ 模型配置｜飞书多维表格 AI 字段 + 豆包工作连接器（触发条件设为「新增选题或填入 72h 数据时触发」，输出限定简短分类…）", "action": "模型：飞书多维表格 AI 字段 + 豆包工作连接器\n开关：必开：AI 字段自动填充与飞书连接器同步；必关：全表每次手动重算（防重复耗额度）\n参数：触发条件设为「新增选题或填入 72h 数据时触发」，输出限定简短分类标签\n省钱替代：普通文本列手动筛选，仅对高潜选题启用 AI 字段"}, {"id": "p1-2-b1", "title": "搭「飞书多维表格 AI 选题与复盘看板」：打开 https://www.feishu.cn 新建多维表格《公众号双雄创作流水线》，设好字段：选题…"}, {"id": "p1-2-b2", "title": "收藏即梦 AI + 豆包 + 豆包工作（Doubao Work）：分别用同一字节账号登录 https://jimeng.jianying.com…"}, {"id": "p1-2-b3", "title": "火山方舟 Pro 费用熔断保护（用于豆包工作自动质检或批量改写）：登录 https://www.volcengine.com → 火山方舟 → …"}]}, {"id": "p1-3", "title": "0.3 永久写入两家系统的「反 AI 味宪法」（ima Skills + 豆包同步固化）", "tool": "ima 知识库 (知识 Agent / Skills)", "url": "https://ima.qq.com", "action": "⚙️ 模型与参数设置：\n【模型】ima 知识 Agent Skills 规则 + 豆包 2.1 常用设定｜【开关】必开：ima Skill 持久化挂载、豆包个人偏好/常用指令；必关：过长多轮历史闲聊混用｜【参数】宪法字数控制在 350 字内（高权重指令密度），避免冗长规则被长对话稀释｜【省钱替代】两端均为免费基础配置项，零额外配额消耗", "children": [{"id": "p1-3-cfg1", "title": "⚙️ 模型配置｜ima 知识 Agent Skills 规则 + 豆包 2.…（宪法字数控制在 350 字内（高权重指令密度），避免冗长规则被长对话…）", "action": "模型：ima 知识 Agent Skills 规则 + 豆包 2.1 常用设定\n开关：必开：ima Skill 持久化挂载、豆包个人偏好/常用指令；必关：过长多轮历史闲聊混用\n参数：宪法字数控制在 350 字内（高权重指令密度），避免冗长规则被长对话稀释\n省钱替代：两端均为免费基础配置项，零额外配额消耗"}, {"id": "p1-3-p1", "title": "✨ 提示词 0.1｜国产双雄通用「反 AI 味文风宪法」（存入 ima Skill 规则 & 豆包常用设定）", "isPrompt": true, "prompt_title": "提示词 0.1｜国产双雄通用「反 AI 味文风宪法」（存入 ima Skill 规则 & 豆包常用设定）", "prompt": "✨ 提示词 0.1｜国产双雄通用「反 AI 味文风宪法」（存入 ima Skill 规则 & 豆包常用设定）\n\n请把以下规则设为我公众号写作的永久铁律，后续所有改稿、扩写与标题生成必须无条件遵守：\n1. 【禁用词黑名单】严禁出现：总而言之、综上所述、值得注意的是、显而易见、赋能、抓手、闭环、底层逻辑、降维打击、破局、重塑、颠覆性、毋庸置疑、在这个瞬息万变的时代、归根结底、是一把双刃剑。\n2. 【禁用句式】严禁滥用「不是……而是……」「不仅……更……」排比，整篇文章此类转折最多出现 1 次；正文严禁出现中文破折号「——」（如需停顿改用逗号或括号）。\n3. 【移动端节奏】单段绝不超过 3 行（手机屏幕约 90~120 字），每写 2 个观点段落必须插入 1 个具体时间/金额/报错/对话细节，禁止空泛鸡汤升华。\n4. 【人称与态度】用第一人称「我」和读者对话，像跟朋友在咖啡馆复盘踩坑，允许保留小缺点和真实犹豫，绝不装腔作势当人生导师。", "tool": "ima 知识库 (知识 Agent / Skills)", "url": "https://ima.qq.com"}]}, {"id": "p1-4", "title": "✅ 第 0 阶段验收标准", "tool": "WorkBuddy (Buddy One)", "url": "https://www.workbuddy.ai", "action": "ima 个人文风库已导入至少 5 篇旧文并保存文风 Skill、公开涨粉知识库二维码已生成；飞书多维表格与豆包工作入口已就位；CodeBuddy（Craft 模式）/ WorkBuddy 已打开本地工作目录。"}]}, {"id": "phase-2", "title": "阶段 1：双域热点穿透选题与爆款标题包（元宝 × 豆包）", "color": "#2563EB", "tag": "元宝 × 豆包", "children": [{"id": "p2-1", "title": "1.1 腾讯元宝穿透微信公众号存量库找“信息差盲区”", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】腾讯元宝（专家模式 · DeepSeek R2 / 混元 Hy4）｜【开关】必开：联网搜索（穿透公众号存量全文库）、专家模式深度思考；必关：纯离线闲聊模式｜【参数】思考深度：高（用于同题归纳与盲区反推）；等效 temperature=0.3（重事实归因、禁编造案例）｜【省钱替代】快速扫热点时切 混元 Hy4-Flash + 联网搜索 或 DeepSeek V4.1-Flash（响应更快）\n\n打开 腾讯元宝（专家模式）（https://yuanbao.tencent.com），点亮输入框下方的 「联网搜索」 与 「专家模式 / 深度思考（DeepSeek R2 / 混元 Hy4）」，先扫清公众号站内同行已经写烂的角度：", "children": [{"id": "p2-1-cfg1", "title": "⚙️ 模型配置｜腾讯元宝（专家模式 · DeepSeek R2 / 混元 H…（思考深度：高（用于同题归纳与盲区反推）；等效 temperature…）", "action": "模型：腾讯元宝（专家模式 · DeepSeek R2 / 混元 Hy4）\n开关：必开：联网搜索（穿透公众号存量全文库）、专家模式深度思考；必关：纯离线闲聊模式\n参数：思考深度：高（用于同题归纳与盲区反推）；等效 temperature=0.3（重事实归因、禁编造案例）\n省钱替代：快速扫热点时切 混元 Hy4-Flash + 联网搜索 或 DeepSeek V4.1-Flash（响应更快）"}, {"id": "p2-1-p1", "title": "✨ 提示词 1.1｜公众号存量同题拆解与盲区雷达（发给腾讯元宝专家模式）", "isPrompt": true, "prompt_title": "提示词 1.1｜公众号存量同题拆解与盲区雷达（发给腾讯元宝专家模式）", "prompt": "✨ 提示词 1.1｜公众号存量同题拆解与盲区雷达（发给腾讯元宝专家模式）\n\n我想写一篇面向【目标读者，如：个人公众号创作者 / 副业个体户】的实操文章，大方向是：【填写方向，例如：同时订阅腾讯 Buddy One 和字节火山 Pro，如何组合做出高阅读公众号图文】。\n请你重点检索微信公众号近 60 天的存量文章和微信搜一搜高频问题，输出 3 份清单：\n1. 【已被写烂的同质化角度 Top 3】：列出同行都在反复抄的观点，我坚决避开。\n2. 【评论区真实高频痛点 Top 3】：大家看完教程后依然卡住、吐槽最多但没人讲透的实操细节。\n3. 【3 个反常识切入角度】：每个角度用「痛点钩子 + 反直觉结论 + 预期实操证据」一句话概括。", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com"}]}, {"id": "p2-2", "title": "1.2 豆包扫描抖音 / 小红书公域情绪词，合成 4 组高点击标题", "tool": "豆包 2.1 (网页 + App SeedRealtime)", "url": "https://www.doubao.com", "action": "⚙️ 模型与参数设置：\n【模型】豆包（豆包 2.1 标准 / 豆包大模型 2.1 Pro）｜【开关】必开：联网搜索（抓抖音/小红书实时热词）；必关：重度长思考（防标题写得过于学术呆板）｜【参数】思考深度：关闭/轻度；等效 temperature=0.75~0.85，top_p=0.9（释放网感与口语张力）｜【省钱替代】豆包网页/App 豆包 2.1 标准 免费档即可无限次刷标题\n\n将元宝找出的最佳切入点丢给 豆包（豆包大模型 2.1 Pro / 2.1 标准）（开启联网搜索），融合公域短视频/图文平台的强情绪词汇，把“干巴巴的教程名”升级为“忍不住点开的微信标题”：", "children": [{"id": "p2-2-cfg1", "title": "⚙️ 模型配置｜豆包（豆包 2.1 标准 / 豆包大模型 2.1 Pro）（思考深度：关闭/轻度；等效 temperature=0.75~0.8…）", "action": "模型：豆包（豆包 2.1 标准 / 豆包大模型 2.1 Pro）\n开关：必开：联网搜索（抓抖音/小红书实时热词）；必关：重度长思考（防标题写得过于学术呆板）\n参数：思考深度：关闭/轻度；等效 temperature=0.75~0.85，top_p=0.9（释放网感与口语张力）\n省钱替代：豆包网页/App 豆包 2.1 标准 免费档即可无限次刷标题"}, {"id": "p2-2-p1", "title": "✨ 提示词 1.2｜融合公域网感的公众号 4 维度标题工坊（发给豆包 2.1）", "isPrompt": true, "prompt_title": "提示词 1.2｜融合公域网感的公众号 4 维度标题工坊（发给豆包 2.1）", "prompt": "✨ 提示词 1.2｜融合公域网感的公众号 4 维度标题工坊（发给豆包 2.1）\n\n我确定了本期公众号选题核心结论：【粘贴元宝选定的反常识切入角度】。\n请结合抖音、小红书近期真实高赞爆款的口语表达习惯，帮我生成 4 组共 12 个公众号标题（每条严格控制在 16~26 个汉字，禁止标题党欺骗、禁止“震惊/必看”等低质词）：\n- 第 1 组（真实踩坑反差型）：先露丑/先赔时间，再给解法；\n- 第 2 组（具体数字效率型）：带具体耗时、成本或步骤数；\n- 第 3 组（直接利他拿来就用型）：突出读完能直接拷走的提示词/模板；\n- 第 4 组（情绪共鸣对话型）：像朋友发微信吐槽的一句大实话。\n最后请给出你最推荐的 Top 2 主标题，并说明在微信订阅号折叠列表里的前 12 字抓眼点。", "tool": "豆包 2.1 (网页 + App SeedRealtime)", "url": "https://www.doubao.com"}]}, {"id": "p2-3", "title": "📌 阶段一示范成品：立项卡与锁定主标题", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com", "action": "避开的烂大街角度：泛泛对比腾讯元宝和豆包哪个更聪明。；锁定的反常识盲区：只用一家 AI 写公众号一定会陷入「同门自审盲区」（越改越像机器），而海外会员又搜不到微信生态且生图中文乱码；国内双会员按“主…；锁定主标题：只订腾讯和字节双会员：我把公众号写稿压到 1 小时，AI 味清零的 5 步接力（25 字，前 12 字「只订腾讯和字节双会员」直击目…", "children": [{"id": "p2-3-b1", "title": "避开的烂大街角度：泛泛对比腾讯元宝和豆包哪个更聪明。"}, {"id": "p2-3-b2", "title": "锁定的反常识盲区：只用一家 AI 写公众号一定会陷入「同门自审盲区」（越改越像机器），而海外会员又搜不到微信生态且生图中文乱码；国内双会员按“主…"}, {"id": "p2-3-b3", "title": "锁定主标题：只订腾讯和字节双会员：我把公众号写稿压到 1 小时，AI 味清零的 5 步接力（25 字，前 12 字「只订腾讯和字节双会员」直击目…"}, {"id": "p2-3-b4", "title": "同步动作：将该选题录入飞书多维表格，状态标记为「撰写中」。"}]}]}, {"id": "phase-3", "title": "阶段 2：5 分钟实时语音榨真故事 × 历史旧文锁结构（豆包 SeedRealtime × ima 知识 Agent）", "color": "#0D9488", "tag": "豆包 SeedRea", "children": [{"id": "p3-1", "title": "2.1 豆包 App SeedRealtime 全双工实时语音「记者 5 连追问」采风", "tool": "飞书多维表格 / 妙记", "url": "https://www.feishu.cn", "action": "⚙️ 模型与参数设置：\n【模型】豆包 SeedRealtime（全双工音视频语音大模型）｜【开关】必开：随时打断全双工模式、通话记录自动转文字；必关：联网搜索（防止它打断你去查资料）｜【参数】单次追问轮次控制 5 轮（约 5 分钟）；语气设为自然口语，保留原始停顿与吐槽原词｜【省钱替代】电脑端可改用 飞书妙记 录音转写，免费额度充裕\n\n打开手机 豆包 App，点击底部的 「语音通话 / SeedRealtime 实时语音」（或者在电脑边干活边开 飞书妙记 录音），直接把下面这段话念给它听（或先在对话框发文字再切语音）：", "children": [{"id": "p3-1-cfg1", "title": "⚙️ 模型配置｜豆包 SeedRealtime（全双工音视频语音大模型）（单次追问轮次控制 5 轮（约 5 分钟）；语气设为自然口语，保留原始…）", "action": "模型：豆包 SeedRealtime（全双工音视频语音大模型）\n开关：必开：随时打断全双工模式、通话记录自动转文字；必关：联网搜索（防止它打断你去查资料）\n参数：单次追问轮次控制 5 轮（约 5 分钟）；语气设为自然口语，保留原始停顿与吐槽原词\n省钱替代：电脑端可改用 飞书妙记 录音转写，免费额度充裕"}, {"id": "p3-1-p1", "title": "✨ 提示词 2.1｜豆包 SeedRealtime 全双工语音「毒舌记者 5 连追问」采风指令（发给豆包 App）", "isPrompt": true, "prompt_title": "提示词 2.1｜豆包 SeedRealtime 全双工语音「毒舌记者 5 连追问」采风指令（发给豆包 App）", "prompt": "✨ 提示词 2.1｜豆包 SeedRealtime 全双工语音「毒舌记者 5 连追问」采风指令（发给豆包 App）\n\n接下来 5 分钟请你扮演一位专栏采访记者，我要口述今天公众号文章的真实经历，主题是【粘贴主标题】。\n规则如下：\n1. 不要一次性抛 5 个问题，每次只问我 1 个非常具体的细节问题（比如具体哪个时间点卡住了、当时界面报了什么错、删掉哪一步之后省了多少分钟）。\n2. 如果我回答得太虚、太官方，立刻打断我追问一个具体场景或数字。\n3. 问满 5 轮后，自动把我刚才口述的全部干货整理成一份保留我原本口语语气和吐槽金句的《原始素材逐字稿》，绝不要擅自改写成书面公文体。\n准备好了请直接向我提第 1 个问题！", "tool": "豆包 2.1 (网页 + App SeedRealtime)", "url": "https://www.doubao.com"}]}, {"id": "p3-2", "title": "2.2 丢进 ima（知识 Agent & Skills 扩展），挂载历史旧文生成“原味骨架大纲”", "tool": "ima 知识库 (知识 Agent / Skills)", "url": "https://ima.qq.com", "action": "⚙️ 模型与参数设置：\n【模型】ima 知识 Agent（DeepSeek R2 / 混元 Hy4 + 文风 Skill）｜【开关】必开：勾选「基于当前知识库回答」、启用文风 Skill、深度思考；必关：全网搜索（防止泛化稀释你的个人文风）｜【参数】思考深度：高（用于结构节奏拆解与埋点规划）；等效 temperature=0.35，依托 Hy4 1M 上下文吃透全部代表作｜【省钱替代】熟悉框架后切 混元 Hy4-Flash 或 DeepSeek V4.1-Flash 快速出骨架\n\n把豆包 SeedRealtime 生成的《原始素材逐字稿》复制到 ima 知识 Agent（https://ima.qq.com），打开你的《我的公众号原味文风库》，勾选 「基于当前知识库回答」 并启用你存好的「文风守护 Skill」，发送下方提示词：", "children": [{"id": "p3-2-cfg1", "title": "⚙️ 模型配置｜ima 知识 Agent（DeepSeek R2 / 混元 …（思考深度：高（用于结构节奏拆解与埋点规划）；等效 temperatu…）", "action": "模型：ima 知识 Agent（DeepSeek R2 / 混元 Hy4 + 文风 Skill）\n开关：必开：勾选「基于当前知识库回答」、启用文风 Skill、深度思考；必关：全网搜索（防止泛化稀释你的个人文风）\n参数：思考深度：高（用于结构节奏拆解与埋点规划）；等效 temperature=0.35，依托 Hy4 1M 上下文吃透全部代表作\n省钱替代：熟悉框架后切 混元 Hy4-Flash 或 DeepSeek V4.1-Flash 快速出骨架"}, {"id": "p3-2-p1", "title": "✨ 提示词 2.2｜挂载个人历史文风的黄金节奏大纲（发给 ima 知识 Agent）", "isPrompt": true, "prompt_title": "提示词 2.2｜挂载个人历史文风的黄金节奏大纲（发给 ima 知识 Agent）", "prompt": "✨ 提示词 2.2｜挂载个人历史文风的黄金节奏大纲（发给 ima 知识 Agent）\n\n请严格学习本知识库里我历史代表作的段落节奏、过渡语习惯和自嘲分寸（并执行已挂载的文风守护 Skill），结合下面这份我刚刚语音口述的《原始素材逐字稿》，帮我搭一份约 2200~2600 字的公众号文章大纲。\n硬性结构要求：\n1. 【黄金开头 150 字】：直接从一个具体尴尬场景或反常识数字切入，禁止任何宏观背景铺垫。\n2. 【3~4 个核心模块】：每个模块必须写明「小标题 + 读者痛点 + 我口述里的哪段真事放这里 + 这一段给读者的可复用干货」。\n3. 【配图与互动埋点】：提前标出哪 2 处适合放即梦 Seedream 5.5 信息图、哪 1 处适合塞 CodeBuddy 做的「点击翻面 SVG 知识卡」。\n4. 【克制结尾】：不喊口号，留 1 个自然引导读者去文末扫码领《ima 共享资料库》或投腾讯问卷的钩子。\n\n【我的原始素材逐字稿】：\n【粘贴上一步的豆包口述逐字稿】", "tool": "ima 知识库 (知识 Agent / Skills)", "url": "https://ima.qq.com"}]}]}, {"id": "phase-4", "title": "阶段 3：国产异构红蓝对抗去 AI 化 + 本地量化质检单测（元宝/ima × 豆包 2.1 × CodeBuddy Craft）", "color": "#DC2626", "tag": "元宝/ima × 豆", "children": [{"id": "p4-1", "title": "3.1 蓝军分段起草：逻辑严密零跑偏（ima 知识 Agent / 腾讯元宝）", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com", "action": "⚙️ 模型与参数设置：\n【模型】ima 知识 Agent / 腾讯元宝（混元 Hy4 / DeepSeek V4）｜【开关】必开：ima 勾选「基于当前知识库回答」与文风 Skill；必关：联网搜索（防擅自引入未核实的外部二手案例）｜【参数】单次分段生成上限 1000~1200 字；等效 temperature=0.55~0.65，兼顾逻辑严密与故事还原度｜【省钱替代】赶稿可切 混元 Hy4-Flash 或 DeepSeek V4.1-Flash（关重思考，出稿流畅且更快）\n\n确认大纲后，在 ima 知识 Agent 或 腾讯元宝 中按模块分段生成初稿（每次只生成 1~2 个小节，避免长文本失焦）：", "children": [{"id": "p4-1-cfg1", "title": "⚙️ 模型配置｜ima 知识 Agent / 腾讯元宝（混元 Hy4 / D…（单次分段生成上限 1000~1200 字；等效 temperatur…）", "action": "模型：ima 知识 Agent / 腾讯元宝（混元 Hy4 / DeepSeek V4）\n开关：必开：ima 勾选「基于当前知识库回答」与文风 Skill；必关：联网搜索（防擅自引入未核实的外部二手案例）\n参数：单次分段生成上限 1000~1200 字；等效 temperature=0.55~0.65，兼顾逻辑严密与故事还原度\n省钱替代：赶稿可切 混元 Hy4-Flash 或 DeepSeek V4.1-Flash（关重思考，出稿流畅且更快）"}, {"id": "p4-1-p1", "title": "✨ 提示词 3.1｜蓝军分段起草指令（发给 ima 知识 Agent / 腾讯元宝）", "isPrompt": true, "prompt_title": "提示词 3.1｜蓝军分段起草指令（发给 ima 知识 Agent / 腾讯元宝）", "prompt": "✨ 提示词 3.1｜蓝军分段起草指令（发给 ima 知识 Agent / 腾讯元宝）\n\n请严格按照刚才定稿的大纲，先撰写【开头 + 第 1、2 模块】（约 1200 字）。\n强约束：\n1. 必须 100% 保留我《原始素材逐字稿》里提到的具体踩坑细节、工具按钮名和真实数字，不得自行捏造案例。\n2. 严格执行《反 AI 味文风宪法》：禁用破折号「——」、禁用“综上所述/赋能/抓手/底层逻辑”、单段不超过 110 字。\n3. 直接输出纯 Markdown 格式，小标题用 `##` 和 `###`，金句或踩坑提醒用 `>` 引用块标出。", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com"}]}, {"id": "p4-2", "title": "3.2 红军异构换脑：专杀 DeepSeek V4 / 混元 Hy4「总结感与排比腔」（豆包 2.1）", "tool": "火山方舟 (Volcengine Ark)", "url": "https://www.volcengine.com", "action": "⚙️ 模型与参数设置：\n【模型】豆包（豆包 2.1 标准 / 豆包大模型 2.1 Pro，新建纯净会话）｜【开关】必开：新建无历史污染对话；必关：深度思考（防改回说教报告腔）、联网搜索｜【参数】思考深度：关闭；等效 temperature=0.7~0.8，top_p=0.9（专攻口语化换血与短段拆解）｜【省钱替代】豆包网页端 豆包 2.1 标准 免费档即可完成；批处理可用火山方舟 豆包 2.1 Lite / Pro（temp=0.4）\n\n把腾讯系写完的完整初稿，跨厂复制进字节豆包新对话，启动异构毒舌主编模式：", "children": [{"id": "p4-2-cfg1", "title": "⚙️ 模型配置｜豆包（豆包 2.1 标准 / 豆包大模型 2.1 Pro，新…（思考深度：关闭；等效 temperature=0.7~0.8，top…）", "action": "模型：豆包（豆包 2.1 标准 / 豆包大模型 2.1 Pro，新建纯净会话）\n开关：必开：新建无历史污染对话；必关：深度思考（防改回说教报告腔）、联网搜索\n参数：思考深度：关闭；等效 temperature=0.7~0.8，top_p=0.9（专攻口语化换血与短段拆解）\n省钱替代：豆包网页端 豆包 2.1 标准 免费档即可完成；批处理可用火山方舟 豆包 2.1 Lite / Pro（temp=0.4）"}, {"id": "p4-2-p1", "title": "✨ 提示词 3.2｜红军异构“去 DeepSeek / 混元机器腔”外科改写（发给豆包 2.1）", "isPrompt": true, "prompt_title": "提示词 3.2｜红军异构“去 DeepSeek / 混元机器腔”外科改写（发给豆包 2.1）", "prompt": "✨ 提示词 3.2｜红军异构“去 DeepSeek / 混元机器腔”外科改写（发给豆包 2.1）\n\n下面是一篇由另一家大模型协助起草的公众号初稿，它最大的毛病是逻辑虽然对，但带有一股挥之不去的「结构化报告味、排比总结腔和微弱爹味」。\n请你作为百万粉公众号毒舌主编，只做“语言换血”而不删减任何真实操作步骤和数据：\n1. 【砍掉 AI 标志句式】：把所有「不是 A，而是 B」「不仅……更……」「第一/第二/第三」机械总分句，改写成自然推进的因果短句或大白话口语。\n2. 【删掉空洞过渡与鸡汤】：每段结尾凡是“这让我们意识到/归根结底/在 AI 时代”这类升华废话，直接整句删掉，干脆利落收尾。\n3. 【拉高手机阅读呼吸感】：把所有超过 120 字的厚重段落拆成短段，并在关键干货处用加粗标出视觉锚点（每屏最多 2 处加粗，绝不花哨）。\n4. 【输出两件东西】：先列出你帮我揪出的「Top 5 最重 AI 味原句对比表」，再输出完整的纯 Markdown 改写定稿。\n\n【待换血初稿】：\n【粘贴腾讯元宝/ima 生成的完整初稿】", "tool": "豆包 2.1 (网页 + App SeedRealtime)", "url": "https://www.doubao.com"}]}, {"id": "p4-3", "title": "3.3 CodeBuddy（Craft 模式）/ WorkBuddy 本地 Python 量化质检单测（零容忍硬过关）", "tool": "WorkBuddy (Buddy One)", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】CodeBuddy（Craft 模式）/ WorkBuddy（DeepSeek V4 / 混元 Hy4）｜【开关】必开：本地终端执行权限、文件读写权限；必关：联网搜索｜【参数】零幻觉脚本执行模式（temperature≈0.1~0.2）；硬指标阈值：违禁词 =0、破折号 =0、单段上限 130 字｜【省钱替代】建好 check_ai_taste.py 后，后续直接本地终端运行 python，0 Token 消耗\n\n不要凭肉眼感觉“差不多没 AI 味了”！把豆包改写后的文本保存为 wechat-dual-studio/draft.md，在 CodeBuddy IDE（Craft 模式）/ WorkBuddy 终端直接让它创建并运行下面这套量化质检脚本——直到脚本输出 ✅ 全部 4 项硬指标归零通过 才允许进入排版！", "children": [{"id": "p4-3-cfg1", "title": "⚙️ 模型配置｜CodeBuddy（Craft 模式）/ WorkBuddy…（零幻觉脚本执行模式（temperature≈0.1~0.2）；硬指标…）", "action": "模型：CodeBuddy（Craft 模式）/ WorkBuddy（DeepSeek V4 / 混元 Hy4）\n开关：必开：本地终端执行权限、文件读写权限；必关：联网搜索\n参数：零幻觉脚本执行模式（temperature≈0.1~0.2）；硬指标阈值：违禁词 =0、破折号 =0、单段上限 130 字\n省钱替代：建好 check_ai_taste.py 后，后续直接本地终端运行 python，0 Token 消耗"}, {"id": "p4-3-p1", "title": "✨ 3.3 CodeBuddy（Craft 模式）/ WorkBuddy 本地 Python 量化质检单测（零容忍硬过关） · 可复制模板", "isPrompt": true, "prompt_title": "3.3 CodeBuddy（Craft 模式）/ WorkBuddy 本地 Python 量化质检单测（零容忍硬过关） · 可复制模板", "prompt": "# 🛠️ 脚本 3.3｜CodeBuddy 本地去 AI 味硬指标量化质检脚本 (check_ai_taste.py)\n# 用法：在 CodeBuddy / WorkBuddy 终端运行 python check_ai_taste.py draft.md\nimport re\nimport sys\nfrom pathlib import Path\n\nBANNED_WORDS = [\n    \"总而言之\", \"综上所述\", \"值得注意的是\", \"显而易见\", \"毋庸置疑\",\n    \"赋能\", \"抓手\", \"底层逻辑\", \"降维打击\", \"颠覆性\", \"归根结底\",\n    \"双刃剑\", \"瞬息万变\", \"不可否认\", \"换句话说\",\n]\nAI_PATTERNS = [\n    (r\"不是[^，。！？\\n]{2,20}而是\", \"「不是…而是…」套话句式\"),\n    (r\"不仅[^，。！？\\n]{2,20}更\", \"「不仅…更…」排比句式\"),\n    (r\"——\", \"中文破折号（AI 高频痕迹）\"),\n]\n\ndef audit(md_path: str) -> int:\n    text = Path(md_path).read_text(encoding=\"utf-8\")\n    # 剔除代码块后再检查正文\n    body = re.sub(r\"```[\\s\\S]*?```\", \"\", text)\n    issues = []\n\n    for w in BANNED_WORDS:\n        cnt = body.count(w)\n        if cnt:\n            issues.append(f\"[违禁词] 「{w}」出现 {cnt} 次\")\n\n    for pat, label in AI_PATTERNS:\n        hits = re.findall(pat, body)\n        if hits:\n            issues.append(f\"[机器句式/标点] {label} 出现 {len(hits)} 次 -> 示例: {hits[:2]}\")\n\n    long_paras = []\n    for idx, line in enumerate(body.splitlines(), 1):\n        s = line.strip()\n        if not s or s.startswith((\"#\", \">\", \"-\", \"*\", \"|\", \"!\")):\n            continue\n        if len(s) > 130:\n            long_paras.append((idx, len(s), s[:28]))\n    for idx, length, head in long_paras:\n        issues.append(f\"[超长压迫段] 第 {idx} 行共 {length} 字 (>130字): {head}...\")\n\n    if not issues:\n        print(\"✅ 质检满分通过！违禁词=0、机器破折号/排比=0、超长手机段落=0，可进入视觉与排版阶段！\")\n        return 0\n    print(f\"❌ 检出 {len(issues)} 处 AI 痕迹或手机阅读痛点，请立刻定向修复：\")\n    for item in issues:\n        print(\"  -\", item)\n    return 1\n\nif __name__ == \"__main__\":\n    target = sys.argv[1] if len(sys.argv) > 1 else \"draft.md\"\n    sys.exit(audit(target))", "tool": "WorkBuddy (Buddy One)", "url": "https://www.workbuddy.ai"}]}, {"id": "p4-4", "title": "3.4 腾讯文档 AI 划词微创打磨（保真收尾）", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】腾讯文档 AI（混元 Hy4-Flash 划词改写引擎）｜【开关】必开：仅选中单句触发局部浮窗改写；必关：全文一键润色（防破坏已过单测的节奏）｜【参数】改写风格选「更自然口语 / 精简」；单次框选 ≤ 2 句（约 60 字内），保真微创｜【省钱替代】腾讯文档基础划词改写已含在 Buddy One / 生态权益内，免额外调用大模型\n\n如果脚本只剩最后 2~3 处细微句子需要润色，把 draft.md 粘进 腾讯文档（https://docs.qq.com），只用鼠标框选那一句点浮窗 「AI 改写 → 更自然口语」，绝不整段重写误伤已经通过的好句子。", "children": [{"id": "p4-4-cfg1", "title": "⚙️ 模型配置｜腾讯文档 AI（混元 Hy4-Flash 划词改写引擎）（改写风格选「更自然口语 / 精简」；单次框选 ≤ 2 句（约 60 …）", "action": "模型：腾讯文档 AI（混元 Hy4-Flash 划词改写引擎）\n开关：必开：仅选中单句触发局部浮窗改写；必关：全文一键润色（防破坏已过单测的节奏）\n参数：改写风格选「更自然口语 / 精简」；单次框选 ≤ 2 句（约 60 字内），保真微创\n省钱替代：腾讯文档基础划词改写已含在 Buddy One / 生态权益内，免额外调用大模型"}]}]}, {"id": "phase-5", "title": "阶段 4：中文商业海报天花板 × 微信原生零 JS 交互排版（即梦 Seedream 5.5 × CodeBuddy × 豆包工作）", "color": "#EA580C", "tag": "即梦 Seedrea", "children": [{"id": "p5-1", "title": "4.1 即梦 AI（Seedream 5.5）零乱码直出 900×383 爆款中文封面", "tool": "腾讯混元 Hy Image 3.5", "url": "https://yuanbao.tencent.com", "action": "⚙️ 模型与参数设置：\n【模型】即梦 AI（Seedream 5.5 旗舰生图档）｜【开关】必开：高清画质（4K）、极致中文大小字精准渲染、局部微调时开像素锁定精修；必关：杂乱艺术滤镜与多余装饰水印｜【参数】画幅比例：21:9（或自定义 2.35:1 适配 900×383）；核心主标题锁死正中央 1:1 安全区；单次生成 4 张择优｜【省钱替代】试构图阶段先用 Seedream 5.5 2K 标准分辨率 抽卡，定版后再高清放大至 4K；腾讯侧备选 Hy Image 3.5\n\n这是国产双雄相对海外会员的绝对降维打击环节：即梦 Seedream 5.5 原生支持极致中文大小字商业海报排版，并支持 100 轮连续局部精修而不破坏非编辑区像素——哪怕觉得副标题颜色太淡或想改 2 个字，直接局部精修秒改，绝不用重抽废图！注意公众号首图有两个尺寸陷阱：信息流显示 2.35:1（900×383），转发好友卡片会居中裁成 1:1（383×383），所以提示词必须锁死「主标题集中在画布正中央安全区内」：", "children": [{"id": "p5-1-cfg1", "title": "⚙️ 模型配置｜即梦 AI（Seedream 5.5 旗舰生图档）（画幅比例：21:9（或自定义 2.35:1 适配 900×383）；…）", "action": "模型：即梦 AI（Seedream 5.5 旗舰生图档）\n开关：必开：高清画质（4K）、极致中文大小字精准渲染、局部微调时开像素锁定精修；必关：杂乱艺术滤镜与多余装饰水印\n参数：画幅比例：21:9（或自定义 2.35:1 适配 900×383）；核心主标题锁死正中央 1:1 安全区；单次生成 4 张择优\n省钱替代：试构图阶段先用 Seedream 5.5 2K 标准分辨率 抽卡，定版后再高清放大至 4K；腾讯侧备选 Hy Image 3.5"}, {"id": "p5-1-p1", "title": "✨ 提示词 4.1｜即梦 AI Seedream 5.5 原生中文大字 900×383 公众号封面（比例选 21:9 或自定义 2.35:1）", "isPrompt": true, "prompt_title": "提示词 4.1｜即梦 AI Seedream 5.5 原生中文大字 900×383 公众号封面（比例选 21:9 或自定义 2.35:1）", "prompt": "✨ 提示词 4.1｜即梦 AI Seedream 5.5 原生中文大字 900×383 公众号封面（比例选 21:9 或自定义 2.35:1）\n\n商业杂志编辑风公众号宽屏封面海报，极简高对比视觉。\n画布背景：深墨蓝与暖米白撞色几何留白，右侧点缀 subtle 科技光效与抽象流程图线条。\n核心文字排版（严格置于画布正中央 1:1 居中安全区内，左右两侧留出足够边距防止微信转发裁切）：\n主标题超大号粗黑体白字（带微妙深色投影）：「国产双 AI 封神」\n副标题醒目暖橙色胶囊标签黑字：「1 小时日更 · 零 AI 味」\n要求：所有大小汉字笔画清晰锐利无错别字，禁止额外英文乱码和多余水印，整体呈现一线科技自媒体高级感，超清 4K。", "tool": "即梦 AI (Seedream 5.5)", "url": "https://jimeng.jianying.com"}]}, {"id": "p5-2", "title": "4.2 正文配图防裂图铁律（即梦 Seedream 5.5 信息图 + 原生透明素材 + 公众号原生图床）", "tool": "腾讯混元 Hy Image 3.5", "url": "https://yuanbao.tencent.com", "action": "⚙️ 模型与参数设置：\n【模型】即梦 AI（Seedream 5.5 信息图模式）× Hy Image 3.5｜【开关】必开：参考图风格锁定（统一深蓝+暖橙+米白）、本地原图下载，做贴片图标开原生 RGBA/Alpha 透明通道；必关：直接把纯透明黑字 PNG 裸传公众号（防深色模式隐身）｜【参数】画幅比例：16:9（横版架构图）或 1:1（对比卡片）；分辨率 2K/4K，成图用浅暖实底背景｜【省钱替代】简单概念配图可直接用 公众号编辑器自带原生 AI 配图，免积分且直入微信图床", "children": [{"id": "p5-2-cfg1", "title": "⚙️ 模型配置｜即梦 AI（Seedream 5.5 信息图模式）× Hy …（画幅比例：16:9（横版架构图）或 1:1（对比卡片）；分辨率 2K…）", "action": "模型：即梦 AI（Seedream 5.5 信息图模式）× Hy Image 3.5\n开关：必开：参考图风格锁定（统一深蓝+暖橙+米白）、本地原图下载，做贴片图标开原生 RGBA/Alpha 透明通道；必关：直接把纯透明黑字 PNG 裸传公众号（防深色模式隐身）\n参数：画幅比例：16:9（横版架构图）或 1:1（对比卡片）；分辨率 2K/4K，成图用浅暖实底背景\n省钱替代：简单概念配图可直接用 公众号编辑器自带原生 AI 配图，免积分且直入微信图床"}, {"id": "p5-2-b1", "title": "架构图 / 对比卡片：用即梦 Seedream 5.5 按 16:9 生成 2 张统一配色（深蓝+暖橙+米白）的中文极简信息图；若需给文章加徽章…"}, {"id": "p5-2-b2", "title": "防裂图红线：所有本地生成图一律直接从电脑上传至微信公众平台素材库，或直接调用公众号编辑器自带的「原生 AI 配图」，严禁从飞书、腾讯文档或第三方…"}]}, {"id": "p5-3", "title": "4.3 CodeBuddy（Craft 模式）/ WorkBuddy 一键生成「微信白名单内联排版器 + 点击翻面 SVG 交互卡」", "tool": "WorkBuddy (Buddy One)", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】CodeBuddy（Craft 模式）/ WorkBuddy（DeepSeek V4 / 混元 Hy4）｜【开关】必开：单文件离线 HTML 输出、纯内联 style=\"...\" 约束；必关：任何 <script> / onclick 与海外 CDN｜【参数】低温度精确代码模式（temperature≈0.2）；SVG 强制纯 SMIL <animate begin=\"click\" fill=\"freeze\"/>；顽固排版 Bug 可切 TRAE SOLO（豆包 2.1 Pro） 排障｜【省钱替代】首次建好 wechat_formatter.html 后，日常排版离线双击本地运行，0 配额消耗\n\n不需要每年花几百块买第三方微信排版 VIP！直接让 CodeBuddy IDE（Craft 模式）/ WorkBuddy 在你本地目录生成微信专属视觉组件（若做复杂 SVG 动效遇卡点，可按双 IDE 原则随时切 TRAE IDE / CLI SOLO 模式 异构互审）。下面是一套实测 100% 符合微信公众平台白名单、零 JavaScript、手机端手指一点立刻翻面切换答案的原生 SVG 交互卡片模板，直接让 CodeBuddy 替你", "children": [{"id": "p5-3-cfg1", "title": "⚙️ 模型配置｜CodeBuddy（Craft 模式）/ WorkBuddy…（低温度精确代码模式（temperature≈0.2）；SVG 强制纯…）", "action": "模型：CodeBuddy（Craft 模式）/ WorkBuddy（DeepSeek V4 / 混元 Hy4）\n开关：必开：单文件离线 HTML 输出、纯内联 style=\"...\" 约束；必关：任何 <script> / onclick 与海外 CDN\n参数：低温度精确代码模式（temperature≈0.2）；SVG 强制纯 SMIL <animate begin=\"click\" fill=\"freeze\"/>；顽固排版 Bug 可切 TRAE SOLO（豆包 2.1 Pro） 排障\n省钱替代：首次建好 wechat_formatter.html 后，日常排版离线双击本地运行，0 配额消耗"}, {"id": "p5-3-p1", "title": "✨ 4.3 CodeBuddy（Craft 模式）/ WorkBuddy 一键生成「微信白名单内联排版器 + 点击翻面 SVG 交互卡」 · 可复制模板", "isPrompt": true, "prompt_title": "4.3 CodeBuddy（Craft 模式）/ WorkBuddy 一键生成「微信白名单内联排版器 + 点击翻面 SVG 交互卡」 · 可复制模板", "prompt": "<!-- 🛠️ 模板 4.2｜微信原生白名单零 JS「点击翻面」SVG 交互知识卡（交由 CodeBuddy 按期替换文案） -->\n<section style=\"margin: 22px 0; text-align: center;\">\n  <svg viewBox=\"0 0 680 230\" width=\"100%\" style=\"display:block; border-radius:14px; overflow:hidden; box-shadow:0 8px 24px rgba(15,23,42,0.08);\" xmlns=\"http://www.w3.org/2000/svg\">\n    <!-- 正面：痛点问题卡（点击后透明度淡出切换） -->\n    <g id=\"frontCard\" opacity=\"1\">\n      <rect width=\"680\" height=\"230\" rx=\"14\" fill=\"#0F172A\"/>\n      <rect x=\"28\" y=\"26\" width=\"170\" height=\"30\" rx=\"15\" fill=\"#E11D48\"/>\n      <text x=\"113\" y=\"46\" fill=\"#FFFFFF\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">👆 点此卡片翻转看真相<\/text>\n      <text x=\"340\" y=\"112\" fill=\"#FFFFFF\" font-size=\"25\" font-weight=\"bold\" text-anchor=\"middle\">为什么单用一家 AI 改稿越改越油？<\/text>\n      <text x=\"340\" y=\"154\" fill=\"#94A3B8\" font-size=\"16\" text-anchor=\"middle\">提示：同源模型有相同注意力盲区（轻触卡片揭晓双雄解法）<\/text>\n      <animate attributeName=\"opacity\" from=\"1\" to=\"0\" dur=\"0.35s\" begin=\"click\" fill=\"freeze\"/>\n    <\/g>\n    <!-- 背面：双雄破局解法卡（初始隐藏，点击正面后淡入） -->\n    <g id=\"backCard\" opacity=\"0\" pointer-events=\"none\">\n      <rect width=\"680\" height=\"230\" rx=\"14\" fill=\"#FFF1F2\" stroke=\"#FDA4AF\" stroke-width=\"2\"/>\n      <rect x=\"28\" y=\"24\" width=\"166\" height=\"30\" rx=\"15\" fill=\"#059669\"/>\n      <text x=\"111\" y=\"44\" fill=\"#FFFFFF\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">✅ 国产双雄异构解法<\/text>\n      <text x=\"340\" y=\"106\" fill=\"#0F172A\" font-size=\"22\" font-weight=\"bold\" text-anchor=\"middle\">元宝/ima 起草 ➔ 豆包 2.1 换脑 ➔ Python 禁词归 0<\/text>\n      <text x=\"340\" y=\"148\" fill=\"#475569\" font-size=\"16\" text-anchor=\"middle\">再用即梦 Seedream 5.5 直出 900×383 封面 + CodeBuddy 零 JS 排版<\/text>\n      <text x=\"340\" y=\"186\" fill=\"#E11D48\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">（全程国内直连免梯子，单篇耗时压至 1 小时内）<\/text>\n      <animate attributeName=\"opacity\" from=\"0\" to=\"1\" dur=\"0.35s\" begin=\"frontCard.click\" fill=\"freeze\"/>\n    <\/g>\n  <\/svg>\n<\/section>", "tool": "WorkBuddy (Buddy One)", "url": "https://www.workbuddy.ai"}, {"id": "p5-3-p2", "title": "✨ 提示词 4.3｜让 CodeBuddy 生成专属离线微信内联排版工坊（发给 CodeBuddy IDE Craft 模式）", "isPrompt": true, "prompt_title": "提示词 4.3｜让 CodeBuddy 生成专属离线微信内联排版工坊（发给 CodeBuddy IDE Craft 模式）", "prompt": "✨ 提示词 4.3｜让 CodeBuddy 生成专属离线微信内联排版工坊（发给 CodeBuddy IDE Craft 模式）\n\n请在当前目录生成一个单文件 `wechat_formatter.html`（离线双击打开，不依赖任何海外 CDN）：\n1. 左侧为 Markdown 输入框，右侧为 375px 手机仿真实时预览区；\n2. 视觉风格设定为「高端科技财经号」：正文 15px、`#1E293B` 深灰字、行高 1.78、字间距 0.5px、二级标题带 `#E11D48` 中国红左侧竖条、`>` 引用块带暖灰浅底，所有样式全部编译为纯内联 `style=\"...\"` 属性（不写 `<style>` 标签，确保粘贴进微信公众号后台 100% 保留样式）；\n3. 顶部提供「一键复制微信富文本（使用 ClipboardItem text/html）」和「插入点击翻面 SVG 模板」两个按钮。", "tool": "CodeBuddy IDE (Craft 模式)", "url": "https://www.codebuddy.cn"}]}, {"id": "p5-4", "title": "4.4 进阶自动化：豆包工作（Doubao Work）技能/连接器 + WorkBuddy 一键推送公众号草稿箱", "tool": "WorkBuddy (Buddy One)", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】豆包工作（Doubao Work）技能/连接器 + 火山方舟 豆包大模型 2.1 Pro + WorkBuddy｜【开关】必开：微信公众平台 IP 白名单、uploadimg 素材上传与草稿箱连接器；必关：高温度自由改写｜【参数】LLM 终检节点参数：temperature=0.2~0.3，top_p=0.85，max_tokens=900；火山方舟月度 ¥20 硬封顶（兼容扣子个人版旧流过渡）｜【省钱替代】非日更账号直接用 4.3 本地排版器 Ctrl+V 贴后台；高频终检省费可切火山方舟 豆包 2.1 Lite\n\n🚨 2026-11 重要平台演进避坑提示：2026 年 8 月字节推出 豆包工作（Doubao Work, https://www.doubao.com/work） 整合办公智能体与自动化工作流能力，2026 年 11 月扣子企业版已启动分阶段下线整合。高频日更号新建自动推草稿流水线，请直接采用 「豆包工作技能/连接器 + WorkBuddy」 方案；已有扣子个人版（coze.cn）工作流的老用户可平稳兼容运行并逐步迁移，切勿再为团队新", "children": [{"id": "p5-4-cfg1", "title": "⚙️ 模型配置｜豆包工作（Doubao Work）技能/连接器 + 火山方舟…（LLM 终检节点参数：temperature=0.2~0.3，top…）", "action": "模型：豆包工作（Doubao Work）技能/连接器 + 火山方舟 豆包大模型 2.1 Pro + WorkBuddy\n开关：必开：微信公众平台 IP 白名单、uploadimg 素材上传与草稿箱连接器；必关：高温度自由改写\n参数：LLM 终检节点参数：temperature=0.2~0.3，top_p=0.85，max_tokens=900；火山方舟月度 ¥20 硬封顶（兼容扣子个人版旧流过渡）\n省钱替代：非日更账号直接用 4.3 本地排版器 Ctrl+V 贴后台；高频终检省费可切火山方舟 豆包 2.1 Lite"}, {"id": "p5-4-b1", "title": "避坑提醒：在微信公众平台「设置与开发 → 基本配置」中拿到 AppID 与 AppSecret 后，务必把豆包工作连接器（或扣子个人版兼容插件）…"}]}]}, {"id": "phase-6", "title": "阶段 5：真机双模验收、私域锁粉与一稿四吃复盘（全链路闭环）", "color": "#059669", "tag": "全链路闭环", "children": [{"id": "p6-1", "title": "5.1 手机微信真机「浅色 + 深色模式」强制 3 分钟验收", "tool": "即梦 AI (Seedream 5.5)", "url": "https://jimeng.jianying.com", "action": "群发前绝不只在电脑屏幕看！在微信公众平台点击 「预览」 发送到自己手机微信，逐项打勾：", "children": [{"id": "p6-1-b1", "title": "转发卡片裁切检查：在手机上点预览文章右上角转发给自己「文件传输助手」，看 1:1 小方图里的即梦 Seedream 5.5 封面大字有没有被左右…"}, {"id": "p6-1-b2", "title": "微信深色模式验收：手机系统切到「深色模式」重新打开文章——检查内联文字颜色不要写死纯黑 #000000（改用 #1E293B 或 #333333…"}, {"id": "p6-1-b3", "title": "SVG 点击翻面实测：手指真机轻点卡片，确认丝滑翻转且字号不挤出屏幕。"}]}, {"id": "p6-2", "title": "5.2 文末「ima 共享知识库 + 腾讯问卷」双钩子涨粉与选题收割", "tool": "ima 知识库 (知识 Agent / Skills)", "url": "https://ima.qq.com", "action": "⚙️ 模型与参数设置：\n【模型】ima 公开共享知识库（知识 Agent & Skills 资料包）｜【开关】必开：公开只读分享链接与二维码；必关：允许陌生访客随意编辑删除文档｜【参数】置顶 3 份高价值提示词/Skill 模板与脚本清单作为私域转化钩子｜【省钱替代】ima 免费公开共享库即可长期承载涨粉\n【模型】腾讯问卷 AI（AI 一键建问卷）｜【开关】必开：微信原生小程序卡片嵌入、防重复提交；必关：强制收集手机号等高门槛字段｜【参数】题目数量严格控在 3 题（2 单选 + 1 选填留言），5 秒完答率最高｜【省钱替代】腾讯问卷免费基础版即自带 AI 生题与统计看板\n\n在文章末尾紧跟一段自然引导，形成“读完 → 领资料关注 → 投票定下期”闭环：", "children": [{"id": "p6-2-cfg1", "title": "⚙️ 模型配置｜ima 公开共享知识库（知识 Agent & Skills …（置顶 3 份高价值提示词/Skill 模板与脚本清单作为私域转化钩子）", "action": "模型：ima 公开共享知识库（知识 Agent & Skills 资料包）\n开关：必开：公开只读分享链接与二维码；必关：允许陌生访客随意编辑删除文档\n参数：置顶 3 份高价值提示词/Skill 模板与脚本清单作为私域转化钩子\n省钱替代：ima 免费公开共享库即可长期承载涨粉"}, {"id": "p6-2-cfg2", "title": "⚙️ 模型配置｜腾讯问卷 AI（AI 一键建问卷）（题目数量严格控在 3 题（2 单选 + 1 选填留言），5 秒完答率…）", "action": "模型：腾讯问卷 AI（AI 一键建问卷）\n开关：必开：微信原生小程序卡片嵌入、防重复提交；必关：强制收集手机号等高门槛字段\n参数：题目数量严格控在 3 题（2 单选 + 1 选填留言），5 秒完答率最高\n省钱替代：腾讯问卷免费基础版即自带 AI 生题与统计看板"}, {"id": "p6-2-b1", "title": "私域资料钩子：贴出第 0 阶段准备好的 ima 公开共享知识库二维码（例如「扫码免费进我的《AI 实战提示词与 Skills 共享库》，本文全部…"}, {"id": "p6-2-b2", "title": "下期选题投票：用 腾讯问卷 AI（https://wj.qq.com）30 秒生成 3 题极简投票，以微信原生小程序卡片直接插在文末，读者不跳出…"}]}, {"id": "p6-3", "title": "5.3 72 小时数据复盘（飞书多维表格 AI）+ 一稿四吃全网分发（豆包 2.1 + Seedance 2.5）", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com", "action": "⚙️ 模型与参数设置：\n【模型】豆包（豆包 2.1 标准 / Pro 一稿四吃）+ 即梦 Seedance 2.5｜【开关】必开：按平台结构化分块输出，做引流片开 Seedance 2.5 原生长镜头；必关：深度思考（保持短视频与小红书强口语节奏）｜【参数】等效 temperature=0.7~0.8，top_p=0.9；严格限制小绿书 ≤ 280 字、视频号口播 ≈ 240 字（Seedance 2.5 选 9:16 / 15～30s）｜【省钱替代】四平台文案裂变用豆包网页/App 豆包 2.1 标准 免费档即可完成\n【模型】飞书多维表格 AI 字段 / 腾讯元宝（专家模式 · DeepSeek R2 / 混元 Hy4）｜【开关】必开：元宝专家模式深度思考（用于漏斗数据归因）；必关：无数据主观猜测｜【参数】思考深度：高（等效 temperature=0.25~0.35）；聚焦打开率/完读率/分享率三层漏斗定位短板｜【省钱替代】单篇轻量复盘直接用 腾讯元宝免费档（混元 Hy4-Flash），多篇沉淀再入飞书 AI 字段\n\n发文 72 小时后，把公众号后台的阅读完成率、分享率、划线金句和读者留言粘贴进 飞书多维表格，让 AI 字段自动归纳爆点与流失点；再把定稿喂给 豆包 2.1，1 分钟实现一稿四吃（微信小绿书、小红书图文、视频号口播、朋友圈引流短评），并可选用 即梦 Seedance 2.5 将口播核心观点一键转为 30 秒原生长镜头视频号引流短视频：", "children": [{"id": "p6-3-cfg1", "title": "⚙️ 模型配置｜豆包（豆包 2.1 标准 / Pro 一稿四吃）+ 即梦 S…（等效 temperature=0.7~0.8，top_p=0.9；严…）", "action": "模型：豆包（豆包 2.1 标准 / Pro 一稿四吃）+ 即梦 Seedance 2.5\n开关：必开：按平台结构化分块输出，做引流片开 Seedance 2.5 原生长镜头；必关：深度思考（保持短视频与小红书强口语节奏）\n参数：等效 temperature=0.7~0.8，top_p=0.9；严格限制小绿书 ≤ 280 字、视频号口播 ≈ 240 字（Seedance 2.5 选 9:16 / 15～30s）\n省钱替代：四平台文案裂变用豆包网页/App 豆包 2.1 标准 免费档即可完成"}, {"id": "p6-3-cfg2", "title": "⚙️ 模型配置｜飞书多维表格 AI 字段 / 腾讯元宝（专家模式 · Dee…（思考深度：高（等效 temperature=0.25~0.35）；聚…）", "action": "模型：飞书多维表格 AI 字段 / 腾讯元宝（专家模式 · DeepSeek R2 / 混元 Hy4）\n开关：必开：元宝专家模式深度思考（用于漏斗数据归因）；必关：无数据主观猜测\n参数：思考深度：高（等效 temperature=0.25~0.35）；聚焦打开率/完读率/分享率三层漏斗定位短板\n省钱替代：单篇轻量复盘直接用 腾讯元宝免费档（混元 Hy4-Flash），多篇沉淀再入飞书 AI 字段"}, {"id": "p6-3-p1", "title": "✨ 提示词 5.1｜公众号长文“一稿四吃”跨平台矩阵裂变（发给豆包 2.1）", "isPrompt": true, "prompt_title": "提示词 5.1｜公众号长文“一稿四吃”跨平台矩阵裂变（发给豆包 2.1）", "prompt": "✨ 提示词 5.1｜公众号长文“一稿四吃”跨平台矩阵裂变（发给豆包 2.1）\n\n下面是我刚发布的公众号长文定稿，请基于原文的真实干货和金句，一口气帮我改写成 4 份适配不同平台算法和用户习惯的引流物料：\n1. 【微信“小绿书”图片配文（280 字内）】：适合配 4 张干货截图直接发公众号图文消息，短句分行、带 3 个精准标签；\n2. 【小红书图文笔记（含封面大字文案 + 4 页轮播图文字提纲 + 350 字正文）】：口语种草风，突出“拿来就能用”；\n3. 【视频号 30~60 秒竖屏口播稿与 Seedance 2.5 画面提示（约 240 字）】：前 3 秒必须用反常识提问留人，标出停顿换气和 30 秒原生长镜头画面提示，文末引导点左下角挂载本文公众号链接；\n4. 【朋友圈发布推荐语（2 版，每版 50 字内）】：1 版克制专业风，1 版好友闲聊吐槽风。\n\n【公众号定稿原文】：\n【粘贴定稿 Markdown】", "tool": "豆包 2.1 (网页 + App SeedRealtime)", "url": "https://www.doubao.com"}, {"id": "p6-3-p2", "title": "✨ 提示词 5.2｜72 小时阅读漏斗归因与下期迭代（发给飞书多维表格 AI / 腾讯元宝专家模式）", "isPrompt": true, "prompt_title": "提示词 5.2｜72 小时阅读漏斗归因与下期迭代（发给飞书多维表格 AI / 腾讯元宝专家模式）", "prompt": "✨ 提示词 5.2｜72 小时阅读漏斗归因与下期迭代（发给飞书多维表格 AI / 腾讯元宝专家模式）\n\n这是我本期公众号发文 72 小时后的真实数据：\n- 送达人数：【】｜首日打开率：【】｜完整读完率：【】｜分享转发率：【】｜新增关注：【】\n- 读者高频点赞/划线句子：【粘贴 2 句】\n- 读者吐槽或追问留言：【粘贴 3 条】\n请用大白话直接诊断：\n1. 问题出在「标题封面打开率」还是「前 300 字跳出」还是「干货不够可转发」？\n2. 结合读者留言，直接帮我定出下一期最稳爆的 2 个延展选题。", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com"}]}]}, {"id": "phase-7", "title": "阶段 6（附录）：国产双雄高频翻车急救与配额省钱铁律", "color": "#475569", "tag": "附录", "children": [{"id": "p7-1", "title": "核心工具矩阵与分工总览", "tool": "WorkBuddy (Buddy One)", "url": "https://www.workbuddy.ai", "action": "1. 从腾讯文档/飞书粘进公众号后图片全裂：触发源平台防盗链，微信后台无法抓取外链图（所有即梦 Seedream 5.5 与 Hy Image 3.5 配）；2. 豆包工作 / 扣子个人版推草稿箱报错 40164：微信公众平台未把自动化连接器出口 IP 加白（登录 mp.weixin.qq.com → 设置与开发 → 基本配置）；3. 即梦 Seedream 5.5 封面在好友转发卡片里大字被切半：微信好友转发会把 2.35:1 首图居", "children": [{"id": "p7-1-b1", "title": "1. 从腾讯文档/飞书粘进公众号后图片全裂：触发源平台防盗链，微信后台无法抓取外链图（所有即梦 Seedream 5.5 与 Hy Image 3.5 配）"}, {"id": "p7-1-b2", "title": "2. 豆包工作 / 扣子个人版推草稿箱报错 40164：微信公众平台未把自动化连接器出口 IP 加白（登录 mp.weixin.qq.com → 设置与开发 → 基本配置）"}, {"id": "p7-1-b3", "title": "3. 即梦 Seedream 5.5 封面在好友转发卡片里大字被切半：微信好友转发会把 2.35:1 首图居中裁成 1:1（使用 Seedream 5.5 局部像素锁定精修或重跑提示词 4.1）"}, {"id": "p7-1-b4", "title": "4. SVG 翻面卡片粘进后台后点击无反应：误用了 <script> 或 onclick 被微信安全过滤（必须使用纯 SMIL 动画 <animate ... begin=\"）"}, {"id": "p7-1-b5", "title": "5. 写到一半发现文章依然带“DeepSeek / 混元腔”：只在单家工具里反复让它“改自然点”（立即把文稿丢进字节 豆包 2.1 执行提示词 3.2 异构换脑，再用）"}]}]}]};
+
+// ============================================================================
+// Theme & Cross-Page Step Progress Sync (localStorage + ?theme= pass-through)
+// ============================================================================
+const THEME_KEY = "aipdf_v1_theme";
+const PROGRESS_KEY = "aipdf_v1_progress";
+let onlyPending = false;
+
+function normStep(s) {
+  return String(s || "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function getPreferredTheme() {
+  const params = new URLSearchParams(window.location.search);
+  const urlTheme = params.get("theme");
+  if (urlTheme === "dark" || urlTheme === "light") {
+    try { localStorage.setItem(THEME_KEY, urlTheme); } catch (e) {}
+    return urlTheme;
+  }
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch (e) {}
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function applyTheme(mode, reRender = false) {
+  document.documentElement.setAttribute("data-color-mode", mode);
+  try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+  const btn = document.getElementById("btnThemeToggle");
+  if (btn) btn.textContent = mode === "dark" ? "☀️" : "🌙";
+  const backLink = document.getElementById("backPortalLink");
+  if (backLink) backLink.href = `../index.html?theme=${mode}`;
+  if (reRender) render();
+}
+
+function loadAllProgress() {
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+function saveAllProgress(obj) {
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(obj)); } catch (e) {}
+}
+function isStepDone(stepTitle) {
+  const map = loadAllProgress()[GUIDE_KEY] || {};
+  return !!map[normStep(stepTitle)];
+}
+function toggleStepDone(stepTitle) {
+  const all = loadAllProgress();
+  if (!all[GUIDE_KEY]) all[GUIDE_KEY] = {};
+  const k = normStep(stepTitle);
+  if (all[GUIDE_KEY][k]) delete all[GUIDE_KEY][k];
+  else all[GUIDE_KEY][k] = true;
+  saveAllProgress(all);
+  updateProgressPill();
+  render();
+  buildPlaybook();
+  return !!all[GUIDE_KEY][k];
+}
+function getAllTrackableSteps() {
+  const steps = [];
+  (DATA.children || []).forEach(ph => {
+    (ph.children || []).forEach(st => {
+      if (st.title && st.title !== "核心工具矩阵与分工总览") steps.push(st);
+    });
+  });
+  return steps;
+}
+function updateProgressPill() {
+  const steps = getAllTrackableSteps();
+  const doneCnt = steps.filter(s => isStepDone(s.title)).length;
+  const pill = document.getElementById("btnProgressFilter");
+  if (pill) {
+    pill.textContent = onlyPending ? `⏳ 仅看未完成 (${doneCnt}/${steps.length})` : `✅ ${doneCnt}/${steps.length}`;
+    pill.classList.toggle("active", onlyPending);
+  }
+}
+
+applyTheme(getPreferredTheme(), false);
+document.getElementById("btnThemeToggle").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-color-mode") === "dark" ? "dark" : "light";
+  applyTheme(cur === "dark" ? "light" : "dark", true);
+});
+document.getElementById("btnProgressFilter").addEventListener("click", () => {
+  onlyPending = !onlyPending;
+  updateProgressPill();
+  render();
+  showToast(onlyPending ? "已淡化已完成步骤，聚焦待推进节点" : "已恢复显示全部步骤");
+});
 
 // ============================================================================
 // State & Helpers
@@ -450,24 +610,33 @@ function render() {
       drawNode(c);
     });
 
+    const isDark = document.documentElement.getAttribute("data-color-mode") === "dark";
+    const stepDone = node._depth === 2 && isStepDone(node.title);
+    const parentStep = node._depth > 2 ? parentMap.get(node.id) : null;
+    const isDimmed = onlyPending && (stepDone || (parentStep && parentStep._depth === 2 && isStepDone(parentStep.title)));
+
     const g = el("g", {
-      class: `node-group${selectedId === node.id ? " selected" : ""}${matchedIds.has(node.id) ? " matched" : ""}`,
+      class: `node-group${selectedId === node.id ? " selected" : ""}${matchedIds.has(node.id) ? " matched" : ""}${isDimmed ? " dimmed" : ""}`,
       transform: `translate(${node._x}, ${node._y})`
     }, nodesLayer);
 
-    // Style by depth / type
+    // Style by depth / type (light & dark mode aware)
     const d = node._depth;
-    let fill = "#FFFFFF", stroke = node._color, strokeW = 1.6, textFill = "#0F172A", rx = 10;
+    let fill = isDark ? "#1E293B" : "#FFFFFF", stroke = node._color, strokeW = 1.6, textFill = isDark ? "#F1F5F9" : "#0F172A", rx = 10;
     if (d === 0) {
-      fill = "#1E293B"; stroke = "#0F172A"; strokeW = 2; textFill = "#FFFFFF"; rx = 14;
+      fill = isDark ? "#0F172A" : "#1E293B"; stroke = isDark ? "#38BDF8" : "#0F172A"; strokeW = 2; textFill = "#FFFFFF"; rx = 14;
     } else if (d === 1) {
       fill = node._color; stroke = node._color; strokeW = 1.5; textFill = "#FFFFFF"; rx = 11;
     } else if (node.isPrompt) {
-      fill = "#FFFBEB"; stroke = "#F59E0B"; strokeW = 1.8; textFill = "#92400E"; rx = 9;
+      fill = isDark ? "#2C2210" : "#FFFBEB"; stroke = "#F59E0B"; strokeW = 1.8; textFill = isDark ? "#FDE68A" : "#92400E"; rx = 9;
     } else if (d === 2) {
-      fill = "#FFFFFF"; stroke = node._color; strokeW = 1.6; textFill = "#0F172A"; rx = 10;
+      fill = stepDone ? (isDark ? "#0B2922" : "#F0FDF4") : (isDark ? "#172033" : "#FFFFFF");
+      stroke = stepDone ? "#10B981" : node._color;
+      strokeW = stepDone ? 2 : 1.6;
+      textFill = isDark ? "#F1F5F9" : "#0F172A";
+      rx = 10;
     } else {
-      fill = "#F8FAFC"; stroke = "#CBD5E1"; strokeW = 1.3; textFill = "#334155"; rx = 8;
+      fill = isDark ? "#111827" : "#F8FAFC"; stroke = isDark ? "#334155" : "#CBD5E1"; strokeW = 1.3; textFill = isDark ? "#CBD5E1" : "#334155"; rx = 8;
     }
 
     el("rect", {
@@ -480,8 +649,14 @@ function render() {
     if (d === 2) {
       el("rect", {
         x: 0, y: 0, width: 5, height: node._h, rx: 3,
-        fill: node._color
+        fill: stepDone ? "#10B981" : node._color
       }, g);
+      if (stepDone) {
+        const badge = el("g", { transform: `translate(${node._w - 13}, 12)` }, g);
+        el("circle", { r: 8, fill: "#10B981" }, badge);
+        const bt = el("text", { fill: "#FFFFFF", "font-size": 10, "font-weight": "800", "text-anchor": "middle", "dominant-baseline": "central" }, badge);
+        bt.textContent = "✓";
+      }
     }
 
     const padX = d === 0 ? 20 : 14;
@@ -587,6 +762,24 @@ function selectNode(node) {
   document.getElementById("drawerTitle").textContent = node.title;
   const body = document.getElementById("drawerBody");
   body.innerHTML = "";
+
+  // Step completion toggle button (for depth-2 step or its direct child)
+  let stepNodeForCheck = node._depth === 2 ? node : (parentMap.get(node.id) && parentMap.get(node.id)._depth === 2 ? parentMap.get(node.id) : null);
+  if (stepNodeForCheck && stepNodeForCheck.title !== "核心工具矩阵与分工总览") {
+    const doneBtn = document.createElement("button");
+    const refreshDoneBtn = () => {
+      const done = isStepDone(stepNodeForCheck.title);
+      doneBtn.className = "step-done-btn" + (done ? " is-done" : "");
+      doneBtn.textContent = done ? "✅ 本步已完成（点击取消打卡）" : "○ 标记本步已完成（同步至指南中心）";
+    };
+    refreshDoneBtn();
+    doneBtn.addEventListener("click", () => {
+      const nowDone = toggleStepDone(stepNodeForCheck.title);
+      refreshDoneBtn();
+      showToast(nowDone ? "✅ 已打卡完成本步！" : "已取消本步完成状态");
+    });
+    body.appendChild(doneBtn);
+  }
 
   // Tool & URL pill
   const tool = node.tool || (parentMap.get(node.id) && parentMap.get(node.id).tool);
@@ -735,14 +928,26 @@ function buildPlaybook() {
     (phase.children || []).forEach(step => {
       const item = document.createElement("div");
       item.className = "pb-item";
-      const toolHtml = step.tool ? `<span class="pill" style="background:#F1F5F9;color:#334155">🛠 ${escapeHtml(step.tool)}</span>` : "";
+      const trackable = step.title && step.title !== "核心工具矩阵与分工总览";
+      const done = trackable && isStepDone(step.title);
+      const toolHtml = step.tool ? `<span class="pill">🛠 ${escapeHtml(step.tool)}</span>` : "";
       item.innerHTML = `
         <div class="pb-step-head">
-          <div class="pb-step-title">${escapeHtml(step.title)}</div>
+          <div class="pb-step-title-wrap">
+            ${trackable ? `<button class="pb-check${done ? " is-done" : ""}" title="标记本步完成">✓</button>` : ""}
+            <div class="pb-step-title">${escapeHtml(step.title)}</div>
+          </div>
           ${toolHtml}
         </div>
-        ${step.action ? `<div style="font-size:13px;color:#475569;line-height:1.65;margin-bottom:10px">${escapeHtml(step.action)}</div>` : ""}
+        ${step.action ? `<div style="font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:10px;white-space:pre-wrap">${escapeHtml(step.action)}</div>` : ""}
       `;
+      const chk = item.querySelector(".pb-check");
+      if (chk) {
+        chk.addEventListener("click", () => {
+          const nowDone = toggleStepDone(step.title);
+          showToast(nowDone ? "✅ 已打卡完成本步！" : "已取消本步完成状态");
+        });
+      }
       const pChildren = (step.children || []).filter(c => c.prompt);
       pChildren.forEach(pc => {
         const pCard = document.createElement("div");
@@ -807,7 +1012,20 @@ document.getElementById("btnCopyMD").onclick = () => {
   copyText(toMarkdown(DATA), "完整 Markdown 大纲（含全部提示词）已复制，可直接导入 XMind / 幕布！");
 };
 
+// Keyboard shortcuts
+document.addEventListener("keydown", e => {
+  if ((e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) && document.activeElement.tagName !== "INPUT") {
+    e.preventDefault();
+    document.getElementById("searchInput").focus();
+  } else if (e.key === "Escape") {
+    document.getElementById("drawer").classList.remove("open");
+    selectedId = null;
+    render();
+  }
+});
+
 // Initial render
+updateProgressPill();
 render();
 setTimeout(fitToScreen, 40);
 window.addEventListener("resize", () => setTimeout(fitToScreen, 60));

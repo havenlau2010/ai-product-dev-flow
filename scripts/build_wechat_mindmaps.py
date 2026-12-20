@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """
-从三大 AI 产品负责人重构版公众号图文实战手册 (.md) 自动解析构建 3 套 5 格式思维导图包：
-- tencent_wechat_publish_mindmap_import_pack/tencent_wechat_publish_mindmap.{html,svg,xmind,opml,mm}
-- google_wechat_publish_mindmap_import_pack/google_wechat_publish_mindmap.{html,svg,xmind,opml,mm}
-- bytedance_wechat_publish_mindmap_import_pack/bytedance_wechat_publish_mindmap.{html,svg,xmind,opml,mm}
+从全部 16 套 AI 实战手册 (.md) 自动解析并基于独立模板 (scripts/mindmap_template.html) 构建 16 套 × 5 格式思维导图包：
+- *.html / *.svg / *.xmind / *.opml / *.mm
 """
 
 from __future__ import annotations
@@ -20,11 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import sync_docs  # noqa: E402
 
-TEMPLATE_HTML = (
-    ROOT
-    / "tencent_ai_product_dev_mindmap_import_pack"
-    / "tencent_ai_product_dev_mindmap.html"
-)
+TEMPLATE_HTML = ROOT / "scripts" / "mindmap_template.html"
 
 PHASE_COLORS = [
     "#7C3AED",  # 导读 / 工具全景
@@ -39,165 +33,207 @@ PHASE_COLORS = [
 
 SUITES = [
     {
+        "key": "tencent",
+        "md_file": "腾讯AI纯零基础从0到1保姆级实战手册.md",
+        "pack_dir": "tencent_ai_product_dev_mindmap_import_pack",
+        "stem": "tencent_ai_product_dev_mindmap",
+        "html_title": "腾讯 AI 纯零基础从 0 到 1 产品开发执行脑图（2026 最新模型版）",
+        "brand_h1": "腾讯 AI 纯零基础从 0 到 1 产品开发执行脑图",
+        "primary": "#059669",
+        "primary_hover": "#047857",
+        "active_bg": "#ECFDF5",
+        "active_bd": "#6EE7B7",
+        "dot_grad": "linear-gradient(135deg, #059669, #0D9488, #2563EB)",
+        "default_tool": "腾讯元宝 (Hy4/DeepSeek V4·R2) + ima + CodeBuddy (Craft) + Buddy One + CloudBase + EdgeOne",
+    },
+    {
+        "key": "google",
+        "md_file": "GoogleAI纯零基础从0到1保姆级实战手册.md",
+        "pack_dir": "google_ai_product_dev_mindmap_import_pack",
+        "stem": "google_ai_product_dev_mindmap",
+        "html_title": "Google AI 纯零基础从 0 到 1 产品开发执行脑图（Gemini 4 最新模型版）",
+        "brand_h1": "Google AI 纯零基础从 0 到 1 产品开发执行脑图",
+        "primary": "#1A73E8",
+        "primary_hover": "#1557B0",
+        "active_bg": "#EFF6FF",
+        "active_bd": "#93C5FD",
+        "dot_grad": "linear-gradient(135deg, #1A73E8, #7C3AED, #059669)",
+        "default_tool": "Gemini 4 + NotebookLM + Stitch (DESIGN.md) + AI Studio (Build) + Antigravity",
+    },
+    {
+        "key": "bytedance",
+        "md_file": "字节跳动AI纯零基础从0到1保姆级实战手册.md",
+        "pack_dir": "bytedance_ai_product_dev_mindmap_import_pack",
+        "stem": "bytedance_ai_product_dev_mindmap",
+        "html_title": "字节跳动 AI 纯零基础从 0 到 1 产品开发执行脑图（2026 最新模型版）",
+        "brand_h1": "字节跳动 AI 纯零基础从 0 到 1 产品开发执行脑图",
+        "primary": "#EA580C",
+        "primary_hover": "#C2410C",
+        "active_bg": "#FFF7ED",
+        "active_bd": "#FDBA74",
+        "dot_grad": "linear-gradient(135deg, #EA580C, #7C3AED, #2563EB)",
+        "default_tool": "豆包 2.1 Pro + 豆包工作 + TRAE IDE + 即梦 Seedream 5.5 + 火山方舟 + 飞书多维表格 AI",
+    },
+    {
         "key": "tencent_wechat",
         "md_file": "腾讯AI微信公众号图文发布全流程保姆级实战手册.md",
         "pack_dir": "tencent_wechat_publish_mindmap_import_pack",
         "stem": "tencent_wechat_publish_mindmap",
-        "html_title": "腾讯 AI 微信公众号图文发布全流程执行脑图（产品负责人重构版）",
+        "html_title": "腾讯 AI 微信公众号图文发布全流程执行脑图（2026 最新模型版）",
         "brand_h1": "腾讯 AI 微信公众号图文发布全流程执行脑图",
         "primary": "#059669",
         "primary_hover": "#047857",
         "active_bg": "#ECFDF5",
         "active_bd": "#6EE7B7",
         "dot_grad": "linear-gradient(135deg, #059669, #0D9488, #2563EB)",
-        "default_tool": "腾讯元宝 + ima 知识库 + 腾讯文档 + CodeBuddy",
+        "default_tool": "腾讯元宝 (Hy4/DeepSeek V4·R2) + ima 知识 Agent + Hy Image 3.5 + WorkBuddy / CodeBuddy",
     },
     {
         "key": "google_wechat",
         "md_file": "GoogleAI微信公众号图文发布全流程保姆级实战手册.md",
         "pack_dir": "google_wechat_publish_mindmap_import_pack",
         "stem": "google_wechat_publish_mindmap",
-        "html_title": "Google AI 微信公众号图文发布全流程执行脑图（产品负责人重构版）",
+        "html_title": "Google AI 微信公众号图文发布全流程执行脑图（2026 最新模型版）",
         "brand_h1": "Google AI 微信公众号图文发布全流程执行脑图",
         "primary": "#1A73E8",
         "primary_hover": "#1557B0",
         "active_bg": "#EFF6FF",
         "active_bd": "#93C5FD",
         "dot_grad": "linear-gradient(135deg, #1A73E8, #7C3AED, #059669)",
-        "default_tool": "Gemini (Deep Research / Canvas) + NotebookLM + Nano Banana + AI Studio",
+        "default_tool": "Gemini 4 (Deep Research/Canvas) + NotebookLM + Nano Banana 2.1 + Omni 1.2 Flash + AI Studio",
     },
     {
         "key": "bytedance_wechat",
         "md_file": "字节火山AI微信公众号图文发布全流程保姆级实战手册.md",
         "pack_dir": "bytedance_wechat_publish_mindmap_import_pack",
         "stem": "bytedance_wechat_publish_mindmap",
-        "html_title": "字节火山 AI 微信公众号图文发布全流程执行脑图（产品负责人重构版）",
+        "html_title": "字节火山 AI 微信公众号图文发布全流程执行脑图（2026 最新模型版）",
         "brand_h1": "字节火山 AI 微信公众号图文发布全流程执行脑图",
         "primary": "#EA580C",
         "primary_hover": "#C2410C",
         "active_bg": "#FFF7ED",
         "active_bd": "#FDBA74",
         "dot_grad": "linear-gradient(135deg, #EA580C, #7C3AED, #2563EB)",
-        "default_tool": "豆包实时语音 + 即梦 Seedream + 飞书多维表格 AI + 扣子 Coze + 火山方舟",
+        "default_tool": "豆包 2.1 Pro / SeedRealtime + 即梦 Seedream 5.5 + 豆包工作 + 飞书多维表格 AI + 火山方舟",
     },
     {
         "key": "allstar_wechat",
         "md_file": "全明星Pro跨厂微信公众号图文发布终极实战手册.md",
         "pack_dir": "allstar_wechat_publish_mindmap_import_pack",
         "stem": "allstar_wechat_publish_mindmap",
-        "html_title": "四大顶配订阅跨厂全明星 · 微信公众号 AI 图文终极执行脑图",
+        "html_title": "四大顶配订阅跨厂全明星 · 微信公众号 AI 图文终极执行脑图（2026 版）",
         "brand_h1": "👑 四大顶配全明星 · 微信公众号 AI 图文终极执行脑图",
         "primary": "#7C3AED",
         "primary_hover": "#6D28D9",
         "active_bg": "#F5F3FF",
         "active_bd": "#C4B5FD",
         "dot_grad": "linear-gradient(135deg, #0891B2, #7C3AED, #1A73E8, #059669, #EA580C)",
-        "default_tool": "ChatGPT × Gemini Pro × 腾讯 Buddy One × 字节火山 Pro 单项世界冠军接力",
+        "default_tool": "GPT-6 × Gemini 4 × 混元 Hy4 (Buddy One) × 豆包 2.1 / Seedream 5.5 单项冠军接力",
     },
     {
         "key": "allstar_product",
         "md_file": "全明星Pro跨厂AI产品开发终极实战手册.md",
         "pack_dir": "allstar_product_dev_mindmap_import_pack",
         "stem": "allstar_product_dev_mindmap",
-        "html_title": "四大顶配订阅跨厂全明星 · AI 产品从 0 到 1 开发终极执行脑图",
+        "html_title": "四大顶配订阅跨厂全明星 · AI 产品从 0 到 1 开发终极执行脑图（2026 版）",
         "brand_h1": "👑 四大顶配全明星 · AI 产品从 0 到 1 开发终极执行脑图",
         "primary": "#7C3AED",
         "primary_hover": "#6D28D9",
         "active_bg": "#F5F3FF",
         "active_bd": "#C4B5FD",
         "dot_grad": "linear-gradient(135deg, #0891B2, #7C3AED, #1A73E8, #059669, #EA580C)",
-        "default_tool": "ChatGPT (o3/Codex) × Gemini (Stitch/1M) × 腾讯 Buddy One × 字节火山 Pro",
+        "default_tool": "Antigravity (Gemini 4) × Codex (GPT-6) × TRAE (豆包 2.1) × CodeBuddy/WorkBuddy (Hy4)",
     },
     {
         "key": "chatgpt_wechat",
         "md_file": "ChatGPT会员微信公众号图文发布全流程保姆级实战手册.md",
         "pack_dir": "chatgpt_wechat_publish_mindmap_import_pack",
         "stem": "chatgpt_wechat_publish_mindmap",
-        "html_title": "ChatGPT 会员专属 · 微信公众号 AI 图文发布全流程执行脑图",
+        "html_title": "ChatGPT 会员专属 · 微信公众号 AI 图文发布全流程执行脑图（2026 版）",
         "brand_h1": "ChatGPT 会员专属 · 微信公众号 AI 图文执行脑图",
         "primary": "#0891B2",
         "primary_hover": "#0E7490",
         "active_bg": "#ECFEFF",
         "active_bd": "#67E8F9",
         "dot_grad": "linear-gradient(135deg, #0F172A, #0891B2, #10A37F)",
-        "default_tool": "Projects + Advanced Voice + Thinking/Instant 分脑 + Canvas + Python 沙盒",
+        "default_tool": "GPT-6 (Astra/Sol/Terra/Luna) + Projects + Advanced Voice + Images 2.6 + Canvas + Python 沙盒",
     },
     {
         "key": "chatgpt_product",
         "md_file": "ChatGPT会员AI产品从0到1开发保姆级实战手册.md",
         "pack_dir": "chatgpt_ai_product_dev_mindmap_import_pack",
         "stem": "chatgpt_ai_product_dev_mindmap",
-        "html_title": "ChatGPT 会员专属 · AI 产品从 0 到 1 零基础开发执行脑图",
+        "html_title": "ChatGPT 会员专属 · AI 产品从 0 到 1 零基础开发执行脑图（2026 版）",
         "brand_h1": "ChatGPT 会员专属 · AI 产品从 0 到 1 开发执行脑图",
         "primary": "#0891B2",
         "primary_hover": "#0E7490",
         "active_bg": "#ECFEFF",
         "active_bd": "#67E8F9",
         "dot_grad": "linear-gradient(135deg, #0F172A, #0891B2, #10A37F)",
-        "default_tool": "Projects + Deep Research + o3 + Canvas Preview + OpenAI Codex + Cloudflare",
+        "default_tool": "GPT-6 (Astra/Sol/Terra) + Projects + Deep Research + Canvas Preview + Codex + Cloudflare",
     },
     {
         "key": "dual_wechat",
         "md_file": "双皇ChatGPT与Gemini微信公众号图文发布终极实战手册.md",
         "pack_dir": "dual_chatgpt_gemini_wechat_mindmap_import_pack",
         "stem": "dual_chatgpt_gemini_wechat_mindmap",
-        "html_title": "ChatGPT × Gemini 双皇组合 · 微信公众号 AI 图文终极执行脑图",
+        "html_title": "ChatGPT × Gemini 双皇组合 · 微信公众号 AI 图文终极执行脑图（2026 版）",
         "brand_h1": "💎 ChatGPT × Gemini 双皇 · 微信公众号 AI 图文执行脑图",
         "primary": "#4F46E5",
         "primary_hover": "#4338CA",
         "active_bg": "#EEF2FF",
         "active_bd": "#A5B4FC",
         "dot_grad": "linear-gradient(135deg, #0891B2, #4F46E5, #1A73E8)",
-        "default_tool": "NotebookLM + Advanced Voice + 异构红蓝军去AI + Nano Banana + Canvas 叠字与SVG工坊",
+        "default_tool": "NotebookLM + GPT-6 (Astra/Sol/Terra) × Gemini 4 + Nano Banana 2.1 + Images 2.6 + Canvas",
     },
     {
         "key": "dual_product",
         "md_file": "双皇ChatGPT与GeminiAI产品开发终极实战手册.md",
         "pack_dir": "dual_chatgpt_gemini_product_mindmap_import_pack",
         "stem": "dual_chatgpt_gemini_product_mindmap",
-        "html_title": "ChatGPT × Gemini 双皇组合 · AI 产品从 0 到 1 开发终极执行脑图",
+        "html_title": "ChatGPT × Gemini 双皇组合 · AI 产品从 0 到 1 开发终极执行脑图（2026 版）",
         "brand_h1": "💎 ChatGPT × Gemini 双皇 · AI 产品从 0 到 1 开发执行脑图",
         "primary": "#4F46E5",
         "primary_hover": "#4338CA",
         "active_bg": "#EEF2FF",
         "active_bd": "#A5B4FC",
         "dot_grad": "linear-gradient(135deg, #0891B2, #4F46E5, #1A73E8)",
-        "default_tool": "Deep Research + Stitch UI + Gemini 百万上下文 × Codex 自动提PR + Cloudflare",
+        "default_tool": "Stitch (DESIGN.md) + Antigravity / AI Studio Build (Gemini 4) × Codex (GPT-6) + Cloudflare",
     },
     {
         "key": "cndual_wechat",
         "md_file": "国产双雄腾讯与字节火山微信公众号图文发布终极实战手册.md",
         "pack_dir": "cndual_tencent_bytedance_wechat_mindmap_import_pack",
         "stem": "cndual_tencent_bytedance_wechat_mindmap",
-        "html_title": "腾讯 Buddy One × 字节火山 Pro 国产双雄 · 微信公众号 AI 图文终极执行脑图",
+        "html_title": "腾讯 Buddy One × 字节火山 Pro 国产双雄 · 微信公众号 AI 图文终极执行脑图（2026 版）",
         "brand_h1": "🔥 腾讯 Buddy One × 字节火山 Pro · 公众号图文执行脑图",
         "primary": "#E11D48",
         "primary_hover": "#BE123C",
         "active_bg": "#FFF1F2",
         "active_bd": "#FDA4AF",
         "dot_grad": "linear-gradient(135deg, #059669, #E11D48, #EA580C)",
-        "default_tool": "腾讯元宝 × 豆包语音 + ima 文风库 + CodeBuddy 量化质检与SVG + 即梦中文封面 + 扣子/飞书",
+        "default_tool": "元宝 (Hy4/DeepSeek V4·R2) × 豆包 2.1 / SeedRealtime + ima Agent + 即梦 Seedream 5.5 + 豆包工作",
     },
     {
         "key": "cndual_product",
         "md_file": "国产双雄腾讯与字节火山AI产品开发终极实战手册.md",
         "pack_dir": "cndual_tencent_bytedance_product_mindmap_import_pack",
         "stem": "cndual_tencent_bytedance_product_mindmap",
-        "html_title": "腾讯 Buddy One × 字节火山 Pro 国产双雄 · AI 产品从 0 到 1 开发终极执行脑图",
+        "html_title": "腾讯 Buddy One × 字节火山 Pro 国产双雄 · AI 产品从 0 到 1 开发终极执行脑图（2026 版）",
         "brand_h1": "🔥 腾讯 Buddy One × 字节火山 Pro · AI 产品开发执行脑图",
         "primary": "#E11D48",
         "primary_hover": "#BE123C",
         "active_bg": "#FFF1F2",
         "active_bd": "#FDA4AF",
         "dot_grad": "linear-gradient(135deg, #059669, #E11D48, #EA580C)",
-        "default_tool": "CodeBuddy × TRAE 双IDE + CloudBase 安全代理火山方舟 Pro + 即梦 UI + EdgeOne + 飞书 AI",
+        "default_tool": "CodeBuddy (Craft) × TRAE IDE + CloudBase 代理火山方舟 (豆包 2.1) + 豆包工作 + EdgeOne",
     },
     {
         "key": "beginner_onboarding",
         "md_file": "AI产品开发零基础起步与排雷总纲.md",
         "pack_dir": "beginner_onboarding_mindmap_import_pack",
         "stem": "beginner_onboarding_mindmap",
-        "html_title": "AI 产品开发纯零基础起步与排雷总纲（第 -1 阶段必读脑图）",
+        "html_title": "AI 产品开发纯零基础起步与排雷总纲（第 -1 阶段必读脑图 · 2026 版）",
         "brand_h1": "🧭 AI 产品开发纯零基础起步与排雷总纲（第 -1 阶段）",
         "primary": "#0D9488",
         "primary_hover": "#0F766E",
@@ -211,62 +247,71 @@ SUITES = [
         "md_file": "AI产品开发全场景真实案例与翻车实录库.md",
         "pack_dir": "product_cases_playbook_mindmap_import_pack",
         "stem": "product_cases_playbook_mindmap",
-        "html_title": "AI 产品开发全场景真实案例与翻车实录库执行脑图",
+        "html_title": "AI 产品开发全场景真实案例与翻车实录库执行脑图（2026 版）",
         "brand_h1": "📚 AI 产品开发全场景真实案例与翻车实录库（6 大实战案例）",
         "primary": "#D97706",
         "primary_hover": "#B45309",
         "active_bg": "#FFFBEB",
         "active_bd": "#FCD34D",
         "dot_grad": "linear-gradient(135deg, #D97706, #EA580C, #E11D48)",
-        "default_tool": "15轮翻车对话 + 止损换题 + 生图卡片 + 全栈云库 + Prompt调优 + 线上救火",
+        "default_tool": "15轮翻车对话 + 止损换题 + 生图卡片 + Antigravity+Firebase全栈 + Prompt调优 + 线上救火",
     },
 ]
 
 TOOL_HINTS = [
-    ("Codex", "OpenAI Codex (Web / CLI)", "https://chatgpt.com/codex"),
+    ("Codex", "OpenAI Codex (Cloud / CLI / Desktop)", "https://chatgpt.com/codex"),
+    ("Images 2.6", "ChatGPT Images 2.6", "https://chatgpt.com"),
+    ("Sora 2", "OpenAI Sora 2", "https://sora.com"),
     ("Advanced Voice", "ChatGPT 高级实时语音", "https://chatgpt.com"),
     ("Python 沙盒", "ChatGPT Python 代码沙盒", "https://chatgpt.com"),
     ("Python 代码", "ChatGPT Python 代码沙盒", "https://chatgpt.com"),
     ("Project", "ChatGPT Projects 工作区", "https://chatgpt.com"),
     ("ChatGPT Canvas", "ChatGPT Canvas (双栏+Preview)", "https://chatgpt.com"),
-    ("o3", "ChatGPT o3 深度视觉/逻辑推理", "https://chatgpt.com"),
-    ("ChatGPT", "OpenAI ChatGPT", "https://chatgpt.com"),
-    ("WorkBuddy Code", "WorkBuddy Code 5.0 (Buddy One)", "https://www.workbuddy.ai"),
+    ("GPT-6", "OpenAI ChatGPT (GPT-6 家族)", "https://chatgpt.com"),
+    ("ChatGPT", "OpenAI ChatGPT (GPT-6)", "https://chatgpt.com"),
+    ("Buddy One", "腾讯 Buddy One 协同套件", "https://www.workbuddy.ai"),
     ("WorkBuddy", "WorkBuddy (Buddy One)", "https://www.workbuddy.ai"),
-    ("Stitch", "Google Stitch", "https://stitch.withgoogle.com"),
-    ("Antigravity", "Google Antigravity / AI Studio", "https://aistudio.google.com"),
-    ("TRAE", "字节 TRAE Pro", "https://www.trae.cn"),
+    ("Stitch", "Google Stitch (DESIGN.md / MCP)", "https://stitch.withgoogle.com"),
+    ("Antigravity", "Google Antigravity", "https://antigravity.google"),
+    ("TRAE", "字节 TRAE IDE / CLI", "https://www.trae.cn"),
     ("CloudBase", "腾讯云开发 CloudBase", "https://cloudbase.net"),
     ("EdgeOne", "腾讯云 EdgeOne Pages", "https://edgeone.ai"),
     ("Cloudflare", "Cloudflare Pages", "https://pages.cloudflare.com"),
-    ("腾讯元宝", "腾讯元宝", "https://yuanbao.tencent.com"),
-    ("ima", "ima 知识库", "https://ima.qq.com"),
+    ("腾讯元宝", "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "https://yuanbao.tencent.com"),
+    ("Hy Image", "腾讯混元 Hy Image 3.5", "https://yuanbao.tencent.com"),
+    ("ima", "ima 知识库 (知识 Agent / Skills)", "https://ima.qq.com"),
     ("腾讯文档", "腾讯文档 AI", "https://docs.qq.com"),
-    ("CodeBuddy", "CodeBuddy IDE", "https://www.codebuddy.cn"),
+    ("CodeBuddy", "CodeBuddy IDE (Craft 模式)", "https://www.codebuddy.cn"),
     ("腾讯问卷", "腾讯问卷 AI", "https://wj.qq.com"),
     ("Deep Research", "Gemini Deep Research", "https://gemini.google.com"),
-    ("NotebookLM", "NotebookLM", "https://notebooklm.google.com"),
+    ("NotebookLM", "NotebookLM (Gemini Notebook)", "https://notebooklm.google.com"),
+    ("Nano Banana", "Nano Banana 2.1", "https://gemini.google.com"),
+    ("Omni 1.2", "Gemini Omni 1.2 Flash", "https://aistudio.google.com"),
+    ("AI Studio", "Google AI Studio (Build 全栈)", "https://aistudio.google.com"),
     ("Canvas", "Gemini Canvas", "https://gemini.google.com"),
-    ("Nano Banana", "Gemini 原生多模态画图", "https://gemini.google.com"),
-    ("AI Studio", "Google AI Studio (Build)", "https://aistudio.google.com"),
-    ("Gemini", "Google Gemini", "https://gemini.google.com"),
+    ("Gemini", "Google Gemini 4", "https://gemini.google.com"),
+    ("豆包工作", "豆包工作 (Doubao Work)", "https://www.doubao.com/work"),
+    ("Doubao Work", "豆包工作 (Doubao Work)", "https://www.doubao.com/work"),
     ("飞书多维表格", "飞书多维表格 AI", "https://www.feishu.cn"),
     ("飞书", "飞书多维表格 / 妙记", "https://www.feishu.cn"),
-    ("即梦", "即梦 AI (Seedream)", "https://jimeng.jianying.com"),
-    ("扣子", "扣子 (Coze) 工作流", "https://www.coze.cn"),
+    ("Seedream", "即梦 AI (Seedream 5.5)", "https://jimeng.jianying.com"),
+    ("Seedance", "即梦 AI (Seedance 2.5)", "https://jimeng.jianying.com"),
+    ("即梦", "即梦 AI (Seedream 5.5)", "https://jimeng.jianying.com"),
+    ("扣子", "豆包工作 / 扣子个人工作流", "https://www.doubao.com/work"),
     ("火山方舟", "火山方舟 (Volcengine Ark)", "https://www.volcengine.com"),
     ("Doocs", "Doocs 微信排版编辑器", "https://md.doocs.org"),
     ("md.doocs.org", "Doocs 微信排版编辑器", "https://md.doocs.org"),
-    ("豆包", "豆包 (网页 + App 实时语音)", "https://www.doubao.com"),
+    ("豆包", "豆包 2.1 (网页 + App SeedRealtime)", "https://www.doubao.com"),
     ("公众号", "微信公众平台 + 手机微信真机", "https://mp.weixin.qq.com"),
 ]
 
 
 def clean_md_inline(s: str) -> str:
+    s = re.sub(r"<br\s*/?>", " / ", s, flags=re.I)
     s = re.sub(r"`([^`]+)`", r"\1", s)
     s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
     s = re.sub(r"\*([^*]+)\*", r"\1", s)
-    return s.strip()
+    return re.sub(r"\s+", " ", s).strip()
 
 
 def detect_tool(text: str) -> tuple[str | None, str | None]:
@@ -418,7 +463,7 @@ def parse_markdown_to_mindmap_data(md_text: str, suite: dict) -> tuple[dict, int
                         m_alt = cols[3] if len(cols) >= 4 else ""
                         model_cfg_entries.append((m_tier, m_sw, m_param, m_alt))
                         continue
-                    if cols and cols[0] not in ("创作阶段", "开发阶段", "类别", "排版元素", "质检层", "概念名称", "翻车现象", "对比维度", "产品复杂度", "研发环节", "工作环节", "列名", "字段名", "高频翻车现场", "跨厂翻车现场", "跨厂组合概念", "跨厂工程概念", "子产品 / 模型机制", "你可能会看到的词"):
+                    if cols and not any(cols[0].startswith(h) for h in ("创作阶段", "开发阶段", "类别", "排版元素", "质检层", "概念名称", "翻车现象", "对比维度", "产品复杂度", "研发环节", "工作环节", "列名", "字段名", "高频翻车现场", "跨厂翻车现场", "跨厂组合概念", "跨厂工程概念", "子产品 / 模型机制", "你可能会看到的词", "模型 / 档位", "模型/档位", "厂商 / 模型档位", "厂商与模型档位", "生态 / 模型档位")):
                         summary_leaf = "：".join(c for c in cols[:2] if c)
                         if len(cols) >= 3 and cols[2] and not cols[2].startswith("http"):
                             summary_leaf += f"（{cols[2][:34]}）"
@@ -659,38 +704,23 @@ def build_all() -> None:
         pack_dir.mkdir(parents=True, exist_ok=True)
         stem = s["stem"]
 
-        html = base_tpl
-        html = html.replace(
-            "<title>腾讯 AI 纯零基础从 0 到 1 产品开发执行脑图（含示范成品与提示词）</title>",
-            f"<title>{s['html_title']}</title>",
-        )
-        html = html.replace("--primary: #1A73E8;", f"--primary: {s['primary']};")
-        html = html.replace(
-            "background: linear-gradient(135deg, #1A73E8, #7C3AED, #059669);",
-            f"background: {s['dot_grad']};",
-        )
-        html = html.replace(
-            ".btn.active { background: #EFF6FF; color: var(--primary); border-color: #93C5FD; }",
-            f".btn.active {{ background: {s['active_bg']}; color: var(--primary); border-color: {s['active_bd']}; }}",
-        )
-        html = html.replace(
-            ".btn.primary:hover { background: #1557B0; }",
-            f".btn.primary:hover {{ background: {s['primary_hover']}; }}",
-        )
-        html = html.replace(
-            "<h1>腾讯 AI 纯零基础从 0 到 1 产品开发执行脑图</h1>",
-            f"<h1>{s['brand_h1']}</h1>",
-        )
-        html = html.replace(
-            "<span>7 大分支 · 17 组可复制提示词 · 含示范成品</span>",
-            f"<span>{branch_cnt} 大分支 · {prompt_cnt} 组提示词/模板 · 负责人重构版</span>",
-        )
-        html = html.replace(
-            'a.download = "tencent_ai_product_dev_mindmap.svg";',
-            f'a.download = "{stem}.svg";',
-        )
         data_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-        html = re.sub(r"const DATA = \{.*\};", lambda _: f"const DATA = {data_json};", html, count=1)
+        html = base_tpl
+        replacements = {
+            "{{HTML_TITLE}}": s["html_title"],
+            "{{PRIMARY}}": s["primary"],
+            "{{DOT_GRAD}}": s["dot_grad"],
+            "{{ACTIVE_BG}}": s["active_bg"],
+            "{{ACTIVE_BD}}": s["active_bd"],
+            "{{PRIMARY_HOVER}}": s["primary_hover"],
+            "{{BRAND_H1}}": s["brand_h1"],
+            "{{SUBTITLE_SPAN}}": f"{branch_cnt} 大分支 · {prompt_cnt} 组提示词/模板 · 2026 最新版",
+            "{{SVG_FILENAME}}": f"{stem}.svg",
+            "{{GUIDE_KEY}}": s["key"],
+            "{{DATA_JSON}}": data_json,
+        }
+        for k, v in replacements.items():
+            html = html.replace(k, v)
 
         (pack_dir / f"{stem}.html").write_text(html, encoding="utf-8", newline="\n")
         (pack_dir / f"{stem}.svg").write_text(render_static_svg(data), encoding="utf-8", newline="\n")
@@ -702,118 +732,5 @@ def build_all() -> None:
         print(f"[BUILT] {s['pack_dir']} -> {branch_cnt} branches, {node_cnt} nodes, {prompt_cnt} prompts/templates (5 formats)")
 
 
-ORIGINAL_THREE_PRODUCT_PACKS = [
-    ("腾讯AI纯零基础从0到1保姆级实战手册.md", "tencent_ai_product_dev_mindmap_import_pack", "tencent_ai_product_dev_mindmap"),
-    ("GoogleAI纯零基础从0到1保姆级实战手册.md", "google_ai_product_dev_mindmap_import_pack", "google_ai_product_dev_mindmap"),
-    ("字节跳动AI纯零基础从0到1保姆级实战手册.md", "bytedance_ai_product_dev_mindmap_import_pack", "bytedance_ai_product_dev_mindmap"),
-]
-
-
-def extract_step_model_configs(md_text: str) -> dict[str, list[tuple[str, str, str, str]]]:
-    """Extract {step_num: [(model, switches, params, fallback), ...]} from a handbook."""
-    result: dict[str, list[tuple[str, str, str, str]]] = {}
-    lines = md_text.replace("\r\n", "\n").split("\n")
-    cur_h2_num = None
-    cur_key = None
-    in_cfg = False
-    for raw in lines:
-        s = raw.strip()
-        if s.startswith("## "):
-            m2 = re.search(r"第\s*(\d+)\s*阶段|阶段\s*(\d+)", s)
-            cur_h2_num = (m2.group(1) or m2.group(2)) if m2 else None
-            cur_key = None
-            in_cfg = False
-            continue
-        if s.startswith("### "):
-            h3 = clean_md_inline(s[4:])
-            m_step = re.match(r"^(\d+\.\d+)\b", h3)
-            if m_step:
-                cur_key = m_step.group(1)
-            else:
-                m_sub = re.match(r"^(\d+)\.\s+", h3)
-                cur_key = f"{cur_h2_num}.{m_sub.group(1)}" if (m_sub and cur_h2_num is not None) else None
-            in_cfg = False
-            continue
-        if not cur_key:
-            continue
-        if "|" in s:
-            if re.match(r"^\s*\|?[\s:-]+\|", s):
-                continue
-            cols = [clean_md_inline(c) for c in s.strip("|").split("|")]
-            if cols and cols[0].startswith("推荐模型档位"):
-                in_cfg = True
-                continue
-            if in_cfg and len(cols) >= 3:
-                result.setdefault(cur_key, []).append(
-                    (cols[0], cols[1], cols[2], cols[3] if len(cols) >= 4 else "")
-                )
-        elif s and "本步最优模型选择与参数设置" not in s:
-            in_cfg = False
-    return result
-
-
-def sync_original_three_product_mindmaps() -> None:
-    """Idempotently inject per-step model config cards into the 3 original product mindmaps."""
-    for md_file, pack_dir_name, stem in ORIGINAL_THREE_PRODUCT_PACKS:
-        md_text = (ROOT / md_file).read_text(encoding="utf-8")
-        cfg_map = extract_step_model_configs(md_text)
-        pack_dir = ROOT / pack_dir_name
-        html_path = pack_dir / f"{stem}.html"
-        html = html_path.read_text(encoding="utf-8")
-        m = re.search(r"const\s+DATA\s*=\s*(\{.*\});", html)
-        if not m:
-            raise ValueError(f"DATA not found in {html_path}")
-        data = json.loads(m.group(1))
-        matched = 0
-
-        for phase in data.get("children", []):
-            for step in phase.get("children", []):
-                title = step.get("title", "")
-                mk = re.match(r"^(\d+\.\d+)\b", title)
-                key = mk.group(1) if mk else None
-                if not key or key not in cfg_map:
-                    continue
-                entries = cfg_map[key]
-                matched += 1
-                # Strip any prior injected model config block in action & children for idempotency
-                base_action = step.get("action", "")
-                base_action = re.sub(r"\n*⚙️ 模型与参数设置：[\s\S]*$", "", base_action).strip()
-                cfg_lines = []
-                for m_tier, m_sw, m_param, m_alt in entries:
-                    row_s = f"【模型】{m_tier}｜【开关】{m_sw}｜【参数】{m_param}"
-                    if m_alt:
-                        row_s += f"｜【省钱替代】{m_alt}"
-                    cfg_lines.append(row_s)
-                step["action"] = (base_action + "\n\n⚙️ 模型与参数设置：\n" + "\n".join(cfg_lines)).strip()
-
-                old_children = [
-                    c for c in (step.get("children") or [])
-                    if not str(c.get("id", "")).endswith("-cfg1") and not str(c.get("id", "")).endswith("-cfg2")
-                    and not str(c.get("title", "")).startswith("⚙️ 模型配置｜")
-                ]
-                cfg_nodes = []
-                for idx, (m_tier, m_sw, m_param, m_alt) in enumerate(entries[:2]):
-                    short_tier = m_tier[:30] + ("…" if len(m_tier) > 30 else "")
-                    short_param = m_param[:34] + ("…" if len(m_param) > 34 else "")
-                    cfg_detail = f"模型：{m_tier}\n开关：{m_sw}\n参数：{m_param}" + (f"\n省钱替代：{m_alt}" if m_alt else "")
-                    cfg_nodes.append({
-                        "id": f"{step.get('id', key)}-cfg{idx+1}",
-                        "title": f"⚙️ 模型配置｜{short_tier}（{short_param}）",
-                        "action": cfg_detail,
-                    })
-                step["children"] = cfg_nodes + old_children
-
-        data_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-        html = re.sub(r"const\s+DATA\s*=\s*\{.*\};", lambda _: f"const DATA = {data_json};", html, count=1)
-        html_path.write_text(html, encoding="utf-8", newline="\n")
-        (pack_dir / f"{stem}.svg").write_text(render_static_svg(data), encoding="utf-8", newline="\n")
-        (pack_dir / f"{stem}.opml").write_text(sync_docs.build_opml(data), encoding="utf-8", newline="\n")
-        (pack_dir / f"{stem}.mm").write_text(sync_docs.build_freemind(data), encoding="utf-8", newline="\n")
-        sync_docs.write_xmind(data, pack_dir / f"{stem}.xmind")
-        node_cnt = sum(1 for _ in re.finditer(r'"id"\s*:', data_json))
-        print(f"[SYNCED-ORIG] {pack_dir_name} -> injected {matched}/{len(cfg_map)} step configs, {node_cnt} total nodes (5 formats)")
-
-
 if __name__ == "__main__":
-    sync_original_three_product_mindmaps()
     build_all()

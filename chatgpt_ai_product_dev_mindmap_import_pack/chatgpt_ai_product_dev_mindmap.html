@@ -3,18 +3,54 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ChatGPT 会员专属 · AI 产品从 0 到 1 零基础开发执行脑图</title>
+<title>ChatGPT 会员专属 · AI 产品从 0 到 1 零基础开发执行脑图（2026 版）</title>
 <style>
   :root {
     --bg: #F8FAFC;
     --surface: #FFFFFF;
+    --surface-2: #F1F5F9;
+    --topbar-bg: rgba(255,255,255,0.95);
+    --grid-dot: #CBD5E1;
     --border: #E2E8F0;
     --text: #0F172A;
+    --text-2: #334155;
     --muted: #64748B;
     --primary: #0891B2;
     --prompt-bg: #FFFBEB;
-    --prompt-border: #F59E0B;
+    --prompt-head-bg: #FEF3C7;
+    --prompt-head-text: #92400E;
+    --prompt-border: #FCD34D;
+    --placeholder-bg: #FDE68A;
+    --placeholder-text: #92400E;
+    --pill-bg: #EFF6FF;
+    --pill-text: #1D4ED8;
+    --done-bg: #ECFDF5;
+    --done-text: #059669;
+    --done-bd: #6EE7B7;
     --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+  [data-color-mode="dark"] {
+    --bg: #0B1120;
+    --surface: #111827;
+    --surface-2: #1E293B;
+    --topbar-bg: rgba(17, 24, 39, 0.94);
+    --grid-dot: #334155;
+    --border: #263244;
+    --text: #F1F5F9;
+    --text-2: #CBD5E1;
+    --muted: #94A3B8;
+    --prompt-bg: #231C0F;
+    --prompt-head-bg: #362812;
+    --prompt-head-text: #FDE68A;
+    --prompt-border: #854D0E;
+    --placeholder-bg: #713F12;
+    --placeholder-text: #FEF08A;
+    --pill-bg: #1E293B;
+    --pill-text: #93C5FD;
+    --done-bg: #064E3B;
+    --done-text: #6EE7B7;
+    --done-bd: #059669;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -26,7 +62,7 @@
   /* Top Toolbar */
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; height: 58px;
-    background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);
+    background: var(--topbar-bg); backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 18px; z-index: 50; gap: 12px;
@@ -45,31 +81,33 @@
     position: relative; display: flex; align-items: center;
   }
   .search-box input {
-    width: 170px; height: 32px; padding: 0 10px 0 28px;
+    width: 165px; height: 32px; padding: 0 10px 0 28px;
     border: 1px solid var(--border); border-radius: 8px;
-    font-size: 12.5px; outline: none; background: #F1F5F9; transition: all .15s;
+    font-size: 12.5px; outline: none; background: var(--surface-2); color: var(--text); transition: all .15s;
   }
-  .search-box input:focus { background: #fff; border-color: var(--primary); width: 210px; }
+  .search-box input:focus { background: var(--surface); border-color: var(--primary); width: 205px; }
   .search-icon { position: absolute; left: 9px; font-size: 12px; color: var(--muted); pointer-events: none; }
 
   .btn {
     height: 32px; padding: 0 10px; border-radius: 8px;
-    border: 1px solid var(--border); background: #fff; color: var(--text);
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
     font-size: 12.5px; font-weight: 500; cursor: pointer; text-decoration: none;
     display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
-    transition: all .15s;
+    transition: all .15s; font-family: inherit;
   }
-  .btn:hover { background: #F1F5F9; border-color: #CBD5E1; }
+  .btn:hover { background: var(--surface-2); border-color: var(--muted); }
   .btn.active { background: #ECFEFF; color: var(--primary); border-color: #67E8F9; }
+  [data-color-mode="dark"] .btn.active { background: rgba(59, 130, 246, 0.18); color: #93C5FD; border-color: #3B82F6; }
   .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
   .btn.primary:hover { background: #0E7490; }
+  .btn.done-pill { background: var(--done-bg); color: var(--done-text); border-color: var(--done-bd); font-weight: 700; }
   .divider { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
 
   /* Mindmap Viewport */
   #viewport {
     position: fixed; top: 58px; left: 0; right: 0; bottom: 0;
     overflow: hidden; cursor: grab;
-    background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
     background-size: 24px 24px;
   }
   #viewport.dragging { cursor: grabbing; }
@@ -77,7 +115,8 @@
 
   /* SVG Node Styles */
   .link { fill: none; stroke-width: 2.2; stroke-linecap: round; opacity: 0.78; transition: opacity .2s; }
-  .node-group { cursor: pointer; }
+  .node-group { cursor: pointer; transition: opacity .2s; }
+  .node-group.dimmed { opacity: 0.34; }
   .node-rect {
     transition: filter .15s, stroke-width .15s;
   }
@@ -92,7 +131,7 @@
     stroke: #EF4444 !important; stroke-width: 2.8 !important;
   }
   .toggle-circle {
-    fill: #fff; stroke-width: 1.8; cursor: pointer;
+    fill: var(--surface); stroke-width: 1.8; cursor: pointer;
     transition: transform .15s;
   }
   .toggle-text {
@@ -103,7 +142,7 @@
   /* Bottom Zoom Pill */
   .zoom-pill {
     position: fixed; left: 18px; bottom: 18px; z-index: 40;
-    background: rgba(255,255,255,0.95); border: 1px solid var(--border);
+    background: var(--topbar-bg); border: 1px solid var(--border);
     border-radius: 10px; box-shadow: var(--shadow);
     display: flex; align-items: center; padding: 4px; gap: 2px;
   }
@@ -111,12 +150,12 @@
     width: 30px; height: 28px; border: none; background: transparent;
     border-radius: 6px; cursor: pointer; font-size: 14px; color: var(--text);
   }
-  .zoom-pill button:hover { background: #F1F5F9; }
+  .zoom-pill button:hover { background: var(--surface-2); }
   .zoom-val { font-size: 12px; color: var(--muted); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
 
   .hint-bar {
     position: fixed; left: 165px; bottom: 22px; z-index: 30;
-    font-size: 12px; color: var(--muted); background: rgba(255,255,255,0.85);
+    font-size: 12px; color: var(--muted); background: var(--topbar-bg);
     padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
   }
 
@@ -124,7 +163,7 @@
   .drawer {
     position: fixed; top: 58px; right: 0; bottom: 0; width: 420px; max-width: 92vw;
     background: var(--surface); border-left: 1px solid var(--border);
-    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.08);
+    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.14);
     transform: translateX(100%); transition: transform .22s cubic-bezier(.2,.8,.2,1);
     z-index: 45; display: flex; flex-direction: column;
   }
@@ -137,49 +176,61 @@
   .drawer-title { font-size: 16px; font-weight: 700; line-height: 1.4; }
   .drawer-close {
     width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
-    background: #fff; cursor: pointer; font-size: 16px; color: var(--muted); flex-shrink: 0;
+    background: var(--surface-2); cursor: pointer; font-size: 16px; color: var(--muted); flex-shrink: 0;
   }
-  .drawer-close:hover { background: #F1F5F9; color: var(--text); }
+  .drawer-close:hover { background: var(--border); color: var(--text); }
   .drawer-body { padding: 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+
+  .step-done-btn {
+    width: 100%; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+    border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text);
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all .15s; font-family: inherit;
+  }
+  .step-done-btn:hover { border-color: var(--done-text); }
+  .step-done-btn.is-done {
+    background: var(--done-bg); border-color: var(--done-bd); color: var(--done-text);
+  }
 
   .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .pill {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    background: #EFF6FF; color: #1D4ED8; text-decoration: none;
+    background: var(--pill-bg); color: var(--pill-text); text-decoration: none;
   }
-  .pill.link-pill:hover { background: #DBEAFE; }
+  .pill.link-pill:hover { filter: brightness(0.95); }
 
   .section-label {
     font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase;
     letter-spacing: 0.4px; margin-bottom: 6px;
   }
   .action-box {
-    background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px 14px; font-size: 13.5px; line-height: 1.65; color: #334155;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 13.5px; line-height: 1.65; color: var(--text-2);
+    white-space: pre-wrap;
   }
   .prompt-card {
-    background: var(--prompt-bg); border: 1.5px solid #FCD34D; border-radius: 12px;
+    background: var(--prompt-bg); border: 1.5px solid var(--prompt-border); border-radius: 12px;
     overflow: hidden;
   }
   .prompt-card-head {
-    background: #FEF3C7; padding: 9px 14px;
+    background: var(--prompt-head-bg); padding: 9px 14px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    border-bottom: 1px solid #FDE68A;
+    border-bottom: 1px solid var(--prompt-border);
   }
-  .prompt-card-head span { font-size: 13px; font-weight: 700; color: #92400E; }
+  .prompt-card-head span { font-size: 13px; font-weight: 700; color: var(--prompt-head-text); }
   .copy-btn {
     background: #D97706; color: #fff; border: none; border-radius: 7px;
     padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
-    transition: background .15s;
+    transition: background .15s; flex-shrink: 0;
   }
   .copy-btn:hover { background: #B45309; }
   .prompt-pre {
-    padding: 14px; font-size: 13px; line-height: 1.72; color: #1E293B;
+    padding: 14px; font-size: 13px; line-height: 1.72; color: var(--text);
     white-space: pre-wrap; word-break: break-word; font-family: inherit;
   }
   .placeholder {
-    background: #FDE68A; color: #92400E; padding: 1px 4px; border-radius: 4px; font-weight: 600;
+    background: var(--placeholder-bg); color: var(--placeholder-text); padding: 1px 4px; border-radius: 4px; font-weight: 600;
   }
 
   /* All Prompts Playbook View */
@@ -191,13 +242,23 @@
   #playbook-view.show { display: block; }
   .playbook-inner { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
   .pb-phase {
-    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
     padding: 20px 22px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
   }
   .pb-phase-title {
     font-size: 17px; font-weight: 800; margin-bottom: 14px;
     display: flex; align-items: center; gap: 10px;
   }
+  .pb-check {
+    width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--border);
+    background: var(--surface-2); color: transparent; font-size: 12px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all .15s;
+  }
+  .pb-check.is-done {
+    background: var(--done-text); border-color: var(--done-text); color: #fff;
+  }
+  .pb-step-title-wrap { display: flex; align-items: center; gap: 9px; }
   .pb-phase-bar { width: 5px; height: 20px; border-radius: 4px; }
   .pb-item { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
   .pb-item:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
@@ -223,25 +284,27 @@
 
 <header class="topbar">
   <div class="brand">
-    <a class="btn" href="../index.html" title="返回 AI 产品开发指南中心">← 指南中心</a>
+    <a class="btn" id="backPortalLink" href="../index.html" title="返回 AI 产品开发指南中心">← 指南中心</a>
     <div class="brand-dot"></div>
     <h1>ChatGPT 会员专属 · AI 产品从 0 到 1 开发执行脑图</h1>
-    <span>8 大分支 · 12 组提示词/模板 · 负责人重构版</span>
+    <span>8 大分支 · 12 组提示词/模板 · 2026 最新版</span>
   </div>
   <div class="controls">
     <div class="search-box">
       <span class="search-icon">🔍</span>
-      <input id="searchInput" type="text" placeholder="搜索步骤/工具/提示词..." />
+      <input id="searchInput" type="text" placeholder="搜索步骤/提示词 (/)..." />
     </div>
-    <button class="btn active" id="btnMapView">🧠 脑图视图</button>
-    <button class="btn" id="btnPlaybookView">📋 提示词速查表</button>
+    <button class="btn done-pill" id="btnProgressFilter" title="点击切换：高亮未完成步骤">✅ 0/0</button>
+    <button class="btn active" id="btnMapView">🧠 脑图</button>
+    <button class="btn" id="btnPlaybookView">📋 速查表</button>
     <div class="divider hide-sm"></div>
-    <button class="btn hide-sm" id="btnExpandAll">展开全部</button>
-    <button class="btn hide-sm" id="btnCollapse2">仅看主干</button>
-    <button class="btn hide-sm" id="btnFit">适应屏幕</button>
+    <button class="btn hide-sm" id="btnExpandAll">展开</button>
+    <button class="btn hide-sm" id="btnCollapse2">主干</button>
+    <button class="btn hide-sm" id="btnFit">适配</button>
     <div class="divider hide-sm"></div>
-    <button class="btn" id="btnExportSVG">导出 SVG</button>
-    <button class="btn primary" id="btnCopyMD">复制 Markdown</button>
+    <button class="btn hide-sm" id="btnExportSVG">SVG</button>
+    <button class="btn primary" id="btnCopyMD">复制 MD</button>
+    <button class="btn" id="btnThemeToggle" title="切换暗色/浅色主题">🌙</button>
   </div>
 </header>
 
@@ -277,7 +340,104 @@
 <div class="toast" id="toast">已复制到剪贴板</div>
 
 <script>
-const DATA = {"id": "root", "title": "ChatGPT 会员专属 · AI 产品从 0 到 1 零基础开发保姆级实战手册", "subtitle": "8 大分支 + 12 组可复制提示词/模板 + 全流程示范与急救包", "color": "#1E293B", "children": [{"id": "phase-0", "title": "文档导读：ChatGPT 单一会员内部「研发子产品 × 模型档位」精准调度表", "color": "#7C3AED", "tag": "工具全景", "children": [{"id": "p0-1", "title": "核心工具矩阵与分工总览", "tool": "OpenAI Codex (Web / CLI)", "url": "https://chatgpt.com/codex", "action": "省额度又防改崩的核心铁律：ChatGPT Plus 会员的深度推理模型（o3 / Deep Research）有滚动窗口配额，而 o4-mini、标准旗舰 GPT-5 Instant 与 Codex 额度充裕——把好钢用在架构、复杂 Bug 会诊与视觉审图上，常规 UI 微调交给快模型与 Canvas！", "children": [{"id": "p0-1-b1", "title": "0. 项目防失忆中枢：ChatGPT Projects（项目文件夹）（项目级 Files + Instructions）"}, {"id": "p0-1-b2", "title": "1. 市场与竞品调研：ChatGPT Deep Research（多步自主检索研究智能体）"}, {"id": "p0-1-b3", "title": "2A. 草图转可点原型：ChatGPT Canvas（含 Preview 实时运行）（o3（看手绘草图）➔ Instant / Thinking）"}, {"id": "p0-1-b4", "title": "2B. 图标与空状态图：GPT 原生多模态生图（含 Select 局部重绘）（原生图像生成模型）"}, {"id": "p0-1-b5", "title": "3A. 零环境研发（路线 A）：ChatGPT Canvas 代码编辑与实时预览（日常改 UI 用快模型；复杂逻辑切 Thinking / o3）"}]}]}, {"id": "phase-1", "title": "第 0 阶段：网络/额度排雷、选品红黑榜与 Projects 开仓（第 0 天）", "color": "#4F46E5", "tag": "第 0 天", "children": [{"id": "p1-1", "title": "1. 只用 1 个 ChatGPT 会员做国内可用产品的 4 条避坑底线", "tool": "OpenAI Codex (Web / CLI)", "url": "https://chatgpt.com/codex", "action": "研发与国内用户访问分离（极其关键！）：你自己使用 ChatGPT / Codex 研发时需要稳定的海外网络环境；但你做出来的网页产品发给国内微信…；如果产品本身需要调用 AI 大模型怎么办（不买第二份月费会员）？；新手第 1 个产品最推荐：先做纯前端工具（本地 LocalStorage 存数据，零接口成本、零后端安全风险）！", "children": [{"id": "p1-1-b1", "title": "研发与国内用户访问分离（极其关键！）：你自己使用 ChatGPT / Codex 研发时需要稳定的海外网络环境；但你做出来的网页产品发给国内微信…"}, {"id": "p1-1-b2", "title": "如果产品本身需要调用 AI 大模型怎么办（不买第二份月费会员）？"}, {"id": "p1-1-b3", "title": "新手第 1 个产品最推荐：先做纯前端工具（本地 LocalStorage 存数据，零接口成本、零后端安全风险）！"}, {"id": "p1-1-b4", "title": "若必须带 AI 对话/生成功能：绝不能把任何 API Key 硬编码写在前端网页里！免月租方案二选一：① 做成 BYOK（让用户在网页设置框填他…"}, {"id": "p1-1-b5", "title": "配额精打细算铁律：Plus 会员的 Deep Research 和 o3 留给「立项调研、搭核心架构、修连卡 2 次的疑难 Bug、看截图挑刺」…"}]}, {"id": "p1-2", "title": "2. 新手第 1 个产品选品红黑榜（7 天必成法则）", "tool": "OpenAI Codex (Web / CLI)", "url": "https://chatgpt.com/codex", "action": "🟢 绿灯必成（首选路线 A）：独居冰箱食材防过期小助手（打开手机网页 3 秒记下“鲜牛奶 7 天后过期”，绿/黄/红一目了然）；🟢 绿灯必成（首选路线 A）：极简吃药/喝水打卡器、出差行李防漏清单、读书金句卡片生成器（纯浏览器本地就能跑得极其惊艳，发朋友圈或家庭群立刻有人用、极易收获正）；🟡 进阶挑战（路线 B）：自带 BYOK / Workers 限流的周报提纯器、极简双人记账板（跑通第 1 个纯前端作品后，再用 Codex + Cl", "children": [{"id": "p1-2-b1", "title": "🟢 绿灯必成（首选路线 A）：独居冰箱食材防过期小助手（打开手机网页 3 秒记下“鲜牛奶 7 天后过期”，绿/黄/红一目了然）"}, {"id": "p1-2-b2", "title": "🟢 绿灯必成（首选路线 A）：极简吃药/喝水打卡器、出差行李防漏清单、读书金句卡片生成器（纯浏览器本地就能跑得极其惊艳，发朋友圈或家庭群立刻有人用、极易收获正）"}, {"id": "p1-2-b3", "title": "🟡 进阶挑战（路线 B）：自带 BYOK / Workers 限流的周报提纯器、极简双人记账板（跑通第 1 个纯前端作品后，再用 Codex + Cloudflar）"}, {"id": "p1-2-b4", "title": "🔴 红灯必烂尾（别碰）：陌生人交友/二手交易社区、带个人微信自动收款的卖课网、爬淘宝/小红书脚本（涉及冷启动空城、企业营业执照支付资质与反爬法律风险，新手 100% ）"}]}, {"id": "p1-3", "title": "3. 新建 ChatGPT Project 并注入《零基础导师与防膨胀宪法》", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT Projects 独立空间（Instructions + Files）｜【开关】必开：项目级专属指令隔离、后续 PRD 文件挂载；必关：全局闲聊上下文混用（防污染产品边界）｜【参数】4 条硬性宪法控制在 300 字内；全项目锁死 375px 竖屏优先与零海外外链铁律｜【省钱替代】Projects 基础配置零额外配额消耗，Plus/Pro 全档原生可用\n\n在 ChatGPT 左侧栏点击 Projects → New project，起名 MVP-01-我的第一个产品，点击 Instructions 粘贴保存以下规则（该文件夹内所有对话永久自动遵守）：", "children": [{"id": "p1-3-cfg1", "title": "⚙️ 模型配置｜ChatGPT Projects 独立空间（Instruct…（4 条硬性宪法控制在 300 字内；全项目锁死 375px 竖屏优先…）", "action": "模型：ChatGPT Projects 独立空间（Instructions + Files）\n开关：必开：项目级专属指令隔离、后续 PRD 文件挂载；必关：全局闲聊上下文混用（防污染产品边界）\n参数：4 条硬性宪法控制在 300 字内；全项目锁死 375px 竖屏优先与零海外外链铁律\n省钱替代：Projects 基础配置零额外配额消耗，Plus/Pro 全档原生可用"}, {"id": "p1-3-p1", "title": "✨ 提示词 0.1｜填入 ChatGPT Project `Instructions` 的《零基础产品合伙人宪法》", "isPrompt": true, "prompt_title": "提示词 0.1｜填入 ChatGPT Project `Instructions` 的《零基础产品合伙人宪法》", "prompt": "✨ 提示词 0.1｜填入 ChatGPT Project `Instructions` 的《零基础产品合伙人宪法》\n\n我是完全没有软件工程背景的零基础独立创客，正在用 1 周时间开发并上线我人生第一个面向中文手机用户的轻量 Web 产品（MVP）。在本 Project 的所有对话中，请你严格遵守以下 4 条铁律：\n1. 【说人话禁黑话】：全程用通俗大白话解释，必须提到技术词时用生活例子打比方，并明确告诉我鼠标该点界面哪个按钮。\n2. 【极简防膨胀】：主动帮我砍掉注册登录、复杂后端与多余页面，第一版严格锁定在 1 个主界面 + 轻量弹窗以内，且不依赖国内无法直连的海外字体/图标外链（图标一律用内联 SVG 或 Emoji）。\n3. 【防改崩保护】：写或改代码时，每次只修改我指定的那 1 个小点，绝不擅自删改其他已经正常运行的布局、LocalStorage 存储与备份逻辑。\n4. 【移动端与中文优先】：所有界面默认优先适配 375px 手机竖屏单手大按钮点击，全部文案、空状态与报错提示使用温暖自然的简体中文。", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com"}]}]}, {"id": "phase-2", "title": "阶段 1：Deep Research 穿透痛点与一页纸立项（第 1 天）", "color": "#2563EB", "tag": "第 1 天", "children": [{"id": "p2-1", "title": "1.1 把模糊念头缩成 1 个具体生活瞬间（Project 内新建对话）", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-5 Instant（Project 内标准旗舰对话）｜【开关】必开：在 MVP-01 Project 内新建会话；必关：重度 Thinking / Deep Research（先快速聚焦场景，不浪费深度配额）｜【参数】思考深度：关闭，等效 Temp=0.75（发散识别 3 类痛点人群并收敛 1 个 10 秒爽点）｜【省钱替代】GPT-5 Instant 本身即高配额日常档，适合多轮头脑风暴", "children": [{"id": "p2-1-cfg1", "title": "⚙️ 模型配置｜GPT-5 Instant（Project 内标准旗舰对话）（思考深度：关闭，等效 Temp=0.75（发散识别 3 类痛点人群并…）", "action": "模型：GPT-5 Instant（Project 内标准旗舰对话）\n开关：必开：在 MVP-01 Project 内新建会话；必关：重度 Thinking / Deep Research（先快速聚焦场景，不浪费深度配额）\n参数：思考深度：关闭，等效 Temp=0.75（发散识别 3 类痛点人群并收敛 1 个 10 秒爽点）\n省钱替代：GPT-5 Instant 本身即高配额日常档，适合多轮头脑风暴"}, {"id": "p2-1-p1", "title": "✨ 提示词 1.1｜聚焦 10 秒爽点切口（发给 ChatGPT 标准旗舰模型）", "isPrompt": true, "prompt_title": "提示词 1.1｜聚焦 10 秒爽点切口（发给 ChatGPT 标准旗舰模型）", "prompt": "✨ 提示词 1.1｜聚焦 10 秒爽点切口（发给 ChatGPT 标准旗舰模型）\n\n我有一个初步的产品念头：【填写你的原始想法，例如：帮独居上班族管冰箱里的菜和牛奶，别总放到过期烂掉】。\n我想做成免下载、免注册、手机微信点开链接就能直接用的极简网页小工具。请帮我分析：\n1. 对这个痛点最抓狂的 3 类具体人群与触发瞬间分别是什么？\n2. 如果 V1.0 只做 1 个核心动作（10 秒内让用户爽一次），最适合零基础切入的具体场景是哪一个？为什么？", "tool": "OpenAI ChatGPT", "url": "https://chatgpt.com"}]}, {"id": "p2-2", "title": "1.2 开启 Deep Research 做全球同类工具微创新与差评深挖", "tool": "OpenAI ChatGPT", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT Deep Research（多步自主竞品研究）｜【开关】必开：Deep Research 按钮、补充回答澄清问题；必关：Canvas（先产出带出处表格的完整调研报告）｜【参数】自主检索耗时 5~10 分钟；覆盖海外口碑小工具 + 中文应用商店真实差评，低幻觉等效 Temp≈0.2｜【省钱替代】轻度验证或 Plus 滚动配额紧张时，改用 o4-mini-high + 联网搜索\n\n点亮输入框下方的 Deep Research 按钮，花 5 分钟摸清市面竞品底牌（同时建议自己去手机应用商店或小红书搜 2 个同类热门 App 的一星差评截图备查）：", "children": [{"id": "p2-2-cfg1", "title": "⚙️ 模型配置｜ChatGPT Deep Research（多步自主竞品研究…（自主检索耗时 5~10 分钟；覆盖海外口碑小工具 + 中文应用商店真…）", "action": "模型：ChatGPT Deep Research（多步自主竞品研究）\n开关：必开：Deep Research 按钮、补充回答澄清问题；必关：Canvas（先产出带出处表格的完整调研报告）\n参数：自主检索耗时 5~10 分钟；覆盖海外口碑小工具 + 中文应用商店真实差评，低幻觉等效 Temp≈0.2\n省钱替代：轻度验证或 Plus 滚动配额紧张时，改用 o4-mini-high + 联网搜索"}, {"id": "p2-2-p1", "title": "✨ 提示词 1.2｜Deep Research 市场竞品与微创新调研（开启 Deep Research 发送）", "isPrompt": true, "prompt_title": "提示词 1.2｜Deep Research 市场竞品与微创新调研（开启 Deep Research 发送）", "prompt": "✨ 提示词 1.2｜Deep Research 市场竞品与微创新调研（开启 Deep Research 发送）\n\n请帮我对【填写上一步锁定的目标人群与产品场景】做一次深度竞品与用户痛点调研（同时覆盖海外口碑极简小工具与中文主流小程序/App 评价）：\n1. 用表格对比市面上最常见的 5 款类似工具：主打功能、收费门槛、以及用户吐槽最狠的痛点（例如强制登录、录入字段太繁琐、广告多等）；\n2. 海外口碑最好的同类极简工具里，有哪 1～2 个让人眼前一亮的「省事微创新设计」（比如免打字快捷标签、直观视觉颜色等）值得我借鉴？\n3. 给出我的差异化切入建议，帮我确认这个点子值不值得花 1 周做出来（如果已被免费无广告大厂工具完美解决，请直接劝我换题止损！）。", "tool": "Gemini Deep Research", "url": "https://gemini.google.com"}]}, {"id": "p2-3", "title": "1.3 敲定《一页纸立项结论》并作为文件钉入 Project", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】o3 / GPT-5 Thinking + Projects Files｜【开关】必开：深度思考（铁腕砍掉复杂功能）、定稿后上传 project-brief.md 至 Project Files；必关：联网搜索（专注收敛）｜【参数】思考深度：High，等效 Temp=0.2；严格压缩至 300 字以内，强制列出 5 个坚决不做的防膨胀红线｜【省钱替代】立项边界清晰时可切 o4-mini-high 生成，省 o3 额度留给原型与排障\n\n拿到报告后切到 o3 / Thinking（或标准模型），结合你自己搜到的 2 条真实用户吐槽生成《一页纸立项结论》——生成后复制存成一个 project-brief.md 上传进当前 Project 的 Files 里，从此 AI 永远不会跑偏！", "children": [{"id": "p2-3-cfg1", "title": "⚙️ 模型配置｜o3 / GPT-5 Thinking + Projects…（思考深度：High，等效 Temp=0.2；严格压缩至 300 字以…）", "action": "模型：o3 / GPT-5 Thinking + Projects Files\n开关：必开：深度思考（铁腕砍掉复杂功能）、定稿后上传 project-brief.md 至 Project Files；必关：联网搜索（专注收敛）\n参数：思考深度：High，等效 Temp=0.2；严格压缩至 300 字以内，强制列出 5 个坚决不做的防膨胀红线\n省钱替代：立项边界清晰时可切 o4-mini-high 生成，省 o3 额度留给原型与排障"}, {"id": "p2-3-p1", "title": "✨ 提示词 1.3｜生成 300 字《一页纸立项结论》（定稿后存为文件上传回 Project）", "isPrompt": true, "prompt_title": "提示词 1.3｜生成 300 字《一页纸立项结论》（定稿后存为文件上传回 Project）", "prompt": "✨ 提示词 1.3｜生成 300 字《一页纸立项结论》（定稿后存为文件上传回 Project）\n\n综合上面的调研报告与我观察到的真实用户痛点，请帮我浓缩一份不超过 300 字的《一页纸立项结论》，固定包含 4 项：\n1. 目标用户与使用瞬间；\n2. 现有工具最烦人的 1 个核心痛点；\n3. 一句话极简解决方案（用户在 5 秒内怎么操作、看到什么反馈）；\n4. V1.0 明确不做什么（至少列出 5 个容易诱惑新手乱加、但第一版坚决砍掉的复杂功能）。", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com"}]}, {"id": "p2-4", "title": "📌 阶段一示范成品：《冰箱小助手》一页纸立项结论", "action": "目标用户：周末集中逛超市采购、周三做饭才发现酸奶过期生菜烂掉的独居上班族。；核心痛点：现有库存 App 既要注册又要填购买价格、克重、保质期年月日，录 3 样菜要花 2 分钟，用两次就彻底弃坑了。；一句话解决方案：免登录手机网页——点「+ 记一个」，点一下常见食材胶囊（如牛奶/鸡蛋）+ 点一下「3天 / 7天 / 1个月」快捷保质期按钮，3…", "children": [{"id": "p2-4-b1", "title": "目标用户：周末集中逛超市采购、周三做饭才发现酸奶过期生菜烂掉的独居上班族。"}, {"id": "p2-4-b2", "title": "核心痛点：现有库存 App 既要注册又要填购买价格、克重、保质期年月日，录 3 样菜要花 2 分钟，用两次就彻底弃坑了。"}, {"id": "p2-4-b3", "title": "一句话解决方案：免登录手机网页——点「+ 记一个」，点一下常见食材胶囊（如牛奶/鸡蛋）+ 点一下「3天 / 7天 / 1个月」快捷保质期按钮，3…"}, {"id": "p2-4-b4", "title": "第一版明确不做：不做条形码扫码、不做 AI 拍照识别小票、不做账号登录云同步、不做菜谱推荐、不做微信自动推送提醒。"}]}, {"id": "p2-5", "title": "✅ 阶段一验收标准", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "project-brief.md 已上传进你的 ChatGPT Project 文件区；找身边 3 位朋友聊过，确认大家真有这个痛点而非自嗨。"}]}, {"id": "phase-3", "title": "阶段 2：纸笔草图喂 o3 + Canvas Preview 秒玩真原型（第 2 天）", "color": "#0D9488", "tag": "第 2 天", "children": [{"id": "p3-1", "title": "2.1 生成零歧义《极简施工 PRD》（存入 Project 文件区）", "tool": "OpenAI Codex (Web / CLI)", "url": "https://chatgpt.com/codex", "action": "⚙️ 模型与参数设置：\n【模型】o3 / GPT-5 Thinking + Projects Files｜【开关】必开：深度思考、自动读取 project-brief.md，定稿上传 PRD.md；必关：海外字体/外部图标库依赖｜【参数】思考深度：High，等效 Temp=0.2（确保 LocalStorage 字段定义、空状态与异常边界零歧义）｜【省钱替代】纯前端小工具 PRD 可切 o4-mini-high 撰写，精准度已足够", "children": [{"id": "p3-1-cfg1", "title": "⚙️ 模型配置｜o3 / GPT-5 Thinking + Projects…（思考深度：High，等效 Temp=0.2（确保 LocalStor…）", "action": "模型：o3 / GPT-5 Thinking + Projects Files\n开关：必开：深度思考、自动读取 project-brief.md，定稿上传 PRD.md；必关：海外字体/外部图标库依赖\n参数：思考深度：High，等效 Temp=0.2（确保 LocalStorage 字段定义、空状态与异常边界零歧义）\n省钱替代：纯前端小工具 PRD 可切 o4-mini-high 撰写，精准度已足够"}, {"id": "p3-1-p1", "title": "✨ 提示词 2.1｜生成专门喂给 Canvas / Codex 写代码的《极简施工 PRD》", "isPrompt": true, "prompt_title": "提示词 2.1｜生成专门喂给 Canvas / Codex 写代码的《极简施工 PRD》", "prompt": "✨ 提示词 2.1｜生成专门喂给 Canvas / Codex 写代码的《极简施工 PRD》\n\n请严格基于本 Project 中的 `project-brief.md`，帮我编写一份零技术黑话、逻辑严密的《极简施工 PRD》（定稿后我也会上传进 Project 文件区）：\n1. 【核心主流程（4 步流水账）】：打开网页看到什么 ➔ 点哪里 ➔ 填/选什么 ➔ 保存后列表发生什么变化；\n2. 【页面元素全清单】：1 个主视图 + 1 个录入弹窗 + 1 个备份/帮助弹窗上分别有哪些文字、快捷胶囊、筛选标签、操作按钮（含删除二次确认）；\n3. 【本地数据字段定义】：需要浏览器 `LocalStorage` 记住哪几个字段；\n4. 【异常与空状态兜底】：没填名字就点保存怎么提示？列表清空时显示什么温暖引导语和插画？\n5. 【国内极速加载铁律】：严禁引用任何海外 Google Fonts 或外部不稳定图标库，全部图标使用干净的内联 SVG 或原生 Emoji。", "tool": "OpenAI Codex (Web / CLI)", "url": "https://chatgpt.com/codex"}]}, {"id": "p3-2", "title": "2.2 零基础惊艳大招：纸上画草图拍照 + Canvas Preview 直接在网页右侧点着玩！", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】o3 / GPT-5 Thinking（识图）+ Canvas Preview｜【开关】必开：手绘草图拍照上传、Canvas 代码画布 + Preview 实时运行；必关：多文件构建依赖与海外外链｜【参数】思考深度：High，等效 Temp=0.2；单文件 index.html、440px 居中手机卡片宽度、按钮高度 ≥ 44px｜【省钱替代】无手绘草图或仅微调原型配色/文案时，改用 GPT-5 Instant + Canvas\n\n不用学 Figma！你可以在白纸上用圆珠笔画一个丑丑的手机框（或者直接纯文字描述），拍照上传给 o3 / Thinking 模型并点开 Canvas：", "children": [{"id": "p3-2-cfg1", "title": "⚙️ 模型配置｜o3 / GPT-5 Thinking（识图）+ Canva…（思考深度：High，等效 Temp=0.2；单文件 index.ht…）", "action": "模型：o3 / GPT-5 Thinking（识图）+ Canvas Preview\n开关：必开：手绘草图拍照上传、Canvas 代码画布 + Preview 实时运行；必关：多文件构建依赖与海外外链\n参数：思考深度：High，等效 Temp=0.2；单文件 index.html、440px 居中手机卡片宽度、按钮高度 ≥ 44px\n省钱替代：无手绘草图或仅微调原型配色/文案时，改用 GPT-5 Instant + Canvas"}, {"id": "p3-2-p1", "title": "✨ 提示词 2.2｜在 ChatGPT Canvas 生成可直接点击 `Preview` 试玩的静态高颜值原型", "isPrompt": true, "prompt_title": "提示词 2.2｜在 ChatGPT Canvas 生成可直接点击 `Preview` 试玩的静态高颜值原型", "prompt": "✨ 提示词 2.2｜在 ChatGPT Canvas 生成可直接点击 `Preview` 试玩的静态高颜值原型\n\n请严格按照《极简施工 PRD》（以及我附上的手绘布局草图，如有），在右侧 Canvas 中编写一个单文件 `index.html` 可点击静态原型，方便我直接点右上角 `Preview` 交互试玩：\n\n1. 【高级克制视觉美学】：参考苹果备忘录与现代独立应用质感——暖米白背景（`#FAF8F5`）、纯白大圆角卡片（`16px`）配极柔和阴影、主强调色采用清爽森林翠绿（`#059669`），状态标签用柔和绿/琥珀黄/珊瑚红区分，**绝对不要廉价的暗黑紫蓝霓虹渐变**！\n2. 【移动端单手友好】：页面在电脑大屏上自动居中模拟手机卡片宽度（最大宽 `440px`），在手机上 100% 贴合窄屏，按钮高度 ≥ `44px` 好点不误触；\n3. 【预置仿真假数据】：本步先预置 3 条生活化假数据（已过期酸奶、剩 2 天生菜、剩 12 天鸡蛋），让我能在 `Preview` 里点开「+ 记一个」弹窗、切换筛选标签直观感受交互。", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com"}, {"id": "p3-2-b1", "title": "发送下方 提示词 2.2，ChatGPT 会在右侧 Canvas 生成完整的单文件 HTML 原型代码；"}, {"id": "p3-2-b2", "title": "直接点击 Canvas 右上角的 Preview（预览） 按钮——不用保存文件、不用开其他软件，当场就在 ChatGPT 右侧窗口里点击弹窗、点…"}]}, {"id": "p3-3", "title": "2.3 让 o3 扮演“只有 10 秒耐心的小白用户”做视觉体检 & 生成品牌图标", "tool": "ChatGPT o3 深度视觉/逻辑推理", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】o3（视觉放大镜审图挑刺）｜【开关】必开：高清上传 Preview 竖屏截图、新开纯净对话防思维定势；必关：Canvas（先只输出 3 条减法建议）｜【参数】思考深度：High，等效 Temp=0.2（自动放大核查单手大拇指热区、视觉拥挤度与首屏理解门槛）｜【省钱替代】常规布局复检可用 o4-mini-high 识图替代\n【模型】GPT 原生多模态生图（含 Select 涂抹重绘）｜【开关】必开：扁平圆角图标风、瑕疵处用 Select 涂抹重绘；必关：复杂细碎文字（图标保持纯图形）｜【参数】输出 1:1 干净品牌图标或空状态小插画；也可让模型直接转成极简内联 <svg> 省外部图片加载｜【省钱替代】直接用 GPT-5 Instant 生成内联 SVG 图标，零生图配额且加载极快", "children": [{"id": "p3-3-cfg1", "title": "⚙️ 模型配置｜o3（视觉放大镜审图挑刺）（思考深度：High，等效 Temp=0.2（自动放大核查单手大拇指热…）", "action": "模型：o3（视觉放大镜审图挑刺）\n开关：必开：高清上传 Preview 竖屏截图、新开纯净对话防思维定势；必关：Canvas（先只输出 3 条减法建议）\n参数：思考深度：High，等效 Temp=0.2（自动放大核查单手大拇指热区、视觉拥挤度与首屏理解门槛）\n省钱替代：常规布局复检可用 o4-mini-high 识图替代"}, {"id": "p3-3-cfg2", "title": "⚙️ 模型配置｜GPT 原生多模态生图（含 Select 涂抹重绘）（输出 1:1 干净品牌图标或空状态小插画；也可让模型直接转成极简内联…）", "action": "模型：GPT 原生多模态生图（含 Select 涂抹重绘）\n开关：必开：扁平圆角图标风、瑕疵处用 Select 涂抹重绘；必关：复杂细碎文字（图标保持纯图形）\n参数：输出 1:1 干净品牌图标或空状态小插画；也可让模型直接转成极简内联 <svg> 省外部图片加载\n省钱替代：直接用 GPT-5 Instant 生成内联 SVG 图标，零生图配额且加载极快"}, {"id": "p3-3-p1", "title": "✨ 提示词 2.3｜`o3` 视觉放大镜：10 秒耐心小白用户原型挑刺（附原型截图）", "isPrompt": true, "prompt_title": "提示词 2.3｜`o3` 视觉放大镜：10 秒耐心小白用户原型挑刺（附原型截图）", "prompt": "✨ 提示词 2.3｜`o3` 视觉放大镜：10 秒耐心小白用户原型挑刺（附原型截图）\n\n这是我刚在 Canvas 里跑出来的第一版产品界面截图【粘贴截图】。\n请你站在一个「第一次在微信里点开它、只有 10 秒耐心」的普通用户视角，放大检查画面细节：\n1. 第一眼 3 秒内能看懂这工具是干嘛的、下一步该点哪吗？标题或主按钮要不要改得更直白？\n2. 画面里有没有多余拥挤的元素可以直接删掉做减法？\n3. 手机单手大拇指点击时，哪个按钮太小或太靠边容易误触？\n请只给我最关键的 3 条微调建议！", "tool": "ChatGPT o3 深度视觉/逻辑推理", "url": "https://chatgpt.com"}, {"id": "p3-3-b1", "title": "在 Canvas Preview 里截一张图，新开一个 o3 对话发过去挑刺："}, {"id": "p3-3-b2", "title": "按这 3 条建议回 Canvas 微调定稿后，顺手让 GPT 原生多模态生图 画一张清爽的圆角扁平品牌小图标（下载备用，或让 AI 直接写成精美…"}]}, {"id": "p3-4", "title": "✅ 阶段二验收标准", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com", "action": "在 ChatGPT Canvas Preview 中已能顺畅点击体验完整原型界面，视觉清爽无多余按钮，需求正式冻结不再中途乱加新页面。"}]}, {"id": "phase-4", "title": "阶段 3：双路线研发实战（Canvas 免环境单文件 vs Codex 工程级自动化｜第 3～4 天）", "color": "#DC2626", "tag": "第 3～4 天", "children": [{"id": "p4-1", "title": "3.1 路线 A（纯零基础首选）：全程在 ChatGPT Canvas 内把原型变成免环境真产品", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-5 Thinking / o3 + Canvas（单文件完整逻辑）｜【开关】必开：Canvas 右栏增量更新（严禁省略旧代码）、本地零点时区计算、输入框 ≥ 16px；必关：联网搜索｜【参数】思考深度：High，等效 Temp=0.2（严密实现 LocalStorage 持久化、防连点锁、JSON+口令双备份）｜【省钱替代】常规字段增补与表单逻辑可用 o4-mini-high + Canvas，省 o3 额度\n\n继续在刚才界面满意的 Canvas 画布中，发送下面指令打通真实本地存储与微信防丢双备份，完成后点击 Canvas 右上角 下载（Download） 存到电脑桌面英文文件夹 fridge-helper/index.html，双击就能在浏览器真刀真枪使用！", "children": [{"id": "p4-1-cfg1", "title": "⚙️ 模型配置｜GPT-5 Thinking / o3 + Canvas（单…（思考深度：High，等效 Temp=0.2（严密实现 LocalSt…）", "action": "模型：GPT-5 Thinking / o3 + Canvas（单文件完整逻辑）\n开关：必开：Canvas 右栏增量更新（严禁省略旧代码）、本地零点时区计算、输入框 ≥ 16px；必关：联网搜索\n参数：思考深度：High，等效 Temp=0.2（严密实现 LocalStorage 持久化、防连点锁、JSON+口令双备份）\n省钱替代：常规字段增补与表单逻辑可用 o4-mini-high + Canvas，省 o3 额度"}, {"id": "p4-1-p1", "title": "✨ 提示词 3.1｜路线 A：在 Canvas 内保留视觉样式、跑通真实功能与微信双保险备份", "isPrompt": true, "prompt_title": "提示词 3.1｜路线 A：在 Canvas 内保留视觉样式、跑通真实功能与微信双保险备份", "prompt": "✨ 提示词 3.1｜路线 A：在 Canvas 内保留视觉样式、跑通真实功能与微信双保险备份\n\n当前 Canvas 原型的视觉配色和排版我很满意，请 100% 保留现有外观，在此基础上把全部真实交互逻辑跑通（保持单个纯 `index.html` 文件，零外部构建依赖）：\n\n1. 【真实持久化】：使用浏览器 `LocalStorage` 保存所有新增、常见食材胶囊一键填入、保质期快捷计算、「已吃掉」归档折叠与删除（带二次确认）操作，刷新浏览器数据绝不丢失；\n2. 【新用户零门槛冷启动】：仅当用户第一次打开（本地无历史记录）时，自动展示 3 条示例食材并附带醒目的「一键清空示例」小按钮；\n3. 【防手抖连点锁】：点击「保存」按钮后立即关闭弹窗并锁定防重，杜绝连点生成两条重复记录；\n4. 【数据防丢双保险（必做）】：在右上角「备份」弹窗同时提供：①「导出 JSON 备份文件」与「导入文件恢复」；② **「一键复制纯文本备份口令」与「粘贴口令恢复」**（专门解决微信内置浏览器拦截文件下载的问题，让用户在微信里复制一段文本发给文件传输助手就能永久备份！）；同时严格按本地年月日零点算剩余天数（防时区差 1 天），输入框字号 ≥ `16px` 防 iOS 缩放。", "tool": "Gemini Canvas", "url": "https://gemini.google.com"}]}, {"id": "p4-2", "title": "3.2 路线 B（进阶工程王炸）：激活会员自带的 OpenAI Codex（Web 云端 / 本地 CLI 免 API 费写多文件项目）", "tool": "OpenAI Codex (Web / CLI)", "url": "https://chatgpt.com/codex", "action": "⚙️ 模型与参数设置：\n【模型】OpenAI Codex Web（云端独立沙盒智能体）｜【开关】必开：绑定 GitHub 仓库、PRD.md 入库、自动跑 npm run build 测试提 PR；必关：跳过构建检查直接合并｜【参数】reasoning_effort=high（初始化架构与多文件联调）；完成后自动产出可审阅 Diff 与 Pull Request｜【省钱替代】简单样式与文案 PR 调至 reasoning_effort=medium，响应更快且省 Codex 额度\n【模型】OpenAI Codex CLI（本地终端免 API 费）｜【开关】必开：Sign in with ChatGPT（走会员订阅免绑 API 卡）、纯英文路径、小步 git commit；必关：高危无确认批量删文件｜【参数】复杂逻辑排障设 reasoning_effort=high，日常单组件开发设 reasoning_effort=medium｜【省钱替代】单文件轻量工具直接回归 3.1 Canvas 路线 A，无需开多文件工程\n\n如果你做的是多组件 React/Vite 应用或带 Cloudflare Workers 后端的进阶项目，直接启用你 ChatGPT Plus/Pro 会员免费包含的 OpenAI Codex（不用额外绑 API 计费卡！）：", "children": [{"id": "p4-2-cfg1", "title": "⚙️ 模型配置｜OpenAI Codex Web（云端独立沙盒智能体）（reasoning_effort=high（初始化架构与多文件联调）…）", "action": "模型：OpenAI Codex Web（云端独立沙盒智能体）\n开关：必开：绑定 GitHub 仓库、PRD.md 入库、自动跑 npm run build 测试提 PR；必关：跳过构建检查直接合并\n参数：reasoning_effort=high（初始化架构与多文件联调）；完成后自动产出可审阅 Diff 与 Pull Request\n省钱替代：简单样式与文案 PR 调至 reasoning_effort=medium，响应更快且省 Codex 额度"}, {"id": "p4-2-cfg2", "title": "⚙️ 模型配置｜OpenAI Codex CLI（本地终端免 API 费）（复杂逻辑排障设 reasoning_effort=high，日常单组…）", "action": "模型：OpenAI Codex CLI（本地终端免 API 费）\n开关：必开：Sign in with ChatGPT（走会员订阅免绑 API 卡）、纯英文路径、小步 git commit；必关：高危无确认批量删文件\n参数：复杂逻辑排障设 reasoning_effort=high，日常单组件开发设 reasoning_effort=medium\n省钱替代：单文件轻量工具直接回归 3.1 Canvas 路线 A，无需开多文件工程"}, {"id": "p4-2-b1", "title": "用法 ① 纯网页云端沙盒（chatgpt.com/codex）：连接你的 GitHub 账号与空仓库，直接用中文下达任务（如“按仓库里的 PRD…"}, {"id": "p4-2-b2", "title": "用法 ② 本地电脑终端（Codex CLI）：电脑安装 Node.js 后，在终端运行 npm install -g @openai/codex…"}]}, {"id": "p4-3", "title": "3.3 小步微调铁律、里程碑存档与 o3 疑难 Bug 会诊破死循环", "tool": "OpenAI Codex (Web / CLI)", "url": "https://chatgpt.com/codex", "action": "⚙️ 模型与参数设置：\n【模型】GPT-5 Instant + Canvas（局部框选小步微调）｜【开关】必开：鼠标只框选目标函数/区块修改、改前留桌面版本号备份；必关：整篇重吐覆盖旧代码｜【参数】思考深度：关闭，等效 Temp=0.35~0.5；严格遵守「每次只改 1 个小点」防改崩｜【省钱替代】GPT-5 Instant 或 o4-mini 承接 90% 高频 UI 小调整\n【模型】o3（深度推理疑难 Bug 急救会诊）｜【开关】必开：新开纯净对话 + 粘贴完整 F12 Console 红字与当前源码；必关：盲猜无报错上下文的“帮我修一下”｜【参数】思考深度：High，等效 Temp=0.2；强制先 1 句大白话定位根因，再最小化补丁修复｜【省钱替代】连续卡 1 次先试 o4-mini-high；连卡 2 次必上 o3 一次止损\n\n(附：如果你走进阶路线 B 且接了 Cloudflare Workers 后端 API，上线前务必让 o3 检查一遍：确认前端源码 0 密钥暴露、Workers 服务端已加单 IP 每日 5 次限流与 CORS 白名单、且按量 API 后台已设硬性金额封顶。)", "children": [{"id": "p4-3-cfg1", "title": "⚙️ 模型配置｜GPT-5 Instant + Canvas（局部框选小步微…（思考深度：关闭，等效 Temp=0.35~0.5；严格遵守「每次只改…）", "action": "模型：GPT-5 Instant + Canvas（局部框选小步微调）\n开关：必开：鼠标只框选目标函数/区块修改、改前留桌面版本号备份；必关：整篇重吐覆盖旧代码\n参数：思考深度：关闭，等效 Temp=0.35~0.5；严格遵守「每次只改 1 个小点」防改崩\n省钱替代：GPT-5 Instant 或 o4-mini 承接 90% 高频 UI 小调整"}, {"id": "p4-3-cfg2", "title": "⚙️ 模型配置｜o3（深度推理疑难 Bug 急救会诊）（思考深度：High，等效 Temp=0.2；强制先 1 句大白话定位…）", "action": "模型：o3（深度推理疑难 Bug 急救会诊）\n开关：必开：新开纯净对话 + 粘贴完整 F12 Console 红字与当前源码；必关：盲猜无报错上下文的“帮我修一下”\n参数：思考深度：High，等效 Temp=0.2；强制先 1 句大白话定位根因，再最小化补丁修复\n省钱替代：连续卡 1 次先试 o4-mini-high；连卡 2 次必上 o3 一次止损"}, {"id": "p4-3-p1", "title": "✨ 提示词 3.2｜`o3` 深度推理：零基础 F12 红字修 Bug 急救会诊指令", "isPrompt": true, "prompt_title": "提示词 3.2｜`o3` 深度推理：零基础 F12 红字修 Bug 急救会诊指令", "prompt": "✨ 提示词 3.2｜`o3` 深度推理：零基础 F12 红字修 Bug 急救会诊指令\n\n我完全不懂代码，刚才测试网页时遇到了报错（或者上一次修改没修好）：\n- 我刚才做了什么操作：【例如：没选日期直接点保存按钮】\n- 实际发生的异常现象：【例如：弹窗卡死关不掉 / 页面变白】\n- 浏览器 F12 Console 红色报错原文或截图：【粘贴红字报错或上传截图】\n- 当前代码文件：【上传或粘贴当前 index.html】\n\n请你用深度推理：1) 先用 1 句大白话告诉我病根出在哪；2) 只针对这个病根给出最稳妥的精准修复，绝对不要破坏其他已经正常的样式、LocalStorage 存储和备份口令功能！", "tool": "ChatGPT o3 深度视觉/逻辑推理", "url": "https://chatgpt.com"}, {"id": "p4-3-b1", "title": "小步微调（Canvas 鼠标框选神技）：想改某一个小功能（比如加个“临期筛选”），在 Canvas 右栏只框选相关的那一段代码或列表区域提要求，…"}, {"id": "p4-3-b2", "title": "桌面版本号备份（或 Git 提交）：每跑通一步，立刻把桌面的 index.html 复制一份改名 index-v0.1-能保存了.html（用 …"}, {"id": "p4-3-b3", "title": "连修 2 次没好 = 抓 F12 Console 红字找 o3 会诊：网页白屏或按钮点不动时，在浏览器按 F12 → 点顶部 Console 标…"}]}, {"id": "p4-4", "title": "✅ 阶段三验收标准", "action": "本地浏览器走通「新增 ➔ 刷新数据仍在 ➔ 归档/删除 ➔ 筛选」全流程且 F12 Console 零红字；；亲手测通「复制纯文本备份口令 ➔ 清空所有数据 ➔ 粘贴口令完整恢复」；；桌面（或 GitHub）已留存一份干净可用的稳定版备份。", "children": [{"id": "p4-4-b1", "title": "本地浏览器走通「新增 ➔ 刷新数据仍在 ➔ 归档/删除 ➔ 筛选」全流程且 F12 Console 零红字；"}, {"id": "p4-4-b2", "title": "亲手测通「复制纯文本备份口令 ➔ 清空所有数据 ➔ 粘贴口令完整恢复」；"}, {"id": "p4-4-b3", "title": "桌面（或 GitHub）已留存一份干净可用的稳定版备份。"}]}]}, {"id": "phase-5", "title": "阶段 4：Python 边界用例压测 + 免外币卡上线国内直连网址（第 5 天）", "color": "#EA580C", "tag": "第 5 天", "children": [{"id": "p5-1", "title": "4.1 生成 10 项魔鬼自测清单 & 补齐微信分享名片与问卷入口", "tool": "OpenAI Codex (Web / CLI)", "url": "https://chatgpt.com/codex", "action": "⚙️ 模型与参数设置：\n【模型】GPT-5 Instant + Canvas / OpenAI Codex｜【开关】必开：内联 SVG data URI Favicon、og:title/og:description、375px 软键盘滚动适配；必关：改动已测通的存储逻辑｜【参数】Codex 设 reasoning_effort=medium（或 Canvas 等效 Temp=0.2~0.3）；同步用 Python 代码沙盒 批量生成 10 条边界自测用例｜【省钱替代】门面打磨全程用 GPT-5 Instant / o4-mini 即可，不耗 o3 深度配额", "children": [{"id": "p5-1-cfg1", "title": "⚙️ 模型配置｜GPT-5 Instant + Canvas / OpenA…（Codex 设 reasoning_effort=medium（或 …）", "action": "模型：GPT-5 Instant + Canvas / OpenAI Codex\n开关：必开：内联 SVG data URI Favicon、og:title/og:description、375px 软键盘滚动适配；必关：改动已测通的存储逻辑\n参数：Codex 设 reasoning_effort=medium（或 Canvas 等效 Temp=0.2~0.3）；同步用 Python 代码沙盒 批量生成 10 条边界自测用例\n省钱替代：门面打磨全程用 GPT-5 Instant / o4-mini 即可，不耗 o3 深度配额"}, {"id": "p5-1-p1", "title": "✨ 提示词 4.1｜补齐上线体验细节、内联 SVG 图标、微信分享名片与反馈入口", "isPrompt": true, "prompt_title": "提示词 4.1｜补齐上线体验细节、内联 SVG 图标、微信分享名片与反馈入口", "prompt": "✨ 提示词 4.1｜补齐上线体验细节、内联 SVG 图标、微信分享名片与反馈入口\n\n在正式发布上线前，请在不破坏现有任何功能的前提下，帮我补齐 4 个产品化细节：\n1. 在顶栏加一个清爽低调的「帮助与反馈」小按钮，点击弹出 3 句极简上手说明，并放一个醒目的「💬 提建议 / 报 Bug」按钮（点击新标签页打开我的问卷链接：【粘贴问卷链接】）；\n2. 网页品牌与外部分享信息：把 `<title>` 改为中文产品名【如：冰箱小管家｜防过期极简清单】，用一段干净精美的内联 SVG data URI 设置网页 Favicon 图标，并补齐 Open Graph（`og:title` / `og:description`）供浏览器标签页、微信收藏转发及外部平台识别*(注：微信聊天直接发裸 URL 不会自动生成图文卡片，发群建议配产品实拍图 + 二维码海报！)*；\n3. 检查 375px 手机竖屏及手机输入法软键盘弹出时，弹窗底部「保存」按钮是否能正常滚动点击不被遮挡；\n4. 在帮助卡片底部加上安心提示：「你的所有记录仅保存在当前设备本地浏览器中，不会上传服务器，建议定期复制备份口令留存」。", "tool": "OpenAI Codex (Web / CLI)", "url": "https://chatgpt.com/codex"}, {"id": "p5-1-b1", "title": "1 分钟免费建好用户反馈问卷：面向国内微信朋友，推荐用免费的 腾讯问卷（wj.qq.com） 或 飞书表单 建一份 4 道题（3 单选 + 1 …"}, {"id": "p5-1-b2", "title": "回到 Canvas / Codex 补齐上线门面细节，并按 10 项边界清单（空提交、输入 500 字超长 Emoji、手机软键盘弹出是否挡住保…"}]}, {"id": "p5-2", "title": "4.2 全程免外币卡 & 国内微信可直连部署：GitHub → Cloudflare Pages 手把手 4 步", "tool": "OpenAI Codex (Web / CLI)", "url": "https://chatgpt.com/codex", "action": "⚙️ 模型与参数设置：\n【模型】GitHub + Cloudflare Pages（免费静态托管）｜【开关】必开：Connect to Git 自动构建、自动 HTTPS、Deployments 一键 Rollback；必关：*.vercel.app（国内直连易失联）、手传未编译 React 源码｜【参数】路线 A 单文件：构建命令留空、输出目录 /；路线 B Vite：命令 npm run build、目录 dist｜【省钱替代】路线 A 单文件也可直接用 Cloudflare Pages Direct Upload 拖入 index.html，零配置上线\n【模型】Cloudflare Workers（进阶带 AI 接口必选）｜【开关】必开：加密环境变量存 Key、CORS 白名单、单 IP 每日 5 次限流；必关：任何前端硬编码 API Key｜【参数】免费版每天 10 万次 调用额度；上游按量 Key 后台必设 ¥10~20 硬封顶｜【省钱替代】纯前端工具零后端成本，或采用 BYOK 让用户本地自填 Key（零服务端费用）\n\n重要排雷：千万别部署到默认 *.vercel.app（国内移动网络打不开）！按下面 4 步零成本拿到国内微信秒开的 https:// 正式网址：", "children": [{"id": "p5-2-cfg1", "title": "⚙️ 模型配置｜GitHub + Cloudflare Pages（免费静态…（路线 A 单文件：构建命令留空、输出目录 /；路线 B Vite：命…）", "action": "模型：GitHub + Cloudflare Pages（免费静态托管）\n开关：必开：Connect to Git 自动构建、自动 HTTPS、Deployments 一键 Rollback；必关：*.vercel.app（国内直连易失联）、手传未编译 React 源码\n参数：路线 A 单文件：构建命令留空、输出目录 /；路线 B Vite：命令 npm run build、目录 dist\n省钱替代：路线 A 单文件也可直接用 Cloudflare Pages Direct Upload 拖入 index.html，零配置上线"}, {"id": "p5-2-cfg2", "title": "⚙️ 模型配置｜Cloudflare Workers（进阶带 AI 接口必选…（免费版每天 10 万次 调用额度；上游按量 Key 后台必设 ¥10…）", "action": "模型：Cloudflare Workers（进阶带 AI 接口必选）\n开关：必开：加密环境变量存 Key、CORS 白名单、单 IP 每日 5 次限流；必关：任何前端硬编码 API Key\n参数：免费版每天 10 万次 调用额度；上游按量 Key 后台必设 ¥10~20 硬封顶\n省钱替代：纯前端工具零后端成本，或采用 BYOK 让用户本地自填 Key（零服务端费用）"}, {"id": "p5-2-b1", "title": "登录 GitHub（https://github.com），点右上角 + → New repository 新建仓库（如 fridge-help…"}, {"id": "p5-2-b2", "title": "如果你是路线 A 单文件 index.html：直接在网页点 uploading an existing file 把桌面的 index.htm…"}, {"id": "p5-2-b3", "title": "如果你是路线 B Codex React/Vite 源码工程：切记不能直接把未编译的源码 ZIP 拖进手动上传区（否则打开必白屏），必须通过 G…"}, {"id": "p5-2-b4", "title": "打开免费托管平台 Cloudflare Pages（https://pages.cloudflare.com，注册免绑信用卡）：点击 Worke…"}, {"id": "p5-2-b5", "title": "选择 Connect to Git 授权选中你的 fridge-helper 仓库（单文件 HTML 构建命令留空、输出目录填 /；Vite 工…"}]}, {"id": "p5-3", "title": "4.3 手机微信 4G/5G 裸连真机验收 & 1 对 1 破冰邀测", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-5 Instant（Project 内冷启动文案生成）｜【开关】必开：口语真诚克制约束；必关：重度 Thinking / o3（防写出官方公关广告腔）、硬外链｜【参数】思考深度：关闭，等效 Temp=0.75；严格限字：私聊 ≤ 60 字、朋友圈 ≤ 100 字、社群 ≤ 140 字｜【省钱替代】GPT-5 Instant 额度充裕，可自由多出几版按好友关系微调", "children": [{"id": "p5-3-cfg1", "title": "⚙️ 模型配置｜GPT-5 Instant（Project 内冷启动文案生成…（思考深度：关闭，等效 Temp=0.75；严格限字：私聊 ≤ 60 …）", "action": "模型：GPT-5 Instant（Project 内冷启动文案生成）\n开关：必开：口语真诚克制约束；必关：重度 Thinking / o3（防写出官方公关广告腔）、硬外链\n参数：思考深度：关闭，等效 Temp=0.75；严格限字：私聊 ≤ 60 字、朋友圈 ≤ 100 字、社群 ≤ 140 字\n省钱替代：GPT-5 Instant 额度充裕，可自由多出几版按好友关系微调"}, {"id": "p5-3-p1", "title": "✨ 提示词 4.2｜生成零硬广感的种子用户 1 对 1 私聊与小红书防限流文案", "isPrompt": true, "prompt_title": "提示词 4.2｜生成零硬广感的种子用户 1 对 1 私聊与小红书防限流文案", "prompt": "✨ 提示词 4.2｜生成零硬广感的种子用户 1 对 1 私聊与小红书防限流文案\n\n我用 ChatGPT 零基础做出了自己第一个解决【核心痛点】的免费免登录网页小工具，网址是：【粘贴网址】。\n请帮我写 3 版真诚克制、完全不像打广告的邀测文案：\n1. 1 对 1 私聊好朋友当“找茬官”版（60 字以内，请对方只花 30 秒试记一样东西并语音喷我哪里不好用）；\n2. 微信朋友圈幕后故事版（100 字以内）；\n3. 小红书 / 豆瓣社群防限流图文版（140 字以内，不直接放硬外链防吞帖，聊痛点晒界面引导评论体验）。", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com"}, {"id": "p5-3-b1", "title": "真机裸连必测：把 https://xxx.pages.dev 发到自己手机微信「文件传输助手」，关掉手机代理和 Wi-Fi，用普通 4G/5G …"}, {"id": "p5-3-b2", "title": "冷启动别只丢大群：先 1 对 1 私聊 5 位独居或做饭的朋友，发下面真诚找茬话术："}]}, {"id": "p5-4", "title": "✅ 阶段四验收标准", "action": "不开代理的普通手机微信内点击公网 HTTPS 链接能正常打开使用、标题图标整洁美观，且至少收集到 5 位真实朋友的上手试用反馈。"}]}, {"id": "phase-6", "title": "阶段 5：Python 数据沙盒 反馈归因 + Codex Web 手机远程发版飞轮（长期循环）", "color": "#059669", "tag": "长期循环", "children": [{"id": "p6-1", "title": "5.1 把问卷表格与聊天吐槽丢进 ChatGPT Python 沙盒 区分真刚需与伪需求", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-5 Thinking / o3 + Python 代码沙盒｜【开关】必开：上传原始 Excel/CSV、Python Code Interpreter 频次聚类、对照 project-brief.md 砍伪需求；必关：脱离数据的拍脑袋加功能｜【参数】思考深度：High，等效 Temp=0.2；锁定 V1.1 仅做 Top 3 且强制要求向后兼容 LocalStorage 旧数据｜【省钱替代】反馈条目较少（< 30 条）时可切 o4-mini + Python 代码沙盒 完成聚类\n\n收集到第一批用户反馈（以及 Cloudflare Pages 后台免费的 Web Analytics 访问 UV 数据）后，把问卷导出的 Excel/CSV 表格和微信好友吐槽文字直接拖进你的 MVP-01 Project 对话框：", "children": [{"id": "p6-1-cfg1", "title": "⚙️ 模型配置｜GPT-5 Thinking / o3 + Python 代…（思考深度：High，等效 Temp=0.2；锁定 V1.1 仅做 T…）", "action": "模型：GPT-5 Thinking / o3 + Python 代码沙盒\n开关：必开：上传原始 Excel/CSV、Python Code Interpreter 频次聚类、对照 project-brief.md 砍伪需求；必关：脱离数据的拍脑袋加功能\n参数：思考深度：High，等效 Temp=0.2；锁定 V1.1 仅做 Top 3 且强制要求向后兼容 LocalStorage 旧数据\n省钱替代：反馈条目较少（< 30 条）时可切 o4-mini + Python 代码沙盒 完成聚类"}, {"id": "p6-1-p1", "title": "✨ 提示词 5.1｜Python 沙盒量化统计反馈 + 对照立项初心排定 V1.1 Top 3 清单", "isPrompt": true, "prompt_title": "提示词 5.1｜Python 沙盒量化统计反馈 + 对照立项初心排定 V1.1 Top 3 清单", "prompt": "✨ 提示词 5.1｜Python 沙盒量化统计反馈 + 对照立项初心排定 V1.1 Top 3 清单\n\n我上传了首周用户反馈问卷导出表以及微信私聊收到的口头吐槽：【补充口头吐槽】。\n请结合本 Project 中的 `project-brief.md` 极简初心，调用 Python 沙盒帮我统计分析并输出《V1.1 迭代决策单》：\n1. 【高频问题量化排序】：统计用户卡顿/吐槽出现频次最高的前 3 类问题；\n2. 【真刚需 vs 伪需求铁腕切割】：明确标出哪些是「必须立刻修的阻断 Bug」、哪些是「投入极小体验飙升的高频真刚需」、哪些是「违背免登录极简定位必须果断拒绝的伪需求」；\n3. 【V1.1 安全升级指令】：挑出最值得做的 Top 3 小优化，写成一段可直接发给 Canvas 或 Codex 执行的精确修改指令（强制要求向后兼容 V1.0 用户浏览器 `LocalStorage` 里的旧数据，绝不因缺新字段导致老用户白屏！）。", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com"}]}, {"id": "p6-2", "title": "5.2 体验未来感维护：用 Codex Web 在手机上自动改完 V1.1 提 PR 1 分钟上线！", "tool": "OpenAI Codex (Web / CLI)", "url": "https://chatgpt.com/codex", "action": "⚙️ 模型与参数设置：\n【模型】OpenAI Codex Web（手机端云沙盒自动提 PR）｜【开关】必开：绑定目标 GitHub 仓库、自动构建校验、LocalStorage 旧字段兼容；必关：未审查 Diff 直接盲目强制覆盖 main｜【参数】reasoning_effort=medium（常规 Top 3 小优化）或 high（涉及数据结构升级），自动提交干净 PR｜【省钱替代】纯单文件路线 A 也可在电脑 Canvas 划选微调 后拖进 GitHub 更新\n【模型】o3（合并前 PR Diff 安全复核，可选）｜【开关】必开：重点核查老数据缺失新字段默认值兜底；必关：顺带提出新需求扩散｜【参数】思考深度：High，等效 Temp=0.2（1 分钟确认零破坏性改动后再点 Merge 触发 Cloudflare 自动发版）｜【省钱替代】极简文案/样式 PR 直接用 o4-mini 或肉眼看 Diff 即可合并\n\n当你的代码已经托管在 GitHub + Cloudflare Pages 后：", "children": [{"id": "p6-2-cfg1", "title": "⚙️ 模型配置｜OpenAI Codex Web（手机端云沙盒自动提 PR）（reasoning_effort=medium（常规 Top 3 小…）", "action": "模型：OpenAI Codex Web（手机端云沙盒自动提 PR）\n开关：必开：绑定目标 GitHub 仓库、自动构建校验、LocalStorage 旧字段兼容；必关：未审查 Diff 直接盲目强制覆盖 main\n参数：reasoning_effort=medium（常规 Top 3 小优化）或 high（涉及数据结构升级），自动提交干净 PR\n省钱替代：纯单文件路线 A 也可在电脑 Canvas 划选微调 后拖进 GitHub 更新"}, {"id": "p6-2-cfg2", "title": "⚙️ 模型配置｜o3（合并前 PR Diff 安全复核，可选）（思考深度：High，等效 Temp=0.2（1 分钟确认零破坏性改动…）", "action": "模型：o3（合并前 PR Diff 安全复核，可选）\n开关：必开：重点核查老数据缺失新字段默认值兜底；必关：顺带提出新需求扩散\n参数：思考深度：High，等效 Temp=0.2（1 分钟确认零破坏性改动后再点 Merge 触发 Cloudflare 自动发版）\n省钱替代：极简文案/样式 PR 直接用 o4-mini 或肉眼看 Diff 即可合并"}, {"id": "p6-2-b1", "title": "哪怕你在地铁上没带电脑，用手机打开 chatgpt.com/codex 选中你的仓库，把上一步生成的【V1.1 安全升级指令】发给 Codex；"}, {"id": "p6-2-b2", "title": "Codex 会在云端沙盒自动改好代码、检查语法并向你的 GitHub 仓库提交一个 Pull Request（你甚至可以让 o3 先审一遍 Di…"}, {"id": "p6-2-b3", "title": "在 GitHub 点一下 Merge pull request ➔ Cloudflare Pages 自动触发重新部署 ➔ 1 分钟后线上 V1…"}]}]}, {"id": "phase-7", "title": "阶段 6（附录）：ChatGPT 产品开发核心黑话对照表 & 6 大翻车急救包", "color": "#475569", "tag": "附录", "children": [{"id": "p7-1", "title": "1. ChatGPT 独立开发 10 个核心概念大白话对照表", "tool": "OpenAI Codex (Web / CLI)", "url": "https://chatgpt.com/codex", "action": "常见词 / 子产品：一句话大白话解释；ChatGPT Projects：你的专属项目保密室，把立项书和 PRD 传进文件区，新开多少个对话 AI 都不会忘掉最初约定。；Canvas Preview（实时预览）：不用下载文件也不用装编程环境，直接在 ChatGPT 网页右半边把代码变成真网页点着玩。", "children": [{"id": "p7-1-b1", "title": "常见词 / 子产品：一句话大白话解释"}, {"id": "p7-1-b2", "title": "ChatGPT Projects：你的专属项目保密室，把立项书和 PRD 传进文件区，新开多少个对话 AI 都不会忘掉最初约定。"}, {"id": "p7-1-b3", "title": "Canvas Preview（实时预览）：不用下载文件也不用装编程环境，直接在 ChatGPT 网页右半边把代码变成真网页点着玩。"}, {"id": "p7-1-b4", "title": "OpenAI Codex（Web / CLI）：ChatGPT 会员免费自带的“自动程序员”，能连 GitHub 或本地文件夹自己写多文件代码、跑测试、提 PR。"}, {"id": "p7-1-b5", "title": "o3 视觉推理排错：擅长看图放大找茬的理科大脑，把手机排版错位截图和 F12 红字丢给它，一抓一个准。"}]}, {"id": "p7-2", "title": "2. 纯 ChatGPT 会员做产品 6 大高频翻车 1 分钟急救表", "tool": "OpenAI Codex (Web / CLI)", "url": "https://chatgpt.com/codex", "action": "翻车现场现象：真实原因（1 分钟立刻怎么救）；1. 电脑上图标和字体很漂亮，手机普通流量打开图标全变成方框乱码：代码里引用了海外 Google Fonts 或国外 CDN 图标库，国内直连超时失败（发给 Canvas/Codex：「删掉所有外部字体与海外图标 CDN）；2. 让 AI 加了个新功能，结果原本好好的保存按钮点不动了：在普通聊天框让 AI 重吐整份长代码时，AI 偷懒把旧函数缩写成了 // ...其余代码不变（立刻换回桌面上", "children": [{"id": "p7-2-b1", "title": "翻车现场现象：真实原因（1 分钟立刻怎么救）"}, {"id": "p7-2-b2", "title": "1. 电脑上图标和字体很漂亮，手机普通流量打开图标全变成方框乱码：代码里引用了海外 Google Fonts 或国外 CDN 图标库，国内直连超时失败（发给 Canvas/Codex：「删掉所有外部字体与海外图标 CDN）"}, {"id": "p7-2-b3", "title": "2. 让 AI 加了个新功能，结果原本好好的保存按钮点不动了：在普通聊天框让 AI 重吐整份长代码时，AI 偷懒把旧函数缩写成了 // ...其余代码不变（立刻换回桌面上一版正常备份文件；在 Canvas 里用鼠标只框选要改）"}, {"id": "p7-2-b4", "title": "3. 同一个 Bug 让快模型修了 3 次还在报红字打转：快模型陷入了错误的局部假设死循环（立刻停手回退上一正常版本！按 F12 复制 Console 红字，新）"}, {"id": "p7-2-b5", "title": "4. 把 Codex 生成的 React/Vite 项目文件夹直接拖进手动上传区，打开一片空白：多文件工程源码没经过 npm run build 打包编译，浏览器不认识 .jsx/.tsx（改用 Cloudflare Pages 连接 GitHub 仓库自动）"}]}]}]};
+const GUIDE_KEY = "chatgpt_product";
+const DATA = {"id": "root", "title": "ChatGPT 会员专属 · AI 产品从 0 到 1 零基础开发保姆级实战手册（2026 GPT-6 最新版）", "subtitle": "8 大分支 + 12 组可复制提示词/模板 + 全流程示范与急救包", "color": "#1E293B", "children": [{"id": "phase-0", "title": "文档导读：ChatGPT 单一会员内部「研发子产品 × GPT-6 档位」精准调度表", "color": "#7C3AED", "tag": "工具全景", "children": [{"id": "p0-1", "title": "核心工具矩阵与分工总览", "tool": "OpenAI Codex (Cloud / CLI / Desktop)", "url": "https://chatgpt.com/codex", "action": "省额度又防改崩的核心铁律：2026 年 OpenAI 已将深度推理能力全面融合进 GPT-6 家族各档位的 Reasoning Effort（推理深度开关）——把旗舰长程推理 GPT-6.3 Astra（High/XHigh） 与 Deep Research 留给架构、顽固 Bug 会诊、安全审计与像素级视觉审图；常规写码与 PRD 交给全能主力 GPT-6.2 Sol；高频 UI 微调与邀测文案交给 GPT-6.1 Terra 或轻量", "children": [{"id": "p0-1-b1", "title": "0. 项目防失忆中枢：ChatGPT Projects（项目文件夹）（项目级 Files + Instructions）"}, {"id": "p0-1-b2", "title": "1. 市场与竞品调研：ChatGPT Deep Research（GPT-6.3 Astra 多步自主检索智能体）"}, {"id": "p0-1-b3", "title": "2A. 草图转可点原型：ChatGPT Canvas（含 Preview 实时运行）（GPT-6.3 Astra（看草图）➔ GPT-6.2 Sol（写原）"}, {"id": "p0-1-b4", "title": "2B. 图标与空状态图：Images 2.6（精准局部重绘/多图参考/GIF）（OpenAI 原生高速生图与精修引擎）"}, {"id": "p0-1-b5", "title": "3A. 零环境研发（路线 A）：ChatGPT Canvas 代码编辑与实时预览（首轮逻辑用 GPT-6.2 Sol；日常改 UI 切 GPT-6.1）"}]}, {"id": "p0-2", "title": "💡 纯小白速查：2026 最新 GPT-6 模型与推理深度（Reasoning Effort）怎么选？", "tool": "OpenAI Codex (Cloud / CLI / Desktop)", "url": "https://chatgpt.com/codex", "action": "打开 ChatGPT 看到四个 GPT-6 型号和 Reasoning Effort（Low / Medium / High / XHigh）别晕，直接照这张表按场景选：", "children": [{"id": "p0-2-b1", "title": "模型 / 套件（2026-12 基线）：大白话定位（什么时候用它？（直接对照））"}, {"id": "p0-2-b2", "title": "GPT-6.3 Astra / （Reasoning Effort: High / XHigh）：最高旗舰总工（全双工音视频、多小时长程执行）（深度竞品调研（Deep Research）、看手绘草图与 375px）"}, {"id": "p0-2-b3", "title": "GPT-6.2 Sol / （Reasoning Effort: Medium / High）：全能主力工作马（写码/PRD/工程主力）（写极简施工 PRD、Canvas 首轮跑通完整真实逻辑、Codex ）"}, {"id": "p0-2-b4", "title": "GPT-6.1 Terra / （Reasoning Effort: Low / Medium）：高速创作与视觉日常（自然人话、响应飞快）（聚焦产品场景、Canvas 局部框选改文案/调按钮颜色、日常快速识图）"}, {"id": "p0-2-b5", "title": "GPT-6 Luna / （高吞吐轻量省额）：省配额轻骑兵（大批量整理/轻校对）（轻量 JSON/CSV 格式化、批量生成边界测试数据、小改动 PR ）"}]}]}, {"id": "phase-1", "title": "第 0 阶段：网络/额度排雷、选品红黑榜与 Projects 开仓（第 0 天）", "color": "#4F46E5", "tag": "第 0 天", "children": [{"id": "p1-1", "title": "1. 只用 1 个 ChatGPT 会员做国内可用产品的 4 条避坑底线", "tool": "OpenAI Codex (Cloud / CLI / Desktop)", "url": "https://chatgpt.com/codex", "action": "研发与国内用户访问分离（极其关键！）：你自己使用 ChatGPT / Codex 研发时需要稳定的海外网络环境；但你做出来的网页产品发给国内微信…；如果产品本身需要调用 AI 大模型怎么办（不买第二份月费会员）？；新手第 1 个产品最推荐：先做纯前端工具（本地 LocalStorage 存数据，零接口成本、零后端安全风险）！", "children": [{"id": "p1-1-b1", "title": "研发与国内用户访问分离（极其关键！）：你自己使用 ChatGPT / Codex 研发时需要稳定的海外网络环境；但你做出来的网页产品发给国内微信…"}, {"id": "p1-1-b2", "title": "如果产品本身需要调用 AI 大模型怎么办（不买第二份月费会员）？"}, {"id": "p1-1-b3", "title": "新手第 1 个产品最推荐：先做纯前端工具（本地 LocalStorage 存数据，零接口成本、零后端安全风险）！"}, {"id": "p1-1-b4", "title": "若必须带 AI 对话/生成功能：绝不能把任何 API Key 硬编码写在前端网页里！免月租方案二选一：① 做成 BYOK（让用户在网页设置框填他…"}, {"id": "p1-1-b5", "title": "配额精打细算铁律：Plus 会员的 GPT-6.3 Astra（High/XHigh） 与 Deep Research 留给「立项调研、复杂架构…"}]}, {"id": "p1-2", "title": "2. 新手第 1 个产品选品红黑榜（7 天必成法则）", "tool": "OpenAI Codex (Cloud / CLI / Desktop)", "url": "https://chatgpt.com/codex", "action": "🟢 绿灯必成（首选路线 A）：独居冰箱食材防过期小助手（打开手机网页 3 秒记下“鲜牛奶 7 天后过期”，绿/黄/红一目了然）；🟢 绿灯必成（首选路线 A）：极简吃药/喝水打卡器、出差行李防漏清单、读书金句卡片生成器（纯浏览器本地就能跑得极其惊艳，发朋友圈或家庭群立刻有人用、极易收获正）；🟡 进阶挑战（路线 B）：自带 BYOK / Workers 限流的周报提纯器、极简双人记账板（跑通第 1 个纯前端作品后，再用 Codex（Sol/", "children": [{"id": "p1-2-b1", "title": "🟢 绿灯必成（首选路线 A）：独居冰箱食材防过期小助手（打开手机网页 3 秒记下“鲜牛奶 7 天后过期”，绿/黄/红一目了然）"}, {"id": "p1-2-b2", "title": "🟢 绿灯必成（首选路线 A）：极简吃药/喝水打卡器、出差行李防漏清单、读书金句卡片生成器（纯浏览器本地就能跑得极其惊艳，发朋友圈或家庭群立刻有人用、极易收获正）"}, {"id": "p1-2-b3", "title": "🟡 进阶挑战（路线 B）：自带 BYOK / Workers 限流的周报提纯器、极简双人记账板（跑通第 1 个纯前端作品后，再用 Codex（Sol/Astra）+）"}, {"id": "p1-2-b4", "title": "🔴 红灯必烂尾（别碰）：陌生人交友/二手交易社区、带个人微信自动收款的卖课网、爬淘宝/小红书脚本（涉及冷启动空城、企业营业执照支付资质与反爬法律风险，新手 100% ）"}]}, {"id": "p1-3", "title": "3. 新建 ChatGPT Project 并注入《零基础导师与防膨胀宪法》", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT Projects 独立空间（底层全系支持 GPT-6 家族）｜【开关】必开：项目级专属 Instructions 隔离、后续 PRD 文件挂载至 Files；必关：全局闲聊上下文混用（防污染产品边界）｜【参数】4 条硬性宪法控制在 300 字内；全项目锁死 375px 竖屏优先与零海外外链铁律｜【省钱替代】Projects 基础配置零额外配额消耗，Plus/Pro 全档原生可用\n\n在 ChatGPT 左侧栏点击 Projects → New project，起名 MVP-01-我的第一个产品，点击 Instructions 粘贴保存以下规则（该文件夹内所有 GPT-6 对话永久自动遵守）：", "children": [{"id": "p1-3-cfg1", "title": "⚙️ 模型配置｜ChatGPT Projects 独立空间（底层全系支持 G…（4 条硬性宪法控制在 300 字内；全项目锁死 375px 竖屏优先…）", "action": "模型：ChatGPT Projects 独立空间（底层全系支持 GPT-6 家族）\n开关：必开：项目级专属 Instructions 隔离、后续 PRD 文件挂载至 Files；必关：全局闲聊上下文混用（防污染产品边界）\n参数：4 条硬性宪法控制在 300 字内；全项目锁死 375px 竖屏优先与零海外外链铁律\n省钱替代：Projects 基础配置零额外配额消耗，Plus/Pro 全档原生可用"}, {"id": "p1-3-p1", "title": "✨ 提示词 0.1｜填入 ChatGPT Project `Instructions` 的《零基础产品合伙人宪法》", "isPrompt": true, "prompt_title": "提示词 0.1｜填入 ChatGPT Project `Instructions` 的《零基础产品合伙人宪法》", "prompt": "✨ 提示词 0.1｜填入 ChatGPT Project `Instructions` 的《零基础产品合伙人宪法》\n\n我是完全没有软件工程背景的零基础独立创客，正在用 1 周时间开发并上线我人生第一个面向中文手机用户的轻量 Web 产品（MVP）。在本 Project 的所有对话中，请你严格遵守以下 4 条铁律：\n1. 【说人话禁黑话】：全程用通俗大白话解释，必须提到技术词时用生活例子打比方，并明确告诉我鼠标该点界面哪个按钮。\n2. 【极简防膨胀】：主动帮我砍掉注册登录、复杂后端与多余页面，第一版严格锁定在 1 个主界面 + 轻量弹窗以内，且不依赖国内无法直连的海外字体/图标外链（图标一律用内联 SVG 或 Emoji）。\n3. 【防改崩保护】：写或改代码时，每次只修改我指定的那 1 个小点，绝不擅自删改其他已经正常运行的布局、LocalStorage 存储与备份逻辑。\n4. 【移动端与中文优先】：所有界面默认优先适配 375px 手机竖屏单手大按钮点击，全部文案、空状态与报错提示使用温暖自然的简体中文。", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com"}]}]}, {"id": "phase-2", "title": "阶段 1：Deep Research 穿透痛点与一页纸立项（第 1 天）", "color": "#2563EB", "tag": "第 1 天", "children": [{"id": "p2-1", "title": "1.1 把模糊念头缩成 1 个具体生活瞬间（Project 内新建对话）", "tool": "ChatGPT 高级实时语音", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.1 Terra（Project 内高速对话；可选 Advanced Voice 语音发散）｜【开关】必开：在 MVP-01 Project 内新建会话；必关：重度 Deep Research 与 XHigh 推理（先快速聚焦场景，省下深度配额）｜【参数】Reasoning Effort: Low / Medium，等效 Temp=0.75（发散识别 3 类痛点人群并收敛 1 个 10 秒爽点）｜【省钱替代】GPT-6 Luna 也可低消耗快速头脑风暴\n\n(加分用法：在手机端打开 Advanced Voice（已叠加 GPT-6.3 原生全双工能力），边散步边把脑中模糊点子口述出来，挂断后文字自动落入当前 Project 对话！)", "children": [{"id": "p2-1-cfg1", "title": "⚙️ 模型配置｜GPT-6.1 Terra（Project 内高速对话；可选…（Reasoning Effort: Low / Medium，等效 …）", "action": "模型：GPT-6.1 Terra（Project 内高速对话；可选 Advanced Voice 语音发散）\n开关：必开：在 MVP-01 Project 内新建会话；必关：重度 Deep Research 与 XHigh 推理（先快速聚焦场景，省下深度配额）\n参数：Reasoning Effort: Low / Medium，等效 Temp=0.75（发散识别 3 类痛点人群并收敛 1 个 10 秒爽点）\n省钱替代：GPT-6 Luna 也可低消耗快速头脑风暴"}, {"id": "p2-1-p1", "title": "✨ 提示词 1.1｜聚焦 10 秒爽点切口（发给 GPT-6.1 Terra）", "isPrompt": true, "prompt_title": "提示词 1.1｜聚焦 10 秒爽点切口（发给 GPT-6.1 Terra）", "prompt": "✨ 提示词 1.1｜聚焦 10 秒爽点切口（发给 GPT-6.1 Terra）\n\n我有一个初步的产品念头：【填写你的原始想法，例如：帮独居上班族管冰箱里的菜和牛奶，别总放到过期烂掉】。\n我想做成免下载、免注册、手机微信点开链接就能直接用的极简网页小工具。请帮我分析：\n1. 对这个痛点最抓狂的 3 类具体人群与触发瞬间分别是什么？\n2. 如果 V1.0 只做 1 个核心动作（10 秒内让用户爽一次），最适合零基础切入的具体场景是哪一个？为什么？", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com"}]}, {"id": "p2-2", "title": "1.2 开启 Deep Research 做全球同类工具微创新与差评深挖", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT Deep Research（GPT-6.3 Astra 多步自主竞品研究）｜【开关】必开：Deep Research 按钮、认真回答其澄清追问；必关：Canvas（先产出带出处表格的完整调研报告）｜【参数】Reasoning Effort: High，自主检索耗时 5~10 分钟；覆盖海外口碑小工具 + 中文应用商店真实差评，低幻觉等效 Temp≈0.2｜【省钱替代】轻度验证或 Plus 滚动配额紧张时，改用 GPT-6.2 Sol（High）+ 联网搜索\n\n点亮输入框下方的 Deep Research 按钮（由 GPT-6.3 Astra 深度推理引擎驱动），花 5 分钟摸清市面竞品底牌（同时建议自己去手机应用商店或小红书搜 2 个同类热门 App 的一星差评截图备查）：", "children": [{"id": "p2-2-cfg1", "title": "⚙️ 模型配置｜ChatGPT Deep Research（GPT-6.3 …（Reasoning Effort: High，自主检索耗时 5~10…）", "action": "模型：ChatGPT Deep Research（GPT-6.3 Astra 多步自主竞品研究）\n开关：必开：Deep Research 按钮、认真回答其澄清追问；必关：Canvas（先产出带出处表格的完整调研报告）\n参数：Reasoning Effort: High，自主检索耗时 5~10 分钟；覆盖海外口碑小工具 + 中文应用商店真实差评，低幻觉等效 Temp≈0.2\n省钱替代：轻度验证或 Plus 滚动配额紧张时，改用 GPT-6.2 Sol（High）+ 联网搜索"}, {"id": "p2-2-p1", "title": "✨ 提示词 1.2｜Deep Research 市场竞品与微创新调研（开启 Deep Research 发送）", "isPrompt": true, "prompt_title": "提示词 1.2｜Deep Research 市场竞品与微创新调研（开启 Deep Research 发送）", "prompt": "✨ 提示词 1.2｜Deep Research 市场竞品与微创新调研（开启 Deep Research 发送）\n\n请帮我对【填写上一步锁定的目标人群与产品场景】做一次深度竞品与用户痛点调研（同时覆盖海外口碑极简小工具与中文主流小程序/App 评价）：\n1. 用表格对比市面上最常见的 5 款类似工具：主打功能、收费门槛、以及用户吐槽最狠的痛点（例如强制登录、录入字段太繁琐、广告多等）；\n2. 海外口碑最好的同类极简工具里，有哪 1～2 个让人眼前一亮的「省事微创新设计」（比如免打字快捷标签、直观视觉颜色等）值得我借鉴？\n3. 给出我的差异化切入建议，帮我确认这个点子值不值得花 1 周做出来（如果已被免费无广告大厂工具完美解决，请直接劝我换题止损！）。", "tool": "Gemini Deep Research", "url": "https://gemini.google.com"}]}, {"id": "p2-3", "title": "1.3 敲定《一页纸立项结论》并作为文件钉入 Project", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.2 Sol（Reasoning Effort: High）+ Projects Files｜【开关】必开：高推理档铁腕砍掉复杂功能、定稿后上传 project-brief.md 至 Project Files；必关：联网搜索（专注收敛）｜【参数】Reasoning Effort: High，等效 Temp=0.2；严格压缩至 300 字以内，强制列出 5 个坚决不做的防膨胀红线｜【省钱替代】立项边界已清晰时可切 GPT-6 Luna 整理浓缩，把 GPT-6.3 Astra 留给原型审图与疑难排障\n\n拿到报告后切到 GPT-6.2 Sol（Reasoning Effort: High）（或复杂权衡时用 GPT-6.3 Astra），结合你自己搜到的 2 条真实用户吐槽生成《一页纸立项结论》——生成后复制存成一个 project-brief.md 上传进当前 Project 的 Files 里，从此 AI 永远不会跑偏！", "children": [{"id": "p2-3-cfg1", "title": "⚙️ 模型配置｜GPT-6.2 Sol（Reasoning Effort: …（Reasoning Effort: High，等效 Temp=0.2…）", "action": "模型：GPT-6.2 Sol（Reasoning Effort: High）+ Projects Files\n开关：必开：高推理档铁腕砍掉复杂功能、定稿后上传 project-brief.md 至 Project Files；必关：联网搜索（专注收敛）\n参数：Reasoning Effort: High，等效 Temp=0.2；严格压缩至 300 字以内，强制列出 5 个坚决不做的防膨胀红线\n省钱替代：立项边界已清晰时可切 GPT-6 Luna 整理浓缩，把 GPT-6.3 Astra 留给原型审图与疑难排障"}, {"id": "p2-3-p1", "title": "✨ 提示词 1.3｜生成 300 字《一页纸立项结论》（定稿后存为文件上传回 Project）", "isPrompt": true, "prompt_title": "提示词 1.3｜生成 300 字《一页纸立项结论》（定稿后存为文件上传回 Project）", "prompt": "✨ 提示词 1.3｜生成 300 字《一页纸立项结论》（定稿后存为文件上传回 Project）\n\n综合上面的调研报告与我观察到的真实用户痛点，请帮我浓缩一份不超过 300 字的《一页纸立项结论》，固定包含 4 项：\n1. 目标用户与使用瞬间；\n2. 现有工具最烦人的 1 个核心痛点；\n3. 一句话极简解决方案（用户在 5 秒内怎么操作、看到什么反馈）；\n4. V1.0 明确不做什么（至少列出 5 个容易诱惑新手乱加、但第一版坚决砍掉的复杂功能）。", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com"}]}, {"id": "p2-4", "title": "📌 阶段一示范成品：《冰箱小助手》一页纸立项结论", "action": "目标用户：周末集中逛超市采购、周三做饭才发现酸奶过期生菜烂掉的独居上班族。；核心痛点：现有库存 App 既要注册又要填购买价格、克重、保质期年月日，录 3 样菜要花 2 分钟，用两次就彻底弃坑了。；一句话解决方案：免登录手机网页——点「+ 记一个」，点一下常见食材胶囊（如牛奶/鸡蛋）+ 点一下「3天 / 7天 / 1个月」快捷保质期按钮，3…", "children": [{"id": "p2-4-b1", "title": "目标用户：周末集中逛超市采购、周三做饭才发现酸奶过期生菜烂掉的独居上班族。"}, {"id": "p2-4-b2", "title": "核心痛点：现有库存 App 既要注册又要填购买价格、克重、保质期年月日，录 3 样菜要花 2 分钟，用两次就彻底弃坑了。"}, {"id": "p2-4-b3", "title": "一句话解决方案：免登录手机网页——点「+ 记一个」，点一下常见食材胶囊（如牛奶/鸡蛋）+ 点一下「3天 / 7天 / 1个月」快捷保质期按钮，3…"}, {"id": "p2-4-b4", "title": "第一版明确不做：不做条形码扫码、不做 AI 拍照识别小票、不做账号登录云同步、不做菜谱推荐、不做微信自动推送提醒。"}]}, {"id": "p2-5", "title": "✅ 阶段一验收标准", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "project-brief.md 已上传进你的 ChatGPT Project 文件区；找身边 3 位朋友聊过，确认大家真有这个痛点而非自嗨。"}]}, {"id": "phase-3", "title": "阶段 2：纸笔草图喂 GPT-6.3 Astra + Canvas Preview 秒玩真原型（第 2 天）", "color": "#0D9488", "tag": "第 2 天", "children": [{"id": "p3-1", "title": "2.1 生成零歧义《极简施工 PRD》（存入 Project 文件区）", "tool": "OpenAI Codex (Cloud / CLI / Desktop)", "url": "https://chatgpt.com/codex", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.2 Sol（Reasoning Effort: High）+ Projects Files｜【开关】必开：高推理档自动读取 project-brief.md，定稿上传 PRD.md；必关：海外字体/外部图标库依赖｜【参数】Reasoning Effort: High，等效 Temp=0.2（确保 LocalStorage 字段定义、空状态与异常边界零歧义）｜【省钱替代】若涉及复杂多角色权限，升配 GPT-6.3 Astra；纯前端小工具用 GPT-6.2 Sol 精准度极佳", "children": [{"id": "p3-1-cfg1", "title": "⚙️ 模型配置｜GPT-6.2 Sol（Reasoning Effort: …（Reasoning Effort: High，等效 Temp=0.2…）", "action": "模型：GPT-6.2 Sol（Reasoning Effort: High）+ Projects Files\n开关：必开：高推理档自动读取 project-brief.md，定稿上传 PRD.md；必关：海外字体/外部图标库依赖\n参数：Reasoning Effort: High，等效 Temp=0.2（确保 LocalStorage 字段定义、空状态与异常边界零歧义）\n省钱替代：若涉及复杂多角色权限，升配 GPT-6.3 Astra；纯前端小工具用 GPT-6.2 Sol 精准度极佳"}, {"id": "p3-1-p1", "title": "✨ 提示词 2.1｜生成专门喂给 Canvas / Codex 写代码的《极简施工 PRD》", "isPrompt": true, "prompt_title": "提示词 2.1｜生成专门喂给 Canvas / Codex 写代码的《极简施工 PRD》", "prompt": "✨ 提示词 2.1｜生成专门喂给 Canvas / Codex 写代码的《极简施工 PRD》\n\n请严格基于本 Project 中的 `project-brief.md`，帮我编写一份零技术黑话、逻辑严密的《极简施工 PRD》（定稿后我也会上传进 Project 文件区）：\n1. 【核心主流程（4 步流水账）】：打开网页看到什么 ➔ 点哪里 ➔ 填/选什么 ➔ 保存后列表发生什么变化；\n2. 【页面元素全清单】：1 个主视图 + 1 个录入弹窗 + 1 个备份/帮助弹窗上分别有哪些文字、快捷胶囊、筛选标签、操作按钮（含删除二次确认）；\n3. 【本地数据字段定义】：需要浏览器 `LocalStorage` 记住哪几个字段；\n4. 【异常与空状态兜底】：没填名字就点保存怎么提示？列表清空时显示什么温暖引导语和插画？\n5. 【国内极速加载铁律】：严禁引用任何海外 Google Fonts 或外部不稳定图标库，全部图标使用干净的内联 SVG 或原生 Emoji。", "tool": "OpenAI Codex (Cloud / CLI / Desktop)", "url": "https://chatgpt.com/codex"}]}, {"id": "p3-2", "title": "2.2 零基础惊艳大招：纸上画草图拍照 + Canvas Preview 直接在网页右侧点着玩！", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.3 Astra（手绘草图高精度识图）或 GPT-6.2 Sol（High）+ Canvas Preview｜【开关】必开：手绘草图拍照上传、Canvas 代码画布 + Preview 实时运行；必关：多文件构建依赖与海外外链｜【参数】Reasoning Effort: High，等效 Temp=0.2；单文件 index.html、440px 居中手机卡片宽度、按钮高度 ≥ 44px｜【省钱替代】无手绘草图或仅微调原型配色/文案时，直接切 GPT-6.1 Terra + Canvas\n\n不用学 Figma！你可以在白纸上用圆珠笔画一个丑丑的手机框（或者直接纯文字描述），拍照上传给 GPT-6.3 Astra（或 GPT-6.2 Sol High） 并点开 Canvas：", "children": [{"id": "p3-2-cfg1", "title": "⚙️ 模型配置｜GPT-6.3 Astra（手绘草图高精度识图）或 GPT-…（Reasoning Effort: High，等效 Temp=0.2…）", "action": "模型：GPT-6.3 Astra（手绘草图高精度识图）或 GPT-6.2 Sol（High）+ Canvas Preview\n开关：必开：手绘草图拍照上传、Canvas 代码画布 + Preview 实时运行；必关：多文件构建依赖与海外外链\n参数：Reasoning Effort: High，等效 Temp=0.2；单文件 index.html、440px 居中手机卡片宽度、按钮高度 ≥ 44px\n省钱替代：无手绘草图或仅微调原型配色/文案时，直接切 GPT-6.1 Terra + Canvas"}, {"id": "p3-2-p1", "title": "✨ 提示词 2.2｜在 ChatGPT Canvas 生成可直接点击 `Preview` 试玩的静态高颜值原型", "isPrompt": true, "prompt_title": "提示词 2.2｜在 ChatGPT Canvas 生成可直接点击 `Preview` 试玩的静态高颜值原型", "prompt": "✨ 提示词 2.2｜在 ChatGPT Canvas 生成可直接点击 `Preview` 试玩的静态高颜值原型\n\n请严格按照《极简施工 PRD》（以及我附上的手绘布局草图，如有），在右侧 Canvas 中编写一个单文件 `index.html` 可点击静态原型，方便我直接点右上角 `Preview` 交互试玩：\n\n1. 【高级克制视觉美学】：参考苹果备忘录与现代独立应用质感——暖米白背景（`#FAF8F5`）、纯白大圆角卡片（`16px`）配极柔和阴影、主强调色采用清爽森林翠绿（`#059669`），状态标签用柔和绿/琥珀黄/珊瑚红区分，**绝对不要廉价的暗黑紫蓝霓虹渐变**！\n2. 【移动端单手友好】：页面在电脑大屏上自动居中模拟手机卡片宽度（最大宽 `440px`），在手机上 100% 贴合窄屏，按钮高度 ≥ `44px` 好点不误触；\n3. 【预置仿真假数据】：本步先预置 3 条生活化假数据（已过期酸奶、剩 2 天生菜、剩 12 天鸡蛋），让我能在 `Preview` 里点开「+ 记一个」弹窗、切换筛选标签直观感受交互。", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com"}, {"id": "p3-2-b1", "title": "发送下方 提示词 2.2，ChatGPT 会在右侧 Canvas 生成完整的单文件 HTML 原型代码；"}, {"id": "p3-2-b2", "title": "直接点击 Canvas 右上角的 Preview（预览） 按钮——不用保存文件、不用开其他软件，当场就在 ChatGPT 右侧窗口里点击弹窗、点…"}]}, {"id": "p3-3", "title": "2.3 让 GPT-6.3 Astra 扮演“只有 10 秒耐心的小白用户”做视觉体检 & 用 Images 2.6 生成品牌图标", "tool": "ChatGPT Images 2.6", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.3 Astra（视觉放大镜审图挑刺）｜【开关】必开：高清上传 Preview 竖屏截图、新开纯净对话防思维定势；必关：Canvas（先只输出 3 条减法建议）｜【参数】Reasoning Effort: High，等效 Temp=0.2（自动放大核查单手大拇指热区、视觉拥挤度与首屏理解门槛）｜【省钱替代】常规布局复检可用 GPT-6.1 Terra（高效日常识图）替代\n【模型】Images 2.6（精准局部重绘 / 多图参考 / GIF）｜【开关】必开：扁平圆角图标风、实色底、微瑕用局部重绘精准修补；必关：复杂细碎文字（图标保持纯图形）｜【参数】输出 1:1 干净品牌图标或空状态治愈小插画（还可做演示用轻量 GIF 动图）；也可转极简内联 <svg>｜【省钱替代】直接用 GPT-6.1 Terra 生成内联 SVG 图标，零生图配额且微信加载极快", "children": [{"id": "p3-3-cfg1", "title": "⚙️ 模型配置｜GPT-6.3 Astra（视觉放大镜审图挑刺）（Reasoning Effort: High，等效 Temp=0.2…）", "action": "模型：GPT-6.3 Astra（视觉放大镜审图挑刺）\n开关：必开：高清上传 Preview 竖屏截图、新开纯净对话防思维定势；必关：Canvas（先只输出 3 条减法建议）\n参数：Reasoning Effort: High，等效 Temp=0.2（自动放大核查单手大拇指热区、视觉拥挤度与首屏理解门槛）\n省钱替代：常规布局复检可用 GPT-6.1 Terra（高效日常识图）替代"}, {"id": "p3-3-cfg2", "title": "⚙️ 模型配置｜Images 2.6（精准局部重绘 / 多图参考 / GIF…（输出 1:1 干净品牌图标或空状态治愈小插画（还可做演示用轻量 GI…）", "action": "模型：Images 2.6（精准局部重绘 / 多图参考 / GIF）\n开关：必开：扁平圆角图标风、实色底、微瑕用局部重绘精准修补；必关：复杂细碎文字（图标保持纯图形）\n参数：输出 1:1 干净品牌图标或空状态治愈小插画（还可做演示用轻量 GIF 动图）；也可转极简内联 <svg>\n省钱替代：直接用 GPT-6.1 Terra 生成内联 SVG 图标，零生图配额且微信加载极快"}, {"id": "p3-3-p1", "title": "✨ 提示词 2.3｜`GPT-6.3 Astra` 视觉体检：10 秒耐心小白用户原型挑刺（附原型截图）", "isPrompt": true, "prompt_title": "提示词 2.3｜`GPT-6.3 Astra` 视觉体检：10 秒耐心小白用户原型挑刺（附原型截图）", "prompt": "✨ 提示词 2.3｜`GPT-6.3 Astra` 视觉体检：10 秒耐心小白用户原型挑刺（附原型截图）\n\n这是我刚在 Canvas 里跑出来的第一版产品界面截图【粘贴截图】。\n请你站在一个「第一次在微信里点开它、只有 10 秒耐心」的普通用户视角，放大检查画面细节：\n1. 第一眼 3 秒内能看懂这工具是干嘛的、下一步该点哪吗？标题或主按钮要不要改得更直白？\n2. 画面里有没有多余拥挤的元素可以直接删掉做减法？\n3. 手机单手大拇指点击时，哪个按钮太小或太靠边容易误触？\n请只给我最关键的 3 条微调建议！", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com"}, {"id": "p3-3-b1", "title": "在 Canvas Preview 里截一张图，新开一个 GPT-6.3 Astra（High） 对话发过去像素级挑刺："}, {"id": "p3-3-b2", "title": "按这 3 条建议回 Canvas 微调定稿后，顺手让 Images 2.6 画一张清爽的圆角扁平品牌小图标（下载备用，或让 AI 直接写成精美内…"}]}, {"id": "p3-4", "title": "✅ 阶段二验收标准", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com", "action": "在 ChatGPT Canvas Preview 中已能顺畅点击体验完整原型界面，视觉清爽无多余按钮，需求正式冻结不再中途乱加新页面。"}]}, {"id": "phase-4", "title": "阶段 3：双路线研发实战（Canvas 免环境单文件 vs Codex 多文件自主编码｜第 3～4 天）", "color": "#DC2626", "tag": "第 3～4 天", "children": [{"id": "p4-1", "title": "3.1 路线 A（纯零基础首选）：全程在 ChatGPT Canvas 内把原型变成免环境真产品", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.2 Sol（Reasoning Effort: High）+ Canvas（单文件完整逻辑）｜【开关】必开：Canvas 右栏增量更新（严禁省略旧代码）、本地零点时区计算、输入框 ≥ 16px；必关：联网搜索｜【参数】Reasoning Effort: High，等效 Temp=0.2（严密实现 LocalStorage 持久化、防连点锁、JSON+口令双备份）｜【省钱替代】首轮完整打通后，简单字段增补切 GPT-6.1 Terra + Canvas；复杂逻辑难关再升配 GPT-6.3 Astra\n\n继续在刚才界面满意的 Canvas 画布中，选主力工程模型 GPT-6.2 Sol（Reasoning Effort: High） 发送下面指令打通真实本地存储与微信防丢双备份，完成后点击 Canvas 右上角 下载（Download） 存到电脑桌面英文文件夹 fridge-helper/index.html，双击就能在浏览器真刀真枪使用！", "children": [{"id": "p4-1-cfg1", "title": "⚙️ 模型配置｜GPT-6.2 Sol（Reasoning Effort: …（Reasoning Effort: High，等效 Temp=0.2…）", "action": "模型：GPT-6.2 Sol（Reasoning Effort: High）+ Canvas（单文件完整逻辑）\n开关：必开：Canvas 右栏增量更新（严禁省略旧代码）、本地零点时区计算、输入框 ≥ 16px；必关：联网搜索\n参数：Reasoning Effort: High，等效 Temp=0.2（严密实现 LocalStorage 持久化、防连点锁、JSON+口令双备份）\n省钱替代：首轮完整打通后，简单字段增补切 GPT-6.1 Terra + Canvas；复杂逻辑难关再升配 GPT-6.3 Astra"}, {"id": "p4-1-p1", "title": "✨ 提示词 3.1｜路线 A：在 Canvas 内保留视觉样式、跑通真实功能与微信双保险备份", "isPrompt": true, "prompt_title": "提示词 3.1｜路线 A：在 Canvas 内保留视觉样式、跑通真实功能与微信双保险备份", "prompt": "✨ 提示词 3.1｜路线 A：在 Canvas 内保留视觉样式、跑通真实功能与微信双保险备份\n\n当前 Canvas 原型的视觉配色和排版我很满意，请 100% 保留现有外观，在此基础上把全部真实交互逻辑跑通（保持单个纯 `index.html` 文件，零外部构建依赖）：\n\n1. 【真实持久化】：使用浏览器 `LocalStorage` 保存所有新增、常见食材胶囊一键填入、保质期快捷计算、「已吃掉」归档折叠与删除（带二次确认）操作，刷新浏览器数据绝不丢失；\n2. 【新用户零门槛冷启动】：仅当用户第一次打开（本地无历史记录）时，自动展示 3 条示例食材并附带醒目的「一键清空示例」小按钮；\n3. 【防手抖连点锁】：点击「保存」按钮后立即关闭弹窗并锁定防重，杜绝连点生成两条重复记录；\n4. 【数据防丢双保险（必做）】：在右上角「备份」弹窗同时提供：①「导出 JSON 备份文件」与「导入文件恢复」；② **「一键复制纯文本备份口令」与「粘贴口令恢复」**（专门解决微信内置浏览器拦截文件下载的问题，让用户在微信里复制一段文本发给文件传输助手就能永久备份！）；同时严格按本地年月日零点算剩余天数（防时区差 1 天），输入框字号 ≥ `16px` 防 iOS 缩放。", "tool": "Gemini Canvas", "url": "https://gemini.google.com"}]}, {"id": "p4-2", "title": "3.2 路线 B（进阶工程王炸）：激活会员自带的 OpenAI Codex（Codex Cloud / Codex CLI / ChatGPT 桌面端）", "tool": "OpenAI Codex (Cloud / CLI / Desktop)", "url": "https://chatgpt.com/codex", "action": "⚙️ 模型与参数设置：\n【模型】OpenAI Codex Cloud / ChatGPT 桌面端（底层按难度切 GPT-6.2 Sol 日常 / GPT-6.3 Astra 硬核）｜【开关】必开：绑定 GitHub 仓库、PRD.md 入库、自动读全仓跑单测与 npm run build 提 PR；必关：跳过构建校验直接合并｜【参数】日常功能迭代用 GPT-6.2 Sol（Medium/High）；初始化架构、多小时长程任务与疑难重构切 GPT-6.3 Astra（High/XHigh）｜【省钱替代】极简样式/文案微调 PR 切 GPT-6.2 Sol（Low/Medium） 或 GPT-6 Luna 预审 Diff\n【模型】OpenAI Codex CLI（本地终端免 API 费）｜【开关】必开：Sign in with ChatGPT（走会员订阅免绑 API 卡）、纯英文路径、小步 git commit；必关：高危无确认批量删文件｜【参数】日常单组件开发设 GPT-6.2 Sol，跨文件硬核排障切 GPT-6.3 Astra｜【省钱替代】单文件轻量工具直接回归 3.1 Canvas 路线 A，无需开多文件工程\n\n如果你做的是多组件 React/Vite 应用或带 Cloudflare Workers 后端的进阶项目，直接启用你 ChatGPT Plus/Pro 会员免费包含的 OpenAI Codex（进化为全面自主的多文件编码智能体，不用额外绑 API 计费卡！）：", "children": [{"id": "p4-2-cfg1", "title": "⚙️ 模型配置｜OpenAI Codex Cloud / ChatGPT 桌…（日常功能迭代用 GPT-6.2 Sol（Medium/High）；初…）", "action": "模型：OpenAI Codex Cloud / ChatGPT 桌面端（底层按难度切 GPT-6.2 Sol 日常 / GPT-6.3 Astra 硬核）\n开关：必开：绑定 GitHub 仓库、PRD.md 入库、自动读全仓跑单测与 npm run build 提 PR；必关：跳过构建校验直接合并\n参数：日常功能迭代用 GPT-6.2 Sol（Medium/High）；初始化架构、多小时长程任务与疑难重构切 GPT-6.3 Astra（High/XHigh）\n省钱替代：极简样式/文案微调 PR 切 GPT-6.2 Sol（Low/Medium） 或 GPT-6 Luna 预审 Diff"}, {"id": "p4-2-cfg2", "title": "⚙️ 模型配置｜OpenAI Codex CLI（本地终端免 API 费）（日常单组件开发设 GPT-6.2 Sol，跨文件硬核排障切 GPT-…）", "action": "模型：OpenAI Codex CLI（本地终端免 API 费）\n开关：必开：Sign in with ChatGPT（走会员订阅免绑 API 卡）、纯英文路径、小步 git commit；必关：高危无确认批量删文件\n参数：日常单组件开发设 GPT-6.2 Sol，跨文件硬核排障切 GPT-6.3 Astra\n省钱替代：单文件轻量工具直接回归 3.1 Canvas 路线 A，无需开多文件工程"}, {"id": "p4-2-b1", "title": "用法 ① 云端沙盒（Codex Cloud，chatgpt.com/codex）：连接你的 GitHub 仓库，直接用中文下达任务（如“按仓库里…"}, {"id": "p4-2-b2", "title": "用法 ② 本地电脑（Codex CLI / ChatGPT 桌面端）：电脑安装 Node.js 后，在终端运行 npm install -g @…"}]}, {"id": "p4-3", "title": "3.3 小步微调铁律、里程碑存档与 GPT-6.3 Astra 疑难 Bug 会诊破死循环", "tool": "OpenAI Codex (Cloud / CLI / Desktop)", "url": "https://chatgpt.com/codex", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.1 Terra + Canvas（局部框选小步微调）｜【开关】必开：鼠标只框选目标函数/区块修改、改前留桌面版本号备份；必关：整篇重吐覆盖旧代码｜【参数】Reasoning Effort: Low / Medium，等效 Temp=0.35~0.5；严格遵守「每次只改 1 个小点」防改崩｜【省钱替代】极轻量文案/格式调整也可由 GPT-6 Luna 承接\n【模型】GPT-6.3 Astra（疑难 Bug 急救会诊）｜【开关】必开：新开纯净对话 + 粘贴完整 F12 Console 红字与当前源码；必关：盲猜无报错上下文的“帮我修一下”｜【参数】Reasoning Effort: High / XHigh，等效 Temp=0.2；强制先 1 句大白话定位根因，再最小化补丁修复｜【省钱替代】首次普通报错先试 GPT-6.2 Sol（High）；连卡 2 次必上 GPT-6.3 Astra 一次止损\n\n(附：如果你走进阶路线 B 且接了 Cloudflare Workers 后端 API，上线前务必让 GPT-6.3 Astra（High/XHigh） 做一次安全审计：确认前端源码 0 密钥暴露、Workers 服务端已加单 IP 每日 5 次限流与 CORS 白名单、且按量 API 后台已设硬性金额封顶。)", "children": [{"id": "p4-3-cfg1", "title": "⚙️ 模型配置｜GPT-6.1 Terra + Canvas（局部框选小步微…（Reasoning Effort: Low / Medium，等效 …）", "action": "模型：GPT-6.1 Terra + Canvas（局部框选小步微调）\n开关：必开：鼠标只框选目标函数/区块修改、改前留桌面版本号备份；必关：整篇重吐覆盖旧代码\n参数：Reasoning Effort: Low / Medium，等效 Temp=0.35~0.5；严格遵守「每次只改 1 个小点」防改崩\n省钱替代：极轻量文案/格式调整也可由 GPT-6 Luna 承接"}, {"id": "p4-3-cfg2", "title": "⚙️ 模型配置｜GPT-6.3 Astra（疑难 Bug 急救会诊）（Reasoning Effort: High / XHigh，等效 …）", "action": "模型：GPT-6.3 Astra（疑难 Bug 急救会诊）\n开关：必开：新开纯净对话 + 粘贴完整 F12 Console 红字与当前源码；必关：盲猜无报错上下文的“帮我修一下”\n参数：Reasoning Effort: High / XHigh，等效 Temp=0.2；强制先 1 句大白话定位根因，再最小化补丁修复\n省钱替代：首次普通报错先试 GPT-6.2 Sol（High）；连卡 2 次必上 GPT-6.3 Astra 一次止损"}, {"id": "p4-3-p1", "title": "✨ 提示词 3.2｜`GPT-6.3 Astra` 深度推理：零基础 F12 红字修 Bug 急救会诊指令", "isPrompt": true, "prompt_title": "提示词 3.2｜`GPT-6.3 Astra` 深度推理：零基础 F12 红字修 Bug 急救会诊指令", "prompt": "✨ 提示词 3.2｜`GPT-6.3 Astra` 深度推理：零基础 F12 红字修 Bug 急救会诊指令\n\n我完全不懂代码，刚才测试网页时遇到了报错（或者上一次修改没修好）：\n- 我刚才做了什么操作：【例如：没选日期直接点保存按钮】\n- 实际发生的异常现象：【例如：弹窗卡死关不掉 / 页面变白】\n- 浏览器 F12 Console 红色报错原文或截图：【粘贴红字报错或上传截图】\n- 当前代码文件：【上传或粘贴当前 index.html】\n\n请你用高深度推理：1) 先用 1 句大白话告诉我病根出在哪；2) 只针对这个病根给出最稳妥的精准修复，绝对不要破坏其他已经正常的样式、LocalStorage 存储和备份口令功能！", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com"}, {"id": "p4-3-b1", "title": "小步微调（Canvas 鼠标框选神技）：想改某一个小功能（比如加个“临期筛选”），切回高速的 GPT-6.1 Terra，在 Canvas 右栏…"}, {"id": "p4-3-b2", "title": "桌面版本号备份（或 Git 提交）：每跑通一步，立刻把桌面的 index.html 复制一份改名 index-v0.1-能保存了.html（用 …"}, {"id": "p4-3-b3", "title": "连修 2 次没好 = 抓 F12 Console 红字找 GPT-6.3 Astra 会诊：网页白屏或按钮点不动时，在浏览器按 F12 → 点顶…"}]}, {"id": "p4-4", "title": "✅ 阶段三验收标准", "action": "本地浏览器走通「新增 ➔ 刷新数据仍在 ➔ 归档/删除 ➔ 筛选」全流程且 F12 Console 零红字；；亲手测通「复制纯文本备份口令 ➔ 清空所有数据 ➔ 粘贴口令完整恢复」；；桌面（或 GitHub）已留存一份干净可用的稳定版备份。", "children": [{"id": "p4-4-b1", "title": "本地浏览器走通「新增 ➔ 刷新数据仍在 ➔ 归档/删除 ➔ 筛选」全流程且 F12 Console 零红字；"}, {"id": "p4-4-b2", "title": "亲手测通「复制纯文本备份口令 ➔ 清空所有数据 ➔ 粘贴口令完整恢复」；"}, {"id": "p4-4-b3", "title": "桌面（或 GitHub）已留存一份干净可用的稳定版备份。"}]}]}, {"id": "phase-5", "title": "阶段 4：Python 边界用例压测 + 免外币卡上线国内直连网址（第 5 天）", "color": "#EA580C", "tag": "第 5 天", "children": [{"id": "p5-1", "title": "4.1 生成 10 项魔鬼自测清单 & 补齐微信分享名片与问卷入口", "tool": "OpenAI Codex (Cloud / CLI / Desktop)", "url": "https://chatgpt.com/codex", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.2 Sol（Medium）+ Canvas / Codex（加门面细节）+ Python 代码沙盒（生成压测清单）｜【开关】必开：内联 SVG data URI Favicon、og:title/og:description、375px 软键盘滚动适配；必关：改动已测通的存储逻辑｜【参数】Reasoning Effort: Medium（等效 Temp=0.2~0.3）；同步用 Python 沙盒批量生成 10 条边界自测用例｜【省钱替代】门面小改动与清单整理切 GPT-6.1 Terra / GPT-6 Luna，省主力与旗舰配额", "children": [{"id": "p5-1-cfg1", "title": "⚙️ 模型配置｜GPT-6.2 Sol（Medium）+ Canvas / …（Reasoning Effort: Medium（等效 Temp=0…）", "action": "模型：GPT-6.2 Sol（Medium）+ Canvas / Codex（加门面细节）+ Python 代码沙盒（生成压测清单）\n开关：必开：内联 SVG data URI Favicon、og:title/og:description、375px 软键盘滚动适配；必关：改动已测通的存储逻辑\n参数：Reasoning Effort: Medium（等效 Temp=0.2~0.3）；同步用 Python 沙盒批量生成 10 条边界自测用例\n省钱替代：门面小改动与清单整理切 GPT-6.1 Terra / GPT-6 Luna，省主力与旗舰配额"}, {"id": "p5-1-p1", "title": "✨ 提示词 4.1｜补齐上线体验细节、内联 SVG 图标、微信分享名片与反馈入口", "isPrompt": true, "prompt_title": "提示词 4.1｜补齐上线体验细节、内联 SVG 图标、微信分享名片与反馈入口", "prompt": "✨ 提示词 4.1｜补齐上线体验细节、内联 SVG 图标、微信分享名片与反馈入口\n\n在正式发布上线前，请在不破坏现有任何功能的前提下，帮我补齐 4 个产品化细节：\n1. 在顶栏加一个清爽低调的「帮助与反馈」小按钮，点击弹出 3 句极简上手说明，并放一个醒目的「💬 提建议 / 报 Bug」按钮（点击新标签页打开我的问卷链接：【粘贴问卷链接】）；\n2. 网页品牌与外部分享信息：把 `<title>` 改为中文产品名【如：冰箱小管家｜防过期极简清单】，用一段干净精美的内联 SVG data URI 设置网页 Favicon 图标，并补齐 Open Graph（`og:title` / `og:description`）供浏览器标签页、微信收藏转发及外部平台识别*(注：微信聊天直接发裸 URL 不会自动生成图文卡片，发群建议配产品实拍图 + 二维码海报！)*；\n3. 检查 375px 手机竖屏及手机输入法软键盘弹出时，弹窗底部「保存」按钮是否能正常滚动点击不被遮挡；\n4. 在帮助卡片底部加上安心提示：「你的所有记录仅保存在当前设备本地浏览器中，不会上传服务器，建议定期复制备份口令留存」。", "tool": "OpenAI Codex (Cloud / CLI / Desktop)", "url": "https://chatgpt.com/codex"}, {"id": "p5-1-b1", "title": "1 分钟免费建好用户反馈问卷：面向国内微信朋友，推荐用免费的 腾讯问卷（wj.qq.com） 或 飞书表单 建一份 4 道题（3 单选 + 1 …"}, {"id": "p5-1-b2", "title": "回到 Canvas / Codex 补齐上线门面细节，并按 10 项边界清单（空提交、输入 500 字超长 Emoji、手机软键盘弹出是否挡住保…"}]}, {"id": "p5-2", "title": "4.2 全程免外币卡 & 国内微信可直连部署：GitHub → Cloudflare Pages 手把手 4 步", "tool": "OpenAI Codex (Cloud / CLI / Desktop)", "url": "https://chatgpt.com/codex", "action": "⚙️ 模型与参数设置：\n【模型】GitHub + Cloudflare Pages（免费静态托管）｜【开关】必开：Connect to Git 自动构建、自动 HTTPS、Deployments 一键 Rollback；必关：*.vercel.app（国内直连易失联）、手传未编译 React 源码｜【参数】路线 A 单文件：构建命令留空、输出目录 /；路线 B Vite：命令 npm run build、目录 dist｜【省钱替代】路线 A 单文件也可直接用 Cloudflare Pages Direct Upload 拖入 index.html，零配置上线\n【模型】Cloudflare Workers（进阶带 AI 接口必选）｜【开关】必开：加密环境变量存 Key、CORS 白名单、单 IP 每日 5 次限流；必关：任何前端硬编码 API Key｜【参数】免费版每天 10 万次 调用额度；上游按量 Key 推荐低成本 GPT-6 Luna 并设 ¥10~20 硬封顶｜【省钱替代】纯前端工具零后端成本，或采用 BYOK 让用户本地自填 Key（零服务端费用）\n\n重要排雷：千万别部署到默认 *.vercel.app（国内移动网络打不开）！按下面 4 步零成本拿到国内微信秒开的 https:// 正式网址：", "children": [{"id": "p5-2-cfg1", "title": "⚙️ 模型配置｜GitHub + Cloudflare Pages（免费静态…（路线 A 单文件：构建命令留空、输出目录 /；路线 B Vite：命…）", "action": "模型：GitHub + Cloudflare Pages（免费静态托管）\n开关：必开：Connect to Git 自动构建、自动 HTTPS、Deployments 一键 Rollback；必关：*.vercel.app（国内直连易失联）、手传未编译 React 源码\n参数：路线 A 单文件：构建命令留空、输出目录 /；路线 B Vite：命令 npm run build、目录 dist\n省钱替代：路线 A 单文件也可直接用 Cloudflare Pages Direct Upload 拖入 index.html，零配置上线"}, {"id": "p5-2-cfg2", "title": "⚙️ 模型配置｜Cloudflare Workers（进阶带 AI 接口必选…（免费版每天 10 万次 调用额度；上游按量 Key 推荐低成本 GP…）", "action": "模型：Cloudflare Workers（进阶带 AI 接口必选）\n开关：必开：加密环境变量存 Key、CORS 白名单、单 IP 每日 5 次限流；必关：任何前端硬编码 API Key\n参数：免费版每天 10 万次 调用额度；上游按量 Key 推荐低成本 GPT-6 Luna 并设 ¥10~20 硬封顶\n省钱替代：纯前端工具零后端成本，或采用 BYOK 让用户本地自填 Key（零服务端费用）"}, {"id": "p5-2-b1", "title": "登录 GitHub（https://github.com），点右上角 + → New repository 新建仓库（如 fridge-help…"}, {"id": "p5-2-b2", "title": "如果你是路线 A 单文件 index.html：直接在网页点 uploading an existing file 把桌面的 index.htm…"}, {"id": "p5-2-b3", "title": "如果你是路线 B Codex React/Vite 源码工程：切记不能直接把未编译的源码 ZIP 拖进手动上传区（否则打开必白屏），必须通过 G…"}, {"id": "p5-2-b4", "title": "打开免费托管平台 Cloudflare Pages（https://pages.cloudflare.com，注册免绑信用卡）：点击 Worke…"}, {"id": "p5-2-b5", "title": "选择 Connect to Git 授权选中你的 fridge-helper 仓库（单文件 HTML 构建命令留空、输出目录填 /；Vite 工…"}]}, {"id": "p5-3", "title": "4.3 手机微信 4G/5G 裸连真机验收 & 1 对 1 破冰邀测（叠加 Sora 2 短片 / Images 2.6 GIF）", "tool": "ChatGPT Images 2.6", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.1 Terra（冷启动人话文案）+ Sora 2 / Images 2.6 GIF（小红书/视频号演示素材）｜【开关】必开：口语真诚克制约束；必关：高推理 XHigh（防写出官方公关广告腔）、小红书硬塞外链｜【参数】Reasoning Effort: Low，等效 Temp=0.75；严格限字：私聊 ≤ 60 字、朋友圈 ≤ 100 字、社群 ≤ 140 字｜【省钱替代】GPT-6.1 Terra 额度充裕、人话语感极自然；不做视频时用实拍截图 + 二维码海报即可", "children": [{"id": "p5-3-cfg1", "title": "⚙️ 模型配置｜GPT-6.1 Terra（冷启动人话文案）+ Sora 2…（Reasoning Effort: Low，等效 Temp=0.75…）", "action": "模型：GPT-6.1 Terra（冷启动人话文案）+ Sora 2 / Images 2.6 GIF（小红书/视频号演示素材）\n开关：必开：口语真诚克制约束；必关：高推理 XHigh（防写出官方公关广告腔）、小红书硬塞外链\n参数：Reasoning Effort: Low，等效 Temp=0.75；严格限字：私聊 ≤ 60 字、朋友圈 ≤ 100 字、社群 ≤ 140 字\n省钱替代：GPT-6.1 Terra 额度充裕、人话语感极自然；不做视频时用实拍截图 + 二维码海报即可"}, {"id": "p5-3-p1", "title": "✨ 提示词 4.2｜生成零硬广感的种子用户 1 对 1 私聊与小红书防限流文案", "isPrompt": true, "prompt_title": "提示词 4.2｜生成零硬广感的种子用户 1 对 1 私聊与小红书防限流文案", "prompt": "✨ 提示词 4.2｜生成零硬广感的种子用户 1 对 1 私聊与小红书防限流文案\n\n我用 ChatGPT 零基础做出了自己第一个解决【核心痛点】的免费免登录网页小工具，网址是：【粘贴网址】。\n请帮我写 3 版真诚克制、完全不像打广告的邀测文案：\n1. 1 对 1 私聊好朋友当“找茬官”版（60 字以内，请对方只花 30 秒试记一样东西并语音喷我哪里不好用）；\n2. 微信朋友圈幕后故事版（100 字以内）；\n3. 小红书 / 豆瓣社群防限流图文版（140 字以内，不直接放硬外链防吞帖，聊痛点晒界面引导评论体验）。", "tool": "ChatGPT Images 2.6", "url": "https://chatgpt.com"}, {"id": "p5-3-b1", "title": "真机裸连必测：把 https://xxx.pages.dev 发到自己手机微信「文件传输助手」，关掉手机代理和 Wi-Fi，用普通 4G/5G …"}, {"id": "p5-3-b2", "title": "冷启动别只丢大群：先 1 对 1 私聊 5 位独居或做饭的朋友；发小红书/视频号时，可用 Sora 2 或 Images 2.6 GIF 动图生…"}]}, {"id": "p5-4", "title": "✅ 阶段四验收标准", "action": "不开代理的普通手机微信内点击公网 HTTPS 链接能正常打开使用、标题图标整洁美观，且至少收集到 5 位真实朋友的上手试用反馈。"}]}, {"id": "phase-6", "title": "阶段 5：Python 数据沙盒 反馈归因 + Codex Cloud 手机远程发版飞轮（长期循环）", "color": "#059669", "tag": "长期循环", "children": [{"id": "p6-1", "title": "5.1 把问卷表格与聊天吐槽丢进 ChatGPT Python 沙盒 区分真刚需与伪需求", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.2 Sol（High）或 GPT-6.3 Astra + Python 代码沙盒｜【开关】必开：上传原始 Excel/CSV、Python Code Interpreter 频次聚类、对照 project-brief.md 砍伪需求；必关：脱离数据的拍脑袋加功能｜【参数】Reasoning Effort: High，等效 Temp=0.2；锁定 V1.1 仅做 Top 3 且强制要求向后兼容 LocalStorage 旧数据｜【省钱替代】反馈条目较少（< 30 条）时可切 GPT-6 Luna + Python 代码沙盒 快速统计聚类\n\n收集到第一批用户反馈（以及 Cloudflare Pages 后台免费的 Web Analytics 访问 UV 数据）后，把问卷导出的 Excel/CSV 表格和微信好友吐槽文字直接拖进你的 MVP-01 Project 对话框：", "children": [{"id": "p6-1-cfg1", "title": "⚙️ 模型配置｜GPT-6.2 Sol（High）或 GPT-6.3 Ast…（Reasoning Effort: High，等效 Temp=0.2…）", "action": "模型：GPT-6.2 Sol（High）或 GPT-6.3 Astra + Python 代码沙盒\n开关：必开：上传原始 Excel/CSV、Python Code Interpreter 频次聚类、对照 project-brief.md 砍伪需求；必关：脱离数据的拍脑袋加功能\n参数：Reasoning Effort: High，等效 Temp=0.2；锁定 V1.1 仅做 Top 3 且强制要求向后兼容 LocalStorage 旧数据\n省钱替代：反馈条目较少（< 30 条）时可切 GPT-6 Luna + Python 代码沙盒 快速统计聚类"}, {"id": "p6-1-p1", "title": "✨ 提示词 5.1｜Python 沙盒量化统计反馈 + 对照立项初心排定 V1.1 Top 3 清单", "isPrompt": true, "prompt_title": "提示词 5.1｜Python 沙盒量化统计反馈 + 对照立项初心排定 V1.1 Top 3 清单", "prompt": "✨ 提示词 5.1｜Python 沙盒量化统计反馈 + 对照立项初心排定 V1.1 Top 3 清单\n\n我上传了首周用户反馈问卷导出表以及微信私聊收到的口头吐槽：【补充口头吐槽】。\n请结合本 Project 中的 `project-brief.md` 极简初心，调用 Python 沙盒帮我统计分析并输出《V1.1 迭代决策单》：\n1. 【高频问题量化排序】：统计用户卡顿/吐槽出现频次最高的前 3 类问题；\n2. 【真刚需 vs 伪需求铁腕切割】：明确标出哪些是「必须立刻修的阻断 Bug」、哪些是「投入极小体验飙升的高频真刚需」、哪些是「违背免登录极简定位必须果断拒绝的伪需求」；\n3. 【V1.1 安全升级指令】：挑出最值得做的 Top 3 小优化，写成一段可直接发给 Canvas 或 Codex 执行的精确修改指令（强制要求向后兼容 V1.0 用户浏览器 `LocalStorage` 里的旧数据，绝不因缺新字段导致老用户白屏！）。", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com"}]}, {"id": "p6-2", "title": "5.2 体验未来感维护：用 Codex Cloud 在手机上自动改完 V1.1 提 PR 1 分钟上线！", "tool": "OpenAI Codex (Cloud / CLI / Desktop)", "url": "https://chatgpt.com/codex", "action": "⚙️ 模型与参数设置：\n【模型】OpenAI Codex Cloud（手机端云沙盒自主提 PR · GPT-6.2 Sol）｜【开关】必开：绑定目标 GitHub 仓库、自动跑单测与构建校验、LocalStorage 旧字段兼容；必关：未审查 Diff 直接盲目强制覆盖 main｜【参数】常规 Top 3 优化用 GPT-6.2 Sol（Medium/High）；涉及架构级数据迁移升配 GPT-6.3 Astra｜【省钱替代】纯单文件路线 A 也可在电脑 Canvas 划选微调 后拖进 GitHub 更新\n【模型】GPT-6.3 Astra（合并前 PR Diff 安全复核，可选）｜【开关】必开：重点核查老数据缺失新字段默认值兜底；必关：顺带提出新需求扩散｜【参数】Reasoning Effort: High，等效 Temp=0.2（1 分钟确认零破坏性改动后再点 Merge 触发 Cloudflare 自动发版）｜【省钱替代】极简文案/样式 PR 直接用 GPT-6 Luna 或肉眼看 Diff 即可合并\n\n当你的代码已经托管在 GitHub + Cloudflare Pages 后：", "children": [{"id": "p6-2-cfg1", "title": "⚙️ 模型配置｜OpenAI Codex Cloud（手机端云沙盒自主提 P…（常规 Top 3 优化用 GPT-6.2 Sol（Medium/Hi…）", "action": "模型：OpenAI Codex Cloud（手机端云沙盒自主提 PR · GPT-6.2 Sol）\n开关：必开：绑定目标 GitHub 仓库、自动跑单测与构建校验、LocalStorage 旧字段兼容；必关：未审查 Diff 直接盲目强制覆盖 main\n参数：常规 Top 3 优化用 GPT-6.2 Sol（Medium/High）；涉及架构级数据迁移升配 GPT-6.3 Astra\n省钱替代：纯单文件路线 A 也可在电脑 Canvas 划选微调 后拖进 GitHub 更新"}, {"id": "p6-2-cfg2", "title": "⚙️ 模型配置｜GPT-6.3 Astra（合并前 PR Diff 安全复核…（Reasoning Effort: High，等效 Temp=0.2…）", "action": "模型：GPT-6.3 Astra（合并前 PR Diff 安全复核，可选）\n开关：必开：重点核查老数据缺失新字段默认值兜底；必关：顺带提出新需求扩散\n参数：Reasoning Effort: High，等效 Temp=0.2（1 分钟确认零破坏性改动后再点 Merge 触发 Cloudflare 自动发版）\n省钱替代：极简文案/样式 PR 直接用 GPT-6 Luna 或肉眼看 Diff 即可合并"}, {"id": "p6-2-b1", "title": "哪怕你在地铁上没带电脑，用手机打开 Codex Cloud（chatgpt.com/codex）选中你的仓库，把上一步生成的【V1.1 安全升级…"}, {"id": "p6-2-b2", "title": "Codex 会在云端沙盒自动读全仓改代码、跑单测校验并向你的 GitHub 仓库提交一个 Pull Request（重要更新合并前可让 GPT-…"}, {"id": "p6-2-b3", "title": "在 GitHub 点一下 Merge pull request ➔ Cloudflare Pages 自动触发重新部署 ➔ 1 分钟后线上 V1…"}]}]}, {"id": "phase-7", "title": "阶段 6（附录）：ChatGPT 产品开发核心黑话对照表 & 6 大翻车急救包", "color": "#475569", "tag": "附录", "children": [{"id": "p7-1", "title": "1. ChatGPT 独立开发 10 个核心概念大白话对照表", "tool": "OpenAI Codex (Cloud / CLI / Desktop)", "url": "https://chatgpt.com/codex", "action": "常见词 / 子产品：一句话大白话解释；GPT-6 家族 & Reasoning Effort：统一的新一代四档模型（6.3 Astra 旗舰总工、6.2 Sol 工程主力、6.1 Terra 灵动创作、6 Luna 轻量省额），通过推理深度开关按难度调脑力。；ChatGPT Projects：你的专属项目保密室，把立项书和 PRD 传进文件区，新开多少个对话 AI 都不会忘掉最初约定。", "children": [{"id": "p7-1-b1", "title": "常见词 / 子产品：一句话大白话解释"}, {"id": "p7-1-b2", "title": "GPT-6 家族 & Reasoning Effort：统一的新一代四档模型（6.3 Astra 旗舰总工、6.2 Sol 工程主力、6.1 Terra 灵动创作、6 Luna 轻量省额），通过推理深度开关按难度调脑力。"}, {"id": "p7-1-b3", "title": "ChatGPT Projects：你的专属项目保密室，把立项书和 PRD 传进文件区，新开多少个对话 AI 都不会忘掉最初约定。"}, {"id": "p7-1-b4", "title": "Canvas Preview（实时预览）：不用下载文件也不用装编程环境，直接在 ChatGPT 网页右半边把代码变成真网页点着玩。"}, {"id": "p7-1-b5", "title": "OpenAI Codex（Cloud / CLI / 桌面端）：ChatGPT 会员免费自带的自主多文件编程智能体，能按难度切 GPT-6.2 Sol / GPT-6.3 Astra 读全仓、跑单测、自动提 PR。"}]}, {"id": "p7-2", "title": "2. 纯 ChatGPT 会员做产品 6 大高频翻车 1 分钟急救表", "tool": "OpenAI Codex (Cloud / CLI / Desktop)", "url": "https://chatgpt.com/codex", "action": "翻车现场现象：真实原因（1 分钟立刻怎么救）；1. 电脑上图标和字体很漂亮，手机普通流量打开图标全变成方框乱码：代码里引用了海外 Google Fonts 或国外 CDN 图标库，国内直连超时失败（发给 Canvas/Codex：「删掉所有外部字体与海外图标 CDN）；2. 让 AI 加了个新功能，结果原本好好的保存按钮点不动了：在普通聊天框让 AI 重吐整份长代码时，AI 偷懒把旧函数缩写成了 // ...其余代码不变（立刻换回桌面上", "children": [{"id": "p7-2-b1", "title": "翻车现场现象：真实原因（1 分钟立刻怎么救）"}, {"id": "p7-2-b2", "title": "1. 电脑上图标和字体很漂亮，手机普通流量打开图标全变成方框乱码：代码里引用了海外 Google Fonts 或国外 CDN 图标库，国内直连超时失败（发给 Canvas/Codex：「删掉所有外部字体与海外图标 CDN）"}, {"id": "p7-2-b3", "title": "2. 让 AI 加了个新功能，结果原本好好的保存按钮点不动了：在普通聊天框让 AI 重吐整份长代码时，AI 偷懒把旧函数缩写成了 // ...其余代码不变（立刻换回桌面上一版正常备份文件；在 Canvas 里用鼠标只框选要改）"}, {"id": "p7-2-b4", "title": "3. 同一个 Bug 让快模型修了 2 次还在报红字打转：轻量模型在低推理深度下陷入了错误的局部假设死循环（立刻停手回退上一正常版本！按 F12 复制 Console 红字，新）"}, {"id": "p7-2-b5", "title": "4. 把 Codex 生成的 React/Vite 项目文件夹直接拖进手动上传区，打开一片空白：多文件工程源码没经过 npm run build 打包编译，浏览器不认识 .jsx/.tsx（改用 Cloudflare Pages 连接 GitHub 仓库自动）"}]}]}]};
+
+// ============================================================================
+// Theme & Cross-Page Step Progress Sync (localStorage + ?theme= pass-through)
+// ============================================================================
+const THEME_KEY = "aipdf_v1_theme";
+const PROGRESS_KEY = "aipdf_v1_progress";
+let onlyPending = false;
+
+function normStep(s) {
+  return String(s || "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function getPreferredTheme() {
+  const params = new URLSearchParams(window.location.search);
+  const urlTheme = params.get("theme");
+  if (urlTheme === "dark" || urlTheme === "light") {
+    try { localStorage.setItem(THEME_KEY, urlTheme); } catch (e) {}
+    return urlTheme;
+  }
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch (e) {}
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function applyTheme(mode, reRender = false) {
+  document.documentElement.setAttribute("data-color-mode", mode);
+  try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+  const btn = document.getElementById("btnThemeToggle");
+  if (btn) btn.textContent = mode === "dark" ? "☀️" : "🌙";
+  const backLink = document.getElementById("backPortalLink");
+  if (backLink) backLink.href = `../index.html?theme=${mode}`;
+  if (reRender) render();
+}
+
+function loadAllProgress() {
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+function saveAllProgress(obj) {
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(obj)); } catch (e) {}
+}
+function isStepDone(stepTitle) {
+  const map = loadAllProgress()[GUIDE_KEY] || {};
+  return !!map[normStep(stepTitle)];
+}
+function toggleStepDone(stepTitle) {
+  const all = loadAllProgress();
+  if (!all[GUIDE_KEY]) all[GUIDE_KEY] = {};
+  const k = normStep(stepTitle);
+  if (all[GUIDE_KEY][k]) delete all[GUIDE_KEY][k];
+  else all[GUIDE_KEY][k] = true;
+  saveAllProgress(all);
+  updateProgressPill();
+  render();
+  buildPlaybook();
+  return !!all[GUIDE_KEY][k];
+}
+function getAllTrackableSteps() {
+  const steps = [];
+  (DATA.children || []).forEach(ph => {
+    (ph.children || []).forEach(st => {
+      if (st.title && st.title !== "核心工具矩阵与分工总览") steps.push(st);
+    });
+  });
+  return steps;
+}
+function updateProgressPill() {
+  const steps = getAllTrackableSteps();
+  const doneCnt = steps.filter(s => isStepDone(s.title)).length;
+  const pill = document.getElementById("btnProgressFilter");
+  if (pill) {
+    pill.textContent = onlyPending ? `⏳ 仅看未完成 (${doneCnt}/${steps.length})` : `✅ ${doneCnt}/${steps.length}`;
+    pill.classList.toggle("active", onlyPending);
+  }
+}
+
+applyTheme(getPreferredTheme(), false);
+document.getElementById("btnThemeToggle").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-color-mode") === "dark" ? "dark" : "light";
+  applyTheme(cur === "dark" ? "light" : "dark", true);
+});
+document.getElementById("btnProgressFilter").addEventListener("click", () => {
+  onlyPending = !onlyPending;
+  updateProgressPill();
+  render();
+  showToast(onlyPending ? "已淡化已完成步骤，聚焦待推进节点" : "已恢复显示全部步骤");
+});
 
 // ============================================================================
 // State & Helpers
@@ -450,24 +610,33 @@ function render() {
       drawNode(c);
     });
 
+    const isDark = document.documentElement.getAttribute("data-color-mode") === "dark";
+    const stepDone = node._depth === 2 && isStepDone(node.title);
+    const parentStep = node._depth > 2 ? parentMap.get(node.id) : null;
+    const isDimmed = onlyPending && (stepDone || (parentStep && parentStep._depth === 2 && isStepDone(parentStep.title)));
+
     const g = el("g", {
-      class: `node-group${selectedId === node.id ? " selected" : ""}${matchedIds.has(node.id) ? " matched" : ""}`,
+      class: `node-group${selectedId === node.id ? " selected" : ""}${matchedIds.has(node.id) ? " matched" : ""}${isDimmed ? " dimmed" : ""}`,
       transform: `translate(${node._x}, ${node._y})`
     }, nodesLayer);
 
-    // Style by depth / type
+    // Style by depth / type (light & dark mode aware)
     const d = node._depth;
-    let fill = "#FFFFFF", stroke = node._color, strokeW = 1.6, textFill = "#0F172A", rx = 10;
+    let fill = isDark ? "#1E293B" : "#FFFFFF", stroke = node._color, strokeW = 1.6, textFill = isDark ? "#F1F5F9" : "#0F172A", rx = 10;
     if (d === 0) {
-      fill = "#1E293B"; stroke = "#0F172A"; strokeW = 2; textFill = "#FFFFFF"; rx = 14;
+      fill = isDark ? "#0F172A" : "#1E293B"; stroke = isDark ? "#38BDF8" : "#0F172A"; strokeW = 2; textFill = "#FFFFFF"; rx = 14;
     } else if (d === 1) {
       fill = node._color; stroke = node._color; strokeW = 1.5; textFill = "#FFFFFF"; rx = 11;
     } else if (node.isPrompt) {
-      fill = "#FFFBEB"; stroke = "#F59E0B"; strokeW = 1.8; textFill = "#92400E"; rx = 9;
+      fill = isDark ? "#2C2210" : "#FFFBEB"; stroke = "#F59E0B"; strokeW = 1.8; textFill = isDark ? "#FDE68A" : "#92400E"; rx = 9;
     } else if (d === 2) {
-      fill = "#FFFFFF"; stroke = node._color; strokeW = 1.6; textFill = "#0F172A"; rx = 10;
+      fill = stepDone ? (isDark ? "#0B2922" : "#F0FDF4") : (isDark ? "#172033" : "#FFFFFF");
+      stroke = stepDone ? "#10B981" : node._color;
+      strokeW = stepDone ? 2 : 1.6;
+      textFill = isDark ? "#F1F5F9" : "#0F172A";
+      rx = 10;
     } else {
-      fill = "#F8FAFC"; stroke = "#CBD5E1"; strokeW = 1.3; textFill = "#334155"; rx = 8;
+      fill = isDark ? "#111827" : "#F8FAFC"; stroke = isDark ? "#334155" : "#CBD5E1"; strokeW = 1.3; textFill = isDark ? "#CBD5E1" : "#334155"; rx = 8;
     }
 
     el("rect", {
@@ -480,8 +649,14 @@ function render() {
     if (d === 2) {
       el("rect", {
         x: 0, y: 0, width: 5, height: node._h, rx: 3,
-        fill: node._color
+        fill: stepDone ? "#10B981" : node._color
       }, g);
+      if (stepDone) {
+        const badge = el("g", { transform: `translate(${node._w - 13}, 12)` }, g);
+        el("circle", { r: 8, fill: "#10B981" }, badge);
+        const bt = el("text", { fill: "#FFFFFF", "font-size": 10, "font-weight": "800", "text-anchor": "middle", "dominant-baseline": "central" }, badge);
+        bt.textContent = "✓";
+      }
     }
 
     const padX = d === 0 ? 20 : 14;
@@ -587,6 +762,24 @@ function selectNode(node) {
   document.getElementById("drawerTitle").textContent = node.title;
   const body = document.getElementById("drawerBody");
   body.innerHTML = "";
+
+  // Step completion toggle button (for depth-2 step or its direct child)
+  let stepNodeForCheck = node._depth === 2 ? node : (parentMap.get(node.id) && parentMap.get(node.id)._depth === 2 ? parentMap.get(node.id) : null);
+  if (stepNodeForCheck && stepNodeForCheck.title !== "核心工具矩阵与分工总览") {
+    const doneBtn = document.createElement("button");
+    const refreshDoneBtn = () => {
+      const done = isStepDone(stepNodeForCheck.title);
+      doneBtn.className = "step-done-btn" + (done ? " is-done" : "");
+      doneBtn.textContent = done ? "✅ 本步已完成（点击取消打卡）" : "○ 标记本步已完成（同步至指南中心）";
+    };
+    refreshDoneBtn();
+    doneBtn.addEventListener("click", () => {
+      const nowDone = toggleStepDone(stepNodeForCheck.title);
+      refreshDoneBtn();
+      showToast(nowDone ? "✅ 已打卡完成本步！" : "已取消本步完成状态");
+    });
+    body.appendChild(doneBtn);
+  }
 
   // Tool & URL pill
   const tool = node.tool || (parentMap.get(node.id) && parentMap.get(node.id).tool);
@@ -735,14 +928,26 @@ function buildPlaybook() {
     (phase.children || []).forEach(step => {
       const item = document.createElement("div");
       item.className = "pb-item";
-      const toolHtml = step.tool ? `<span class="pill" style="background:#F1F5F9;color:#334155">🛠 ${escapeHtml(step.tool)}</span>` : "";
+      const trackable = step.title && step.title !== "核心工具矩阵与分工总览";
+      const done = trackable && isStepDone(step.title);
+      const toolHtml = step.tool ? `<span class="pill">🛠 ${escapeHtml(step.tool)}</span>` : "";
       item.innerHTML = `
         <div class="pb-step-head">
-          <div class="pb-step-title">${escapeHtml(step.title)}</div>
+          <div class="pb-step-title-wrap">
+            ${trackable ? `<button class="pb-check${done ? " is-done" : ""}" title="标记本步完成">✓</button>` : ""}
+            <div class="pb-step-title">${escapeHtml(step.title)}</div>
+          </div>
           ${toolHtml}
         </div>
-        ${step.action ? `<div style="font-size:13px;color:#475569;line-height:1.65;margin-bottom:10px">${escapeHtml(step.action)}</div>` : ""}
+        ${step.action ? `<div style="font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:10px;white-space:pre-wrap">${escapeHtml(step.action)}</div>` : ""}
       `;
+      const chk = item.querySelector(".pb-check");
+      if (chk) {
+        chk.addEventListener("click", () => {
+          const nowDone = toggleStepDone(step.title);
+          showToast(nowDone ? "✅ 已打卡完成本步！" : "已取消本步完成状态");
+        });
+      }
       const pChildren = (step.children || []).filter(c => c.prompt);
       pChildren.forEach(pc => {
         const pCard = document.createElement("div");
@@ -807,7 +1012,20 @@ document.getElementById("btnCopyMD").onclick = () => {
   copyText(toMarkdown(DATA), "完整 Markdown 大纲（含全部提示词）已复制，可直接导入 XMind / 幕布！");
 };
 
+// Keyboard shortcuts
+document.addEventListener("keydown", e => {
+  if ((e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) && document.activeElement.tagName !== "INPUT") {
+    e.preventDefault();
+    document.getElementById("searchInput").focus();
+  } else if (e.key === "Escape") {
+    document.getElementById("drawer").classList.remove("open");
+    selectedId = null;
+    render();
+  }
+});
+
 // Initial render
+updateProgressPill();
 render();
 setTimeout(fitToScreen, 40);
 window.addEventListener("resize", () => setTimeout(fitToScreen, 60));

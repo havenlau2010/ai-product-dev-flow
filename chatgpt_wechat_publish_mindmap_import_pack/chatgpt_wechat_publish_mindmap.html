@@ -3,18 +3,54 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ChatGPT 会员专属 · 微信公众号 AI 图文发布全流程执行脑图</title>
+<title>ChatGPT 会员专属 · 微信公众号 AI 图文发布全流程执行脑图（2026 版）</title>
 <style>
   :root {
     --bg: #F8FAFC;
     --surface: #FFFFFF;
+    --surface-2: #F1F5F9;
+    --topbar-bg: rgba(255,255,255,0.95);
+    --grid-dot: #CBD5E1;
     --border: #E2E8F0;
     --text: #0F172A;
+    --text-2: #334155;
     --muted: #64748B;
     --primary: #0891B2;
     --prompt-bg: #FFFBEB;
-    --prompt-border: #F59E0B;
+    --prompt-head-bg: #FEF3C7;
+    --prompt-head-text: #92400E;
+    --prompt-border: #FCD34D;
+    --placeholder-bg: #FDE68A;
+    --placeholder-text: #92400E;
+    --pill-bg: #EFF6FF;
+    --pill-text: #1D4ED8;
+    --done-bg: #ECFDF5;
+    --done-text: #059669;
+    --done-bd: #6EE7B7;
     --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+  [data-color-mode="dark"] {
+    --bg: #0B1120;
+    --surface: #111827;
+    --surface-2: #1E293B;
+    --topbar-bg: rgba(17, 24, 39, 0.94);
+    --grid-dot: #334155;
+    --border: #263244;
+    --text: #F1F5F9;
+    --text-2: #CBD5E1;
+    --muted: #94A3B8;
+    --prompt-bg: #231C0F;
+    --prompt-head-bg: #362812;
+    --prompt-head-text: #FDE68A;
+    --prompt-border: #854D0E;
+    --placeholder-bg: #713F12;
+    --placeholder-text: #FEF08A;
+    --pill-bg: #1E293B;
+    --pill-text: #93C5FD;
+    --done-bg: #064E3B;
+    --done-text: #6EE7B7;
+    --done-bd: #059669;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -26,7 +62,7 @@
   /* Top Toolbar */
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; height: 58px;
-    background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);
+    background: var(--topbar-bg); backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 18px; z-index: 50; gap: 12px;
@@ -45,31 +81,33 @@
     position: relative; display: flex; align-items: center;
   }
   .search-box input {
-    width: 170px; height: 32px; padding: 0 10px 0 28px;
+    width: 165px; height: 32px; padding: 0 10px 0 28px;
     border: 1px solid var(--border); border-radius: 8px;
-    font-size: 12.5px; outline: none; background: #F1F5F9; transition: all .15s;
+    font-size: 12.5px; outline: none; background: var(--surface-2); color: var(--text); transition: all .15s;
   }
-  .search-box input:focus { background: #fff; border-color: var(--primary); width: 210px; }
+  .search-box input:focus { background: var(--surface); border-color: var(--primary); width: 205px; }
   .search-icon { position: absolute; left: 9px; font-size: 12px; color: var(--muted); pointer-events: none; }
 
   .btn {
     height: 32px; padding: 0 10px; border-radius: 8px;
-    border: 1px solid var(--border); background: #fff; color: var(--text);
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
     font-size: 12.5px; font-weight: 500; cursor: pointer; text-decoration: none;
     display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
-    transition: all .15s;
+    transition: all .15s; font-family: inherit;
   }
-  .btn:hover { background: #F1F5F9; border-color: #CBD5E1; }
+  .btn:hover { background: var(--surface-2); border-color: var(--muted); }
   .btn.active { background: #ECFEFF; color: var(--primary); border-color: #67E8F9; }
+  [data-color-mode="dark"] .btn.active { background: rgba(59, 130, 246, 0.18); color: #93C5FD; border-color: #3B82F6; }
   .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
   .btn.primary:hover { background: #0E7490; }
+  .btn.done-pill { background: var(--done-bg); color: var(--done-text); border-color: var(--done-bd); font-weight: 700; }
   .divider { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
 
   /* Mindmap Viewport */
   #viewport {
     position: fixed; top: 58px; left: 0; right: 0; bottom: 0;
     overflow: hidden; cursor: grab;
-    background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
     background-size: 24px 24px;
   }
   #viewport.dragging { cursor: grabbing; }
@@ -77,7 +115,8 @@
 
   /* SVG Node Styles */
   .link { fill: none; stroke-width: 2.2; stroke-linecap: round; opacity: 0.78; transition: opacity .2s; }
-  .node-group { cursor: pointer; }
+  .node-group { cursor: pointer; transition: opacity .2s; }
+  .node-group.dimmed { opacity: 0.34; }
   .node-rect {
     transition: filter .15s, stroke-width .15s;
   }
@@ -92,7 +131,7 @@
     stroke: #EF4444 !important; stroke-width: 2.8 !important;
   }
   .toggle-circle {
-    fill: #fff; stroke-width: 1.8; cursor: pointer;
+    fill: var(--surface); stroke-width: 1.8; cursor: pointer;
     transition: transform .15s;
   }
   .toggle-text {
@@ -103,7 +142,7 @@
   /* Bottom Zoom Pill */
   .zoom-pill {
     position: fixed; left: 18px; bottom: 18px; z-index: 40;
-    background: rgba(255,255,255,0.95); border: 1px solid var(--border);
+    background: var(--topbar-bg); border: 1px solid var(--border);
     border-radius: 10px; box-shadow: var(--shadow);
     display: flex; align-items: center; padding: 4px; gap: 2px;
   }
@@ -111,12 +150,12 @@
     width: 30px; height: 28px; border: none; background: transparent;
     border-radius: 6px; cursor: pointer; font-size: 14px; color: var(--text);
   }
-  .zoom-pill button:hover { background: #F1F5F9; }
+  .zoom-pill button:hover { background: var(--surface-2); }
   .zoom-val { font-size: 12px; color: var(--muted); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
 
   .hint-bar {
     position: fixed; left: 165px; bottom: 22px; z-index: 30;
-    font-size: 12px; color: var(--muted); background: rgba(255,255,255,0.85);
+    font-size: 12px; color: var(--muted); background: var(--topbar-bg);
     padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
   }
 
@@ -124,7 +163,7 @@
   .drawer {
     position: fixed; top: 58px; right: 0; bottom: 0; width: 420px; max-width: 92vw;
     background: var(--surface); border-left: 1px solid var(--border);
-    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.08);
+    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.14);
     transform: translateX(100%); transition: transform .22s cubic-bezier(.2,.8,.2,1);
     z-index: 45; display: flex; flex-direction: column;
   }
@@ -137,49 +176,61 @@
   .drawer-title { font-size: 16px; font-weight: 700; line-height: 1.4; }
   .drawer-close {
     width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
-    background: #fff; cursor: pointer; font-size: 16px; color: var(--muted); flex-shrink: 0;
+    background: var(--surface-2); cursor: pointer; font-size: 16px; color: var(--muted); flex-shrink: 0;
   }
-  .drawer-close:hover { background: #F1F5F9; color: var(--text); }
+  .drawer-close:hover { background: var(--border); color: var(--text); }
   .drawer-body { padding: 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+
+  .step-done-btn {
+    width: 100%; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+    border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text);
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all .15s; font-family: inherit;
+  }
+  .step-done-btn:hover { border-color: var(--done-text); }
+  .step-done-btn.is-done {
+    background: var(--done-bg); border-color: var(--done-bd); color: var(--done-text);
+  }
 
   .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .pill {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    background: #EFF6FF; color: #1D4ED8; text-decoration: none;
+    background: var(--pill-bg); color: var(--pill-text); text-decoration: none;
   }
-  .pill.link-pill:hover { background: #DBEAFE; }
+  .pill.link-pill:hover { filter: brightness(0.95); }
 
   .section-label {
     font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase;
     letter-spacing: 0.4px; margin-bottom: 6px;
   }
   .action-box {
-    background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px 14px; font-size: 13.5px; line-height: 1.65; color: #334155;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 13.5px; line-height: 1.65; color: var(--text-2);
+    white-space: pre-wrap;
   }
   .prompt-card {
-    background: var(--prompt-bg); border: 1.5px solid #FCD34D; border-radius: 12px;
+    background: var(--prompt-bg); border: 1.5px solid var(--prompt-border); border-radius: 12px;
     overflow: hidden;
   }
   .prompt-card-head {
-    background: #FEF3C7; padding: 9px 14px;
+    background: var(--prompt-head-bg); padding: 9px 14px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    border-bottom: 1px solid #FDE68A;
+    border-bottom: 1px solid var(--prompt-border);
   }
-  .prompt-card-head span { font-size: 13px; font-weight: 700; color: #92400E; }
+  .prompt-card-head span { font-size: 13px; font-weight: 700; color: var(--prompt-head-text); }
   .copy-btn {
     background: #D97706; color: #fff; border: none; border-radius: 7px;
     padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
-    transition: background .15s;
+    transition: background .15s; flex-shrink: 0;
   }
   .copy-btn:hover { background: #B45309; }
   .prompt-pre {
-    padding: 14px; font-size: 13px; line-height: 1.72; color: #1E293B;
+    padding: 14px; font-size: 13px; line-height: 1.72; color: var(--text);
     white-space: pre-wrap; word-break: break-word; font-family: inherit;
   }
   .placeholder {
-    background: #FDE68A; color: #92400E; padding: 1px 4px; border-radius: 4px; font-weight: 600;
+    background: var(--placeholder-bg); color: var(--placeholder-text); padding: 1px 4px; border-radius: 4px; font-weight: 600;
   }
 
   /* All Prompts Playbook View */
@@ -191,13 +242,23 @@
   #playbook-view.show { display: block; }
   .playbook-inner { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
   .pb-phase {
-    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
     padding: 20px 22px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
   }
   .pb-phase-title {
     font-size: 17px; font-weight: 800; margin-bottom: 14px;
     display: flex; align-items: center; gap: 10px;
   }
+  .pb-check {
+    width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--border);
+    background: var(--surface-2); color: transparent; font-size: 12px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all .15s;
+  }
+  .pb-check.is-done {
+    background: var(--done-text); border-color: var(--done-text); color: #fff;
+  }
+  .pb-step-title-wrap { display: flex; align-items: center; gap: 9px; }
   .pb-phase-bar { width: 5px; height: 20px; border-radius: 4px; }
   .pb-item { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
   .pb-item:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
@@ -223,25 +284,27 @@
 
 <header class="topbar">
   <div class="brand">
-    <a class="btn" href="../index.html" title="返回 AI 产品开发指南中心">← 指南中心</a>
+    <a class="btn" id="backPortalLink" href="../index.html" title="返回 AI 产品开发指南中心">← 指南中心</a>
     <div class="brand-dot"></div>
     <h1>ChatGPT 会员专属 · 微信公众号 AI 图文执行脑图</h1>
-    <span>8 大分支 · 12 组提示词/模板 · 负责人重构版</span>
+    <span>8 大分支 · 12 组提示词/模板 · 2026 最新版</span>
   </div>
   <div class="controls">
     <div class="search-box">
       <span class="search-icon">🔍</span>
-      <input id="searchInput" type="text" placeholder="搜索步骤/工具/提示词..." />
+      <input id="searchInput" type="text" placeholder="搜索步骤/提示词 (/)..." />
     </div>
-    <button class="btn active" id="btnMapView">🧠 脑图视图</button>
-    <button class="btn" id="btnPlaybookView">📋 提示词速查表</button>
+    <button class="btn done-pill" id="btnProgressFilter" title="点击切换：高亮未完成步骤">✅ 0/0</button>
+    <button class="btn active" id="btnMapView">🧠 脑图</button>
+    <button class="btn" id="btnPlaybookView">📋 速查表</button>
     <div class="divider hide-sm"></div>
-    <button class="btn hide-sm" id="btnExpandAll">展开全部</button>
-    <button class="btn hide-sm" id="btnCollapse2">仅看主干</button>
-    <button class="btn hide-sm" id="btnFit">适应屏幕</button>
+    <button class="btn hide-sm" id="btnExpandAll">展开</button>
+    <button class="btn hide-sm" id="btnCollapse2">主干</button>
+    <button class="btn hide-sm" id="btnFit">适配</button>
     <div class="divider hide-sm"></div>
-    <button class="btn" id="btnExportSVG">导出 SVG</button>
-    <button class="btn primary" id="btnCopyMD">复制 Markdown</button>
+    <button class="btn hide-sm" id="btnExportSVG">SVG</button>
+    <button class="btn primary" id="btnCopyMD">复制 MD</button>
+    <button class="btn" id="btnThemeToggle" title="切换暗色/浅色主题">🌙</button>
   </div>
 </header>
 
@@ -277,7 +340,104 @@
 <div class="toast" id="toast">已复制到剪贴板</div>
 
 <script>
-const DATA = {"id": "root", "title": "ChatGPT 会员专属 · 微信公众号 AI 图文发布全流程保姆级实战手册", "subtitle": "8 大分支 + 12 组可复制提示词/模板 + 全流程示范与急救包", "color": "#1E293B", "children": [{"id": "phase-0", "title": "文档导读：ChatGPT 单一会员内部「子产品 × 模型性格」最优调度表", "color": "#7C3AED", "tag": "工具全景", "children": [{"id": "p0-1", "title": "核心工具矩阵与分工总览", "tool": "ChatGPT 高级实时语音", "url": "https://chatgpt.com", "action": "第一铁律（模型脑区分工）：千万别用重度 Thinking / o3 推理模型直接写感性公众号正文！ 推理模型为了追求滴水不漏，写出来的散文极易紧绷如麦肯锡报告；必须遵循「推理脑做调研、搭骨架、审排版；创作脑写故事、修呼吸、去 AI 味」的黄金法则：", "children": [{"id": "p0-1-b1", "title": "0. 文风隔离底座：ChatGPT Projects（项目文件夹）（项目级 Files + Instructions）"}, {"id": "p0-1-b2", "title": "1A. 自动选题巡航：Scheduled Tasks（定时任务）+ Deep Research（Deep Research 多步自主检索智能体）"}, {"id": "p0-1-b3", "title": "1B. 微信盲区补齐：微信搜一搜人工采样 ➔ 喂入 o3 / Thinking（o3 深度逻辑对比与视觉识图推理）"}, {"id": "p0-1-b4", "title": "2A. 口述掏真话：手机 App Advanced Voice Mode（高级语音）（端到端拟人实时语音（支持随时打断））"}, {"id": "p0-1-b5", "title": "2B. 分节成稿与微创：ChatGPT Canvas（双栏写作画布）（切回 Instant / 标准创作模型（非重推理！））"}]}]}, {"id": "phase-1", "title": "第 0 阶段：3 个关键避坑前提与 Projects 个人编辑部建仓（15 分钟）", "color": "#4F46E5", "tag": "15 分钟", "children": [{"id": "p1-1", "title": "1. 国内用纯 ChatGPT 会员发微信公众号的 3 条保命铁律", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "图片必须下载本地再传公众号（零外链铁律）：ChatGPT 生成的插图必须点下载保存到电脑本地，再拖进 mp.weixin.qq.com 编辑器上…；中文字体避瑕巧思：GPT 原生生图画英文与简短大字很稳，但若往封面塞十几个复杂小汉字仍可能出现笔划微瑕。最优策略：让 GPT 原生画出「正中央 …；关闭全局记忆污染，改用 Projects 专属工作区：在左侧栏点击 Projects → New project，命名为 我的公众号编辑部。以后", "children": [{"id": "p1-1-b1", "title": "图片必须下载本地再传公众号（零外链铁律）：ChatGPT 生成的插图必须点下载保存到电脑本地，再拖进 mp.weixin.qq.com 编辑器上…"}, {"id": "p1-1-b2", "title": "中文字体避瑕巧思：GPT 原生生图画英文与简短大字很稳，但若往封面塞十几个复杂小汉字仍可能出现笔划微瑕。最优策略：让 GPT 原生画出「正中央 …"}, {"id": "p1-1-b3", "title": "关闭全局记忆污染，改用 Projects 专属工作区：在左侧栏点击 Projects → New project，命名为 我的公众号编辑部。以后…"}]}, {"id": "p1-2", "title": "2. 上传代表作并写入《Project 反硅胶味最高宪法》", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT Projects + o3 / GPT-5 Thinking｜【开关】必开：Project 独立空间隔离、Files 上传代表作；必关：全局跨对话 Memory 串味、联网搜索｜【参数】思考深度：High（等效 Temp=0.2，精准抽取句长与过渡词指纹）；宪法指令严格压在 350 字以内｜【省钱替代】提炼文风指纹可用 o4-mini-high 替代，省 o3 滚动配额", "children": [{"id": "p1-2-cfg1", "title": "⚙️ 模型配置｜ChatGPT Projects + o3 / GPT-5 …（思考深度：High（等效 Temp=0.2，精准抽取句长与过渡词指纹…）", "action": "模型：ChatGPT Projects + o3 / GPT-5 Thinking\n开关：必开：Project 独立空间隔离、Files 上传代表作；必关：全局跨对话 Memory 串味、联网搜索\n参数：思考深度：High（等效 Temp=0.2，精准抽取句长与过渡词指纹）；宪法指令严格压在 350 字以内\n省钱替代：提炼文风指纹可用 o4-mini-high 替代，省 o3 滚动配额"}, {"id": "p1-2-p1", "title": "✨ 提示词 0.1｜从代表作提炼并生成可填入 ChatGPT Project `Instructions` 的文风宪法", "isPrompt": true, "prompt_title": "提示词 0.1｜从代表作提炼并生成可填入 ChatGPT Project `Instructions` 的文风宪法", "prompt": "✨ 提示词 0.1｜从代表作提炼并生成可填入 ChatGPT Project `Instructions` 的文风宪法\n\n请仔细阅读本 Project 上传的 `my-best-articles` 文件中我亲手写的历史文章，帮我逆向提炼一份可直接粘贴进本 Project `Instructions` 设置框的《个人文风与反 AI 味最高宪法》（控制在 350 字以内）：\n\n1. 【我的句式与节奏指纹】：提取我真实的平均句长、几句话分一段、何时用“极短句独立成段”、我最常挂在嘴边的 6～8 个口语过渡词与自嘲表达；\n2. 【我的叙事姿态】：锁定平视聊天感（像跟有见识的朋友喝咖啡聊一件打动我的真事，绝不居高临下当导师上课，也绝不编造我没提供过的虚假个人经历）；\n3. 【硬性黑名单禁令】：明确禁止在本项目任何正文中出现“说白了、值得注意的是、不可否认、总而言之、综上所述、本质上、这意味着、换句话说、首先/其次/最后、赋能、抓手、当谈到…时、作为一个…”以及全篇禁止使用破折号“——”和连续超过 3 行的机械加粗列表。", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com"}, {"id": "p1-2-b1", "title": "在 我的公众号编辑部 Project 页面，点击 Add files：把你自己过去写得最满意、读者互动最高的 5～10 篇历史原创文章合并成一个…"}, {"id": "p1-2-b2", "title": "先在 Project 里开一个新对话发下面这段话，让它提炼出你的文风指纹，再把提炼结果粘贴进该 Project 的 Instructions（项…"}]}, {"id": "p1-3", "title": "3. 开启 Scheduled Tasks 打造每周自动选题情报员（可选加分项）", "tool": "OpenAI ChatGPT", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT Scheduled Tasks（内置联网检索）｜【开关】必开：网页/App 通知推送、实时联网搜索；必关：每日高频重复触发（避免噪声与额度浪费）｜【参数】调度频率：每周一、周四 08:00（72h 时间窗）；输出锁定 3 条带 HKR 打分的精炼简报｜【省钱替代】定时任务属轻量常驻额度；手动按需触发可用 GPT-5 Instant + 联网\n\n切换到支持定时任务的会话，发送一句： 请创建一个定时任务：每周一和周四早上 8:00，搜索【你的公众号垂直领域，如：AI 效率工具与独立创作者】过去 72 小时在海外讨论热度最高但中文圈还没广泛传播的 3 个反直觉新发现或争议话题，按 HKR（好奇反差/干货增量/情绪共鸣）打分后推送给我。", "children": [{"id": "p1-3-cfg1", "title": "⚙️ 模型配置｜ChatGPT Scheduled Tasks（内置联网检索…（调度频率：每周一、周四 08:00（72h 时间窗）；输出锁定 3 …）", "action": "模型：ChatGPT Scheduled Tasks（内置联网检索）\n开关：必开：网页/App 通知推送、实时联网搜索；必关：每日高频重复触发（避免噪声与额度浪费）\n参数：调度频率：每周一、周四 08:00（72h 时间窗）；输出锁定 3 条带 HKR 打分的精炼简报\n省钱替代：定时任务属轻量常驻额度；手动按需触发可用 GPT-5 Instant + 联网"}]}]}, {"id": "phase-2", "title": "阶段 1：Deep Research 全球深挖 × o3 微信本土盲区交叉立项", "color": "#2563EB", "tag": "模块 2", "children": [{"id": "p2-1", "title": "1.1 第一步：用 ChatGPT Deep Research 挖出高认知一手弹药", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT Deep Research（多步自主研究智能体）｜【开关】必开：Deep Research 深度研究按钮、先回答其 2 个澄清追问；必关：Canvas（研究阶段先出纯报告）｜【参数】多步自主规划耗时 5~8 分钟；要求附带一手原始出处链接与实验数据，低幻觉等效 Temp≈0.2｜【省钱替代】轻选题或 Plus 配额吃紧时改用 o4-mini-high + 联网搜索（每篇深稿仅耗 1 次 Deep Research）\n\n在 我的公众号编辑部 Project 内新建对话，点亮输入框下方的 Deep Research 按钮，发送立项检索指令（它会主动向你确认 2 个细节问题，回复后等待约 5～8 分钟即可拿到带完整原链接的一手报告）：", "children": [{"id": "p2-1-cfg1", "title": "⚙️ 模型配置｜ChatGPT Deep Research（多步自主研究智能…（多步自主规划耗时 5~8 分钟；要求附带一手原始出处链接与实验数据，…）", "action": "模型：ChatGPT Deep Research（多步自主研究智能体）\n开关：必开：Deep Research 深度研究按钮、先回答其 2 个澄清追问；必关：Canvas（研究阶段先出纯报告）\n参数：多步自主规划耗时 5~8 分钟；要求附带一手原始出处链接与实验数据，低幻觉等效 Temp≈0.2\n省钱替代：轻选题或 Plus 配额吃紧时改用 o4-mini-high + 联网搜索（每篇深稿仅耗 1 次 Deep Research）"}, {"id": "p2-1-p1", "title": "✨ 提示词 1.1｜ChatGPT Deep Research 一手硬核素材与反常识切口挖掘", "isPrompt": true, "prompt_title": "提示词 1.1｜ChatGPT Deep Research 一手硬核素材与反常识切口挖掘", "prompt": "✨ 提示词 1.1｜ChatGPT Deep Research 一手硬核素材与反常识切口挖掘\n\n我正在筹备一篇微信公众号深度图文，初步想聊的话题是：【填写你的方向，例如：为什么很多人收藏了几百个 AI 提示词却依然写不好一篇文章，真正的高手是怎么用极简上下文工作的】。\n我的目标读者是：【例如：每天都在用 AI 但总觉得产出平庸的职场人、内容创作者】。\n\n请启动多步深度检索（优先挖掘近两年的一手实证研究、OpenAI/Anthropic 官方工程博客、海外顶级创作者在 Substack / 访谈中的真实工作流复盘），帮我整理：\n1. 【3 个有明确出处的反直觉研究或数据】：拒绝二手营销号鸡汤，必须附带具体实验设计、数据反差与原始出处链接；\n2. 【2～3 个生动具体的人物故事或大师神类比】：要有具体细节和原话；\n3. 【3 个最具点击欲的破题角度】：按 H（好奇悬念）、K（可抄作业增量）、R（扎心共鸣）评估哪个角度最能打出信息差。\n请用通俗清爽的中文输出。", "tool": "OpenAI ChatGPT", "url": "https://chatgpt.com"}]}, {"id": "p2-2", "title": "1.2 第二步：2 分钟人工补齐「微信封闭生态盲区」交给 o3 拍板立项", "tool": "ChatGPT o3 深度视觉/逻辑推理", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】o3 / GPT-5 Thinking（视觉识图 + 深度推理）｜【开关】必开：高清上传微信搜一搜截图、深度思考；必关：Canvas（先定稿立项卡）｜【参数】思考深度：High，等效 Temp=0.2（强对比归纳与边界裁决）；立项卡压缩至 260 字以内｜【省钱替代】若只贴纯文字同行标题不需看图细审，可切 o4-mini-high 省 o3 配额\n\n诚实面对生态边界：ChatGPT 无法直接爬取微信公众号 App 内部封闭全文。但补齐这最后一环只需 2 分钟：", "children": [{"id": "p2-2-cfg1", "title": "⚙️ 模型配置｜o3 / GPT-5 Thinking（视觉识图 + 深度推…（思考深度：High，等效 Temp=0.2（强对比归纳与边界裁决）；…）", "action": "模型：o3 / GPT-5 Thinking（视觉识图 + 深度推理）\n开关：必开：高清上传微信搜一搜截图、深度思考；必关：Canvas（先定稿立项卡）\n参数：思考深度：High，等效 Temp=0.2（强对比归纳与边界裁决）；立项卡压缩至 260 字以内\n省钱替代：若只贴纯文字同行标题不需看图细审，可切 o4-mini-high 省 o3 配额"}, {"id": "p2-2-p1", "title": "✨ 提示词 1.2｜`o3 / Thinking` 模型：结合微信搜一搜现状与个人经历敲定《一页纸文章立项卡》", "isPrompt": true, "prompt_title": "提示词 1.2｜`o3 / Thinking` 模型：结合微信搜一搜现状与个人经历敲定《一页纸文章立项卡》", "prompt": "✨ 提示词 1.2｜`o3 / Thinking` 模型：结合微信搜一搜现状与个人经历敲定《一页纸文章立项卡》\n\n结合刚才的 Deep Research 报告，我又去微信搜一搜截了目前公众号上同话题最火的几篇标题与评论区反馈【上传微信搜一搜截图或粘贴 3-5 个同行标题】，同时我准备融入我自己的这 2 个亲身真实经历：\n- 亲身经历 1：【例如：我电脑里曾经存过一个 50M 的“神级提示词大全”，半年一次没打开过；后来只留了 1 个装着我自己 8 篇旧稿的 Project 文件夹，写稿效率反而翻了三倍】\n- 亲身经历 2：【例如：上周用语音跟 AI 散步聊了 6 分钟拿到的初稿，比以前填复杂框架写出来的阅读量高出两倍】\n\n请用深度推理帮我拍板：\n1. 【避开同质化】：对比我上传的微信现有文章，我们应该坚决避开哪 2 种已经被写烂的套路？\n2. 【敲定《一页纸文章立项卡》（260 字以内）】：明确 ① 目标读者画像；② 全文唯一核心主线句；③ 准备顺手掏出的 2 个一手硬核论据；④ 全篇统一视觉插画主角与 4 张配图规划；⑤ 本篇明确砍掉不写的废话。", "tool": "ChatGPT o3 深度视觉/逻辑推理", "url": "https://chatgpt.com"}, {"id": "p2-2-b1", "title": "打开电脑微信客户端顶部的 「搜一搜 → 文章」，搜一下你的核心关键词，按「最新 / 最热」扫一眼排名前 5 的公众号标题，点开 2 篇高赞文截两…"}, {"id": "p2-2-b2", "title": "切到 o3（或 GPT-5 Thinking 深度推理模型），把截图/同题摘要与你自己的真实经历碎片一起喂进去，瞬间锁死降维切口："}]}, {"id": "p2-3", "title": "📌 阶段一示范成品：《一页纸文章立项卡》", "tool": "Gemini Canvas", "url": "https://gemini.google.com", "action": "目标读者：收藏夹里躺着上百套“万能提示词模板”，每次写公众号却依然面对屏幕发呆、写出来全是塑料味的创作者。；核心一句话主线：决定 AI 写作质量的从来不是咒语有多花哨，而是你喂给它的“高密度个人上下文”有多真实。；硬核弹药：① Context Engineering（上下文工程）取代碎片化 Prompt Trick 的一线实证；② 人类口述语料的句式熵值远…", "children": [{"id": "p2-3-b1", "title": "目标读者：收藏夹里躺着上百套“万能提示词模板”，每次写公众号却依然面对屏幕发呆、写出来全是塑料味的创作者。"}, {"id": "p2-3-b2", "title": "核心一句话主线：决定 AI 写作质量的从来不是咒语有多花哨，而是你喂给它的“高密度个人上下文”有多真实。"}, {"id": "p2-3-b3", "title": "硬核弹药：① Context Engineering（上下文工程）取代碎片化 Prompt Trick 的一线实证；② 人类口述语料的句式熵值远…"}, {"id": "p2-3-b4", "title": "统一视觉规划：暖米白纸张《纽约客》极简手绘风（主色深青绿 #0F766E + 暖琥珀黄），固定主角为穿深青毛衣、背帆布包的短发创作者，共需 1 …"}, {"id": "p2-3-b5", "title": "明确不写：不列冗长无用的提示词语法大全，不科普 Transformer 注意力机制数学公式。"}]}, {"id": "p2-4", "title": "✅ 阶段一验收标准", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "立项卡已在 我的公众号编辑部 Project 内定稿，兼具海外一手论据、微信搜一搜差异化验证及 2 个真实个人经历锚点。"}]}, {"id": "phase-3", "title": "阶段 2：Advanced Voice 语音掏真话 × Thinking 搭骨 × Canvas 灵动成稿", "color": "#0D9488", "tag": "模块 3", "children": [{"id": "p3-1", "title": "2.1 第一步：手机打开 ChatGPT Advanced Voice Mode 散步聊 6 分钟掏出活人真话", "tool": "ChatGPT 高级实时语音", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT Advanced Voice Mode（手机端高级语音）｜【开关】必开：同一 Project 当前对话内开启声波通话、随时自然打断；必关：让语音中途替你长篇写稿｜【参数】采访回合控在 5~6 轮（约 6 分钟）；自然拟人节奏，仅记录口语原文与情绪细节｜【省钱替代】高级语音额度用满后自动回落 标准语音转写模式，同样能完整沉淀逐字稿", "children": [{"id": "p3-1-cfg1", "title": "⚙️ 模型配置｜ChatGPT Advanced Voice Mode（手机…（采访回合控在 5~6 轮（约 6 分钟）；自然拟人节奏，仅记录口语原…）", "action": "模型：ChatGPT Advanced Voice Mode（手机端高级语音）\n开关：必开：同一 Project 当前对话内开启声波通话、随时自然打断；必关：让语音中途替你长篇写稿\n参数：采访回合控在 5~6 轮（约 6 分钟）；自然拟人节奏，仅记录口语原文与情绪细节\n省钱替代：高级语音额度用满后自动回落 标准语音转写模式，同样能完整沉淀逐字稿"}, {"id": "p3-1-p1", "title": "✨ 提示词 2.1｜Advanced Voice Mode「特稿编辑 5 连追问采风」启动指令（发完文字后点右下角语音声波）", "isPrompt": true, "prompt_title": "提示词 2.1｜Advanced Voice Mode「特稿编辑 5 连追问采风」启动指令（发完文字后点右下角语音声波）", "prompt": "✨ 提示词 2.1｜Advanced Voice Mode「特稿编辑 5 连追问采风」启动指令（发完文字后点右下角语音声波）\n\n接下来我要开启实时语音模式和你聊这篇公众号的真实素材，立项卡在上面。\n请你在语音通话中扮演一位敏锐、温暖但绝不放过空话的《纽约客》特稿编辑，严格按以下方式采访我：\n1. 每次只用自然简短的口语问我 1 个具体问题（全程共问 5～6 个问题），重点挖出我当时的具体动作画面、踩坑时的真实心理体感（比如尴尬、烦躁、惊喜的瞬间）、以及我最想分享给读者的实操真话；\n2. 只要我说了类似“效果很好、很有启发”这种空泛套话，请立刻追问我：“具体是哪一刻让你觉得好？当时屏幕上是什么样？”\n3. 语音里不要替我长篇总结。等我说“采访结束”挂断语音后，我会在电脑端让你整理大纲。现在请准备听我开口并提第 1 个问题！", "tool": "ChatGPT 高级实时语音", "url": "https://chatgpt.com"}, {"id": "p3-1-b1", "title": "在手机上打开 ChatGPT App，进入 我的公众号编辑部 Project 里的当前对话，先把下面 提示词 2.1 文字发出去；"}, {"id": "p3-1-b2", "title": "点击右下角 声波图标（开启高级实时语音模式），揣上耳机出门散步——它会像资深杂志编辑一样用自然人声一次追问你 1 个细节（你说太虚它还会礼貌打断…"}, {"id": "p3-1-b3", "title": "聊完 5～6 个回合直接挂断，你们的全部对话文字已经自动保存在当前聊天记录里了！"}]}, {"id": "p3-2", "title": "2.2 第二步：切 Thinking / o3 推理脑生成「5 维标题 + 图文呼吸感施工大纲」", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】o3 / GPT-5 Thinking（推理规划脑）｜【开关】必开：深度思考、继承 Project 文风宪法与上方语音实录；必关：联网搜索（防冲淡个人真实素材）｜【参数】思考深度：High，等效 Temp=0.2；每 400 字 精准埋 1 个视觉槽位，全篇锁定约 2500 字骨架｜【省钱替代】日常熟手大纲可切 o4-mini-high，把 o3 留给排版工具与截图终审\n\n回到电脑网页端同一个对话，将顶部模型切换为 Thinking / o3 推理模式（用最强逻辑脑规划严密的叙事弧线与配图节奏）：", "children": [{"id": "p3-2-cfg1", "title": "⚙️ 模型配置｜o3 / GPT-5 Thinking（推理规划脑）（思考深度：High，等效 Temp=0.2；每 400 字 精准埋 …）", "action": "模型：o3 / GPT-5 Thinking（推理规划脑）\n开关：必开：深度思考、继承 Project 文风宪法与上方语音实录；必关：联网搜索（防冲淡个人真实素材）\n参数：思考深度：High，等效 Temp=0.2；每 400 字 精准埋 1 个视觉槽位，全篇锁定约 2500 字骨架\n省钱替代：日常熟手大纲可切 o4-mini-high，把 o3 留给排版工具与截图终审"}, {"id": "p3-2-p1", "title": "✨ 提示词 2.2｜`Thinking` 推理脑：基于语音采风实录生成「5 维标题 + 首屏 3 行 + 呼吸大纲」", "isPrompt": true, "prompt_title": "提示词 2.2｜`Thinking` 推理脑：基于语音采风实录生成「5 维标题 + 首屏 3 行 + 呼吸大纲」", "prompt": "✨ 提示词 2.2｜`Thinking` 推理脑：基于语音采风实录生成「5 维标题 + 首屏 3 行 + 呼吸大纲」\n\n语音采访已结束！请综合上面语音记录里我聊出的全部真实细节、一手硬核论据与本 Project 的文风宪法，帮我做好施工蓝图：\n\n1. 【5 维高打开率备选标题】（亲测反差 / 痛点戳心 / 反常识暴论 / 数字获得 / 朋友私聊 各 2 个，16～25 字，克制犀利拒绝震惊体），挑出最佳 Top 2；\n2. 【首屏黄金前 100 字（前 3 行）】：直接截取我刚才语音里最有画面感的狼狈/顿悟瞬间开场，每段 ≤ 2 句话，严禁“在 AI 时代…”空话铺垫；\n3. 【图文一体呼吸感大纲（约 2500 字，分 4 个板块）】：\n   - 每节标清：核心递进观点 + 对应嵌入我语音里的哪句原味口语/自嘲 + 如何像聊天一样顺手掏出硬核论据 + 结尾拉回主线的口语转场句；\n   - 每 400 字精准预埋 1 个视觉槽位：标明放 `[🎨 原生多模态同主角分镜图]`、`[⚡ Canvas 微信原生点击翻面 SVG 对比卡]` 还是 `[📸 真实操作截图]`。", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com"}]}, {"id": "p3-3", "title": "2.3 第三步（关键切换！）：切回 Instant / 标准创作模型 + 开启 Canvas 分节写活人正文", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-5 Instant + Canvas（标准创作脑）｜【开关】必开：Canvas 双栏写作画布；必关：重度 Thinking / o3 推理模式（防止正文紧绷如咨询报告）｜【参数】思考深度：关闭，等效 Temp=0.75（松弛人话与呼吸感）；每次分段生成 ≤ 1300 字、单段 ≤ 3 句｜【省钱替代】GPT-5 Instant 本身即 Plus 高配额主力创作档，可放心多轮打磨\n\n产品负责人核心机密：大纲确认后，务必把顶部模型从 Thinking 切回语感最松弛灵动的 GPT-5 Instant / 标准旗舰创作档（并在输入框工具菜单点开 Canvas 画布）！分 2 次把全文写进右侧 Canvas 画布：", "children": [{"id": "p3-3-cfg1", "title": "⚙️ 模型配置｜GPT-5 Instant + Canvas（标准创作脑）（思考深度：关闭，等效 Temp=0.75（松弛人话与呼吸感）；每次分…）", "action": "模型：GPT-5 Instant + Canvas（标准创作脑）\n开关：必开：Canvas 双栏写作画布；必关：重度 Thinking / o3 推理模式（防止正文紧绷如咨询报告）\n参数：思考深度：关闭，等效 Temp=0.75（松弛人话与呼吸感）；每次分段生成 ≤ 1300 字、单段 ≤ 3 句\n省钱替代：GPT-5 Instant 本身即 Plus 高配额主力创作档，可放心多轮打磨"}, {"id": "p3-3-p1", "title": "✨ 提示词 2.3｜`Canvas` 创作脑：原声保真分节成稿指令（切回标准创作模型 + 开启 Canvas 发送）", "isPrompt": true, "prompt_title": "提示词 2.3｜`Canvas` 创作脑：原声保真分节成稿指令（切回标准创作模型 + 开启 Canvas 发送）", "prompt": "✨ 提示词 2.3｜`Canvas` 创作脑：原声保真分节成稿指令（切回标准创作模型 + 开启 Canvas 发送）\n\n请在右侧 Canvas 画布中，严格按确认的大纲与本 Project 的文风宪法，先撰写【开篇 + 第 1、2 板块】（约 1300 字，等我确认语感对味后再续写第 3、4 板块与回环收尾）。\n\n【原声保真与手机阅读铁律】：\n1. 100% 保留我刚才语音记录里的口语原词、自嘲、停顿感与体感细节，只帮我删掉口误并顺好衔接——绝对不准把我的大白话“润色”成华丽成语或咨询报告腔！\n2. 知识必须“顺手掏出来”：聊硬核研究时就像跟朋友喝茶顺嘴提起一个好玩的实验，3 句话讲透反差，绝不掉书袋；\n3. 手机竖屏呼吸感：多用短句，每段严格 ≤ 3 句话，关键转折处用「3～8 字短句独立成段」；\n4. 清晰保留所有视觉占位符（`> 🎨 【插画分镜 X：画面描述 + 图注】` / `> ⚡ 【SVG 交互对比卡】`），零黑名单词、零破折号“——”。", "tool": "Gemini Canvas", "url": "https://gemini.google.com"}]}, {"id": "p3-4", "title": "📌 阶段二示范成品：语音真话转化出的开篇钩子", "action": "前天清理电脑桌面时，我把一个攒了快一年的《AI 爆款提示词终极大全》文件夹直接拖进了废纸篓。 点下“清空”的那一秒，我非但没心疼，反而长出了一口气。 说实话，那个五十多兆的文件夹躺在我桌面上大半年，我正经打开它的次数，不超过三次。每次照着里面长达八百字的角色扮演咒语填完空，吐出来的稿子都像穿了西装打着领带的假人。", "children": [{"id": "p3-4-b1", "title": "选定标题：《删掉电脑里 500 条“神级提示词”后，我终于写出了不像机器人的文章》"}, {"id": "p3-4-b2", "title": "首屏黄金前 100 字成品："}]}, {"id": "p3-5", "title": "✅ 阶段二验收标准", "tool": "Gemini Canvas", "url": "https://gemini.google.com", "action": "右侧 Canvas 画布已完成全文拼装（首尾回环呼应），语音里的个人口吻完整保留，每 400 字预留好明确视觉槽位。"}]}, {"id": "phase-4", "title": "阶段 3：Canvas 主编批注微创 + Python 沙盒脚本量化清零 AI 味（独家绝活！）", "color": "#DC2626", "tag": "独家绝活！", "children": [{"id": "p4-1", "title": "3.1 第一剑：在 ChatGPT Canvas 点 Suggest edits 贴主编便签 + 鼠标框选微创", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-5 Instant + Canvas（Suggest edits + 划词微创）｜【开关】必开：Canvas 右下角 Suggest edits 批注便签、鼠标局部框选；必关：整篇全文重写（防误伤好句子）｜【参数】思考深度：关闭，等效 Temp=0.75；单次框选 2~3 行 精准手术改写，逐条点击 Apply 或 ×｜【省钱替代】全程使用高配额 GPT-5 Instant，零深度推理配额消耗", "children": [{"id": "p4-1-cfg1", "title": "⚙️ 模型配置｜GPT-5 Instant + Canvas（Suggest…（思考深度：关闭，等效 Temp=0.75；单次框选 2~3 行 精准…）", "action": "模型：GPT-5 Instant + Canvas（Suggest edits + 划词微创）\n开关：必开：Canvas 右下角 Suggest edits 批注便签、鼠标局部框选；必关：整篇全文重写（防误伤好句子）\n参数：思考深度：关闭，等效 Temp=0.75；单次框选 2~3 行 精准手术改写，逐条点击 Apply 或 ×\n省钱替代：全程使用高配额 GPT-5 Instant，零深度推理配额消耗"}, {"id": "p4-1-b1", "title": "在右侧 Canvas 画布右下角悬浮笔图标中，点击 Suggest edits（建议修改）：ChatGPT 不会粗暴篡改你的正文，而是在有翻译腔…"}, {"id": "p4-1-b2", "title": "遇到还是有点书面味的 2～3 行句子，直接用鼠标选中那两行，在弹出小框输入：敲碎排比，改成两句像微信聊天一样的口语短句，把抽象形容词换成具体动作…"}]}, {"id": "p4-2", "title": "3.2 第二剑（独家硬核玩法）：启动 Python 代码沙盒 跑「硅胶味单元测试脚本」并提纯金句", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-5 Thinking / o3 + Python 代码沙盒（或自建 Custom GPT）｜【开关】必开：Python Code Interpreter 代码沙盒执行；必关：纯靠肉眼口头估计（必须跑真实脚本统计行号）｜【参数】思考深度：High（等效 Temp=0.2）；硬指标：黑名单词 =0、破折号 =0、正文单段上限 130 字｜【省钱替代】常规跑脚本可用 o4-mini + Python 代码沙盒，精准计数且大幅节省 o3 配额\n\n在对话里发送下面这条指令，强制 ChatGPT 调用内置 Python 代码解释器对你的文稿跑一次真实代码扫描——凡是命中 1 个黑名单词、1 个破折号或 1 段超过 140 字的大黑块，脚本直接报错抓现行！ (高阶技巧：你还可以把这套规则保存为一个私密的 Custom GPT《去 AI 化红军总编》，以后每次发稿前把草稿丢给它跑一遍 Python 绿灯放行！)", "children": [{"id": "p4-2-cfg1", "title": "⚙️ 模型配置｜GPT-5 Thinking / o3 + Python 代…（思考深度：High（等效 Temp=0.2）；硬指标：黑名单词 =0…）", "action": "模型：GPT-5 Thinking / o3 + Python 代码沙盒（或自建 Custom GPT）\n开关：必开：Python Code Interpreter 代码沙盒执行；必关：纯靠肉眼口头估计（必须跑真实脚本统计行号）\n参数：思考深度：High（等效 Temp=0.2）；硬指标：黑名单词 =0、破折号 =0、正文单段上限 130 字\n省钱替代：常规跑脚本可用 o4-mini + Python 代码沙盒，精准计数且大幅节省 o3 配额"}, {"id": "p4-2-p1", "title": "✨ 提示词 3.1｜启动 Python 沙盒执行「公众号硅胶味单元测试」+ 金句点睛提纯", "isPrompt": true, "prompt_title": "提示词 3.1｜启动 Python 沙盒执行「公众号硅胶味单元测试」+ 金句点睛提纯", "prompt": "✨ 提示词 3.1｜启动 Python 沙盒执行「公众号硅胶味单元测试」+ 金句点睛提纯\n\n请调用你的 Python 代码解释器（Code Interpreter），写一段真实的 Python 质检脚本对右侧 Canvas 中的全文执行量化扫描，并输出精确统计表：\n1. 【L1 黑名单与禁用标点精确计数】：逐一检索 `[\"说白了\", \"值得注意的是\", \"不可否认\", \"总而言之\", \"综上所述\", \"本质上\", \"这意味着\", \"换句话说\", \"首先\", \"其次\", \"赋能\", \"抓手\", \"当谈到\", \"——\"]` 的出现次数与所在行号（目标必须全部清零为 0！）；\n2. 【L2 手机大黑块段落报警】：扫描所有非代码/非引用的正文自然段，揪出所有字数超过 130 字（手机上超过 4 行半）的臃肿段落行号；\n3. 【L3 句式呆板度检查】：揪出连续 3 句字数相差不到 4 个字、疑似机械排比的位置。\n\n跑完 Python 脚本给出真实统计报告后，请针对所有报警行号给出「零硅胶味微创替换句」（供我在 Canvas 中更新），并为全文 4 个板块各提纯 1 句不超过 25 字、克制锋利、适合读者划线截图发朋友圈的「镇场金句」！", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com"}]}, {"id": "p4-3", "title": "📌 阶段三示范成品：Python 沙盒量化质检报告实录", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com", "action": "- 命中黑名单词：本质上 × 1（第 38 行）、这意味着 × 1（第 64 行）、破折号 —— × 2（第 19、72 行）❌ - 超长手机大黑块段落（>130 字）：第 51 行（168 字，手机竖屏占 6 行半，易导致跳出）❌", "children": [{"id": "p4-3-b1", "title": "Python 脚本首轮扫描抓包："}, {"id": "p4-3-b2", "title": "微创修复后二次扫描：全部黑名单命中 0，破折号 0，全篇最大自然段 108 字，并提炼出镇场金句：「别拿八百字的咒语去催眠 AI，给它看两页你摔…"}]}, {"id": "p4-4", "title": "✅ 阶段三验收标准", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com", "action": "Python 沙盒扫描黑名单词与破折号命中为 0，无超 130 字大黑块段落，全文事实出处经联网搜索二次核实无误。"}]}, {"id": "phase-5", "title": "阶段 4：原生多模态同主角配图 + Canvas Preview 直出微信交互 SVG 与排版", "color": "#EA580C", "tag": "模块 5", "children": [{"id": "p5-1", "title": "4.1 用 GPT 原生多模态生图连画「双比例封面 + 全篇同一主角插画」", "tool": "OpenAI ChatGPT", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT 原生多模态生图（同对话角色锁定 + Select 局部重绘）｜【开关】必开：同一会话连画锁定主角、实色暖米白底 #FAF8F5、瑕疵处用 Select 涂抹重绘；必关：透明底 PNG、画面内塞入大量复杂小汉字｜【参数】封面采用 16:9 横版 且主体严格居中 1:1 安全区（兼容 2.35:1 头图与 1:1 转发方图）；全部下载本地再传微信图床｜【省钱替代】局部瑕疵一律用 Select 涂抹重绘 替代整张重抽，省 60%+ 生图配额\n\n在同一个对话里依次发送下面两条指令，利用原生多模态极强的画面布局控制力与角色记忆力出齐整套配图（并利用内置画笔涂抹工具 Select 随时局部微调细节）： (全部满意后，点击图片右上角下载按钮保存到电脑桌面备用！)", "children": [{"id": "p5-1-cfg1", "title": "⚙️ 模型配置｜GPT 原生多模态生图（同对话角色锁定 + Select 局…（封面采用 16:9 横版 且主体严格居中 1:1 安全区（兼容 2.…）", "action": "模型：GPT 原生多模态生图（同对话角色锁定 + Select 局部重绘）\n开关：必开：同一会话连画锁定主角、实色暖米白底 #FAF8F5、瑕疵处用 Select 涂抹重绘；必关：透明底 PNG、画面内塞入大量复杂小汉字\n参数：封面采用 16:9 横版 且主体严格居中 1:1 安全区（兼容 2.35:1 头图与 1:1 转发方图）；全部下载本地再传微信图床\n省钱替代：局部瑕疵一律用 Select 涂抹重绘 替代整张重抽，省 60%+ 生图配额"}, {"id": "p5-1-p1", "title": "✨ 提示词 4.1｜第 1 轮：生成「2.35:1 与 1:1 双裁剪安全」杂志封面插画（发给 ChatGPT 生图）", "isPrompt": true, "prompt_title": "提示词 4.1｜第 1 轮：生成「2.35:1 与 1:1 双裁剪安全」杂志封面插画（发给 ChatGPT 生图）", "prompt": "✨ 提示词 4.1｜第 1 轮：生成「2.35:1 与 1:1 双裁剪安全」杂志封面插画（发给 ChatGPT 生图）\n\n请生成一张宽幅横版插画（16:9 宽屏构图，用于微信公众号 2.35:1 头条封面及正中央 1:1 朋友圈分享方图裁剪）：\n- 【全篇锁定画风与色板】：《纽约客》现代人文杂志扁平手绘插画风，实色暖米白特种纸背景（#FAF8F5，绝不用透明底或暗黑赛博霓虹色），主色调为深青墨绿（#0F766E）、炭灰手绘线条与暖琥珀黄（#F59E0B）高光点缀，留白克制高级。\n- 【全篇锁定主角】：一位穿深青色圆领毛衣、戴细框眼镜的东亚青年创作者。\n- 【双比例安全构图铁律】：主角与核心视觉隐喻（主角微笑着把厚厚一摞写满乱码咒语的废纸丢进身后的纸篓，桌面上只留下一本翻开冒着温暖琥珀微光的真实手写日记本）必须**严格集中在画面正中央 1:1 正方形安全区内**，左右两侧自然延展为大面积干净暖米白书房留白——确保微信裁剪 2.35:1 宽图与正中间 1:1 方图时主体 100% 完整居中！画面保持纯插画无碎小文字。", "tool": "OpenAI ChatGPT", "url": "https://chatgpt.com"}, {"id": "p5-1-p2", "title": "✨ 提示词 4.2｜第 2～N 轮：锁定同一主角与暖白纸张，连续生成正文分镜插图（同一对话接着发）", "isPrompt": true, "prompt_title": "提示词 4.2｜第 2～N 轮：锁定同一主角与暖白纸张，连续生成正文分镜插图（同一对话接着发）", "prompt": "✨ 提示词 4.2｜第 2～N 轮：锁定同一主角与暖白纸张，连续生成正文分镜插图（同一对话接着发）\n\n太棒了！请严格保持上一张图的【实色暖米白纸张底色 #FAF8F5、深青绿+暖琥珀配色、手绘笔触以及这位深青毛衣细框眼镜主角】100% 一致，画面内不出现任何文字，帮我绘制正文【第 X 张横版插图】：\n- 本张分镜画面动作与隐喻：【粘贴大纲分镜描述，例如：主角戴着耳机在落叶街道上轻松散步说话，嘴边飘出的暖黄色语音气泡在空中自动排列成整齐清爽的书页卡片】。", "tool": "OpenAI ChatGPT", "url": "https://chatgpt.com"}]}, {"id": "p5-2", "title": "4.2 王炸大招：在 ChatGPT Canvas 直接生成并实时运行「个人专属微信富文本 + 原生点击翻面 SVG 排版工坊」", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】o3 / GPT-5 Thinking + Canvas Preview｜【开关】必开：Canvas 代码模式 + 右上角 Preview 实时运行、SVG 底层 #FAF8F5 实色防反黑；必关：<script> 交互（微信后台拦截 JS）｜【参数】思考深度：High，等效 Temp=0.2；纯内联 style=\"...\" 渲染 + SMIL <set>/<animate begin=\"click\">｜【省钱替代】下载保存为本地 chatgpt-publisher.html 后长期离线复用；微调样式用 o4-mini / GPT-5 Instant\n\n切换到 o3 / Thinking 模型，发送下面一条指令，ChatGPT 会在右侧 Canvas 写出完整单页工具代码——你直接点击 Canvas 右上角的 Preview（预览运行） 按钮，当场就能在 ChatGPT 右栏交互使用你的专属排版器与 SVG 卡片生成器，点一下复制按钮直接去公众号后台 Ctrl+V！（也可点下载存成 chatgpt-publisher.html 永久离线复用！）", "children": [{"id": "p5-2-cfg1", "title": "⚙️ 模型配置｜o3 / GPT-5 Thinking + Canvas P…（思考深度：High，等效 Temp=0.2；纯内联 style=\".…）", "action": "模型：o3 / GPT-5 Thinking + Canvas Preview\n开关：必开：Canvas 代码模式 + 右上角 Preview 实时运行、SVG 底层 #FAF8F5 实色防反黑；必关：<script> 交互（微信后台拦截 JS）\n参数：思考深度：High，等效 Temp=0.2；纯内联 style=\"...\" 渲染 + SMIL <set>/<animate begin=\"click\">\n省钱替代：下载保存为本地 chatgpt-publisher.html 后长期离线复用；微调样式用 o4-mini / GPT-5 Instant"}, {"id": "p5-2-p1", "title": "✨ 提示词 4.3｜在 ChatGPT Canvas 内生成并实时 Preview 运行「微信公众号富文本 + 原生点击翻面 SVG 一体化工坊」", "isPrompt": true, "prompt_title": "提示词 4.3｜在 ChatGPT Canvas 内生成并实时 Preview 运行「微信公众号富文本 + 原生点击翻面 SVG 一体化工坊」", "prompt": "✨ 提示词 4.3｜在 ChatGPT Canvas 内生成并实时 Preview 运行「微信公众号富文本 + 原生点击翻面 SVG 一体化工坊」\n\n请在 Canvas 中编写一个完整的单文件 HTML Web 工具（无外部依赖，方便我直接点击 Canvas 右上角 `Preview` 在当前页面内立即运行使用）：\n\n【功能一：大号同款 · 微信原生无 JS 点击翻面 SVG 对比卡生成器】\n- 将我文中的正反对比渲染为一张微信公众号白名单 100% 兼容的原生 SVG 交互卡片（严禁依赖 `<script>`，纯靠 `<section style=\"...\">` 与 `<svg viewBox=\"0 0 720 ...\">` 内的 `<set>` / `<animate begin=\"click\">` 实现手指点击翻面切换，最底层铺满 `#FAF8F5` 实色暖白矩形防微信夜间模式变黑隐身）：\n  - 点击前正面（红框）：「❌ 囤积 800 字复杂咒语写出的假人稿（👆点一下卡片看真话写法）」+ 【填入 3 行反面硅胶句】\n  - 点击后反面（深青绿框）：「✅ 喂入个人真实上下文后的活人定稿」+ 【填入 3 行正面活人定稿】\n- 提供独立的【📋 一键复制微信原生 SVG 交互卡】按钮。\n\n【功能二：全文极简杂志风内联富文本渲染 + 微信深浅色双模预览】\n- 左栏文本框默认预置好我下面这篇公众号定稿 Markdown（支持我随时微调）；\n- 右栏 375px 手机微信预览区，带【☀️ 微信浅色模式 / 🌙 微信夜间深色模式】实时背景仿真开关，以及【📋 一键复制整篇公众号富文本】按钮（使用 `ClipboardItem` `text/html` + DOM 选区兜底，将所有样式 100% 编译为 inline `style=\"...\"` `<section>`，确保贴入 `mp.weixin.qq.com` 零样式丢失）：\n  - 正文 `15px` 深炭灰 `#2B2B2B`、行高 `1.82`、字距 `0.6px`、段距 `18px`（段首不空两格）；\n  - `##` 二级标题：深青墨绿 `#0F766E` 居中圆角胶囊或 `4px` 左竖线；\n  - `**加粗**`：`#115E59` 深青字配底部 35% 柔和琥珀暖黄荧光笔高光；\n  - `> ` 引用框：`#F0FDFA` 实色浅青灰底 + `#0F766E` 左边框；`*▲ 图注*` 自动渲染为 `12.5px` 居中浅灰图注。\n\n【预置的本篇定稿 Markdown】：\n【粘贴阶段 3 终审定稿】", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com"}]}, {"id": "p5-3", "title": "✅ 阶段四验收标准", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com", "action": "直接在 ChatGPT Canvas 点击 Preview，点开「🌙 深色模式」确认无黑字隐身，点击「📋 一键复制」贴入微信公众平台后台后样式与点击翻面 SVG 卡片完美生效，所有本地插图已拖入微信官方图床。"}]}, {"id": "phase-6", "title": "阶段 5：o3 视觉放大镜真机审图、冷启动与 Python 数据复盘飞轮", "color": "#059669", "tag": "模块 6", "children": [{"id": "p6-1", "title": "5.1 独家排雷大招：手机真机截屏丢给 o3 做「像素级视觉终审」", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】o3（视觉放大镜像素级审图）｜【开关】必开：原图上传手机浅色/深色与朋友圈 1:1 卡片截图、深度视觉推理；必关：低清压缩缩略图｜【参数】思考深度：High，等效 Temp=0.2（自动触发裁剪放大查切边与深色对比度隐患）｜【省钱替代】常规版面复核可用 o4-mini-high 识图替代\n【模型】GPT-5 Instant（冷启动三件套文案）｜【开关】必开：继承 Project 文风宪法；必关：重度 Thinking（防朋友圈转发语写成僵硬公告）｜【参数】思考深度：关闭，等效 Temp=0.75；严格限字：摘要 60 字、朋友圈 ≤ 75 字、首评 60 字内｜【省钱替代】GPT-5 Instant 额度充裕，适合同步多版本洗文案\n\n(顺手加分项：如果你有 ChatGPT Plus/Pro 包含的 Sora 额度，还可以把封面插画丢进 Sora 生成一段 5 秒书桌微风吹动发光日记本的治愈动态短片，发微信视频号挂载公众号文章链接双端引流！)", "children": [{"id": "p6-1-cfg1", "title": "⚙️ 模型配置｜o3（视觉放大镜像素级审图）（思考深度：High，等效 Temp=0.2（自动触发裁剪放大查切边与…）", "action": "模型：o3（视觉放大镜像素级审图）\n开关：必开：原图上传手机浅色/深色与朋友圈 1:1 卡片截图、深度视觉推理；必关：低清压缩缩略图\n参数：思考深度：High，等效 Temp=0.2（自动触发裁剪放大查切边与深色对比度隐患）\n省钱替代：常规版面复核可用 o4-mini-high 识图替代"}, {"id": "p6-1-cfg2", "title": "⚙️ 模型配置｜GPT-5 Instant（冷启动三件套文案）（思考深度：关闭，等效 Temp=0.75；严格限字：摘要 60 字、…）", "action": "模型：GPT-5 Instant（冷启动三件套文案）\n开关：必开：继承 Project 文风宪法；必关：重度 Thinking（防朋友圈转发语写成僵硬公告）\n参数：思考深度：关闭，等效 Temp=0.75；严格限字：摘要 60 字、朋友圈 ≤ 75 字、首评 60 字内\n省钱替代：GPT-5 Instant 额度充裕，适合同步多版本洗文案"}, {"id": "p6-1-p1", "title": "✨ 提示词 5.1｜`o3` 视觉放大镜真机截图终审 + 冷启动套件生成（上传手机微信预览截图）", "isPrompt": true, "prompt_title": "提示词 5.1｜`o3` 视觉放大镜真机截图终审 + 冷启动套件生成（上传手机微信预览截图）", "prompt": "✨ 提示词 5.1｜`o3` 视觉放大镜真机截图终审 + 冷启动套件生成（上传手机微信预览截图）\n\n我已经把文章发到手机微信真机预览了，这是【朋友圈分享小方图卡片截图 + 正文浅色与深色模式截图】。\n请你发挥视觉细节推理能力帮我做群发前最后把关，并生成冷启动弹药：\n1. 【像素级视觉找茬】：放大检查朋友圈 `1:1` 小方图主体有没有被切边？深色模式截图里有没有任何文字对比度过低看不清、或排版间距拥挤的地方？\n2. 【冷启动三件套】：确认视觉过关后，围绕标题《【粘贴标题】》帮我写出：① 公众号后台 60 字反差摘要（不重复标题）；② 朋友圈 3 版真人感转发导语（幕后自嘲版 / 干货划重点版 / 金句共鸣版，每版 ≤ 75 字）；③ 文章发出后我抢沙发置顶的「评论区互动首评」（60 字内，提醒大家点文内翻面 SVG 卡并抛一个零门槛互动问题）。", "tool": "ChatGPT o3 深度视觉/逻辑推理", "url": "https://chatgpt.com"}, {"id": "p6-1-b1", "title": "在公众号后台填好 60 字钩子摘要、勾选原创与 #合集标签，点 「预览」 发到个人手机微信；"}, {"id": "p6-1-b2", "title": "在手机上分别用浅色模式和夜间深色模式打开文章（顺手截 2 张关键屏 + 朋友圈分享卡片预览图），发给 ChatGPT o3 模型（o3 在思考过…"}]}, {"id": "p6-2", "title": "5.2 发布后 48 小时：后台导出 Excel 拖入 Python 数据沙盒 科学复盘", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-5 Thinking / o3 + Python 代码沙盒｜【开关】必开：上传原始 Excel/CSV 文件、Python Code Interpreter 画漏斗对比图；必关：手工口算估算指标｜【参数】思考深度：High，等效 Temp=0.2（精准归因打开率/完读率/分享率波动并产出下期 Deep Research 指令）｜【省钱替代】常规统计绘图切 o4-mini + Python 代码沙盒，精准出图且极省配额\n\n文章发出 48 小时（或积攒 5～10 篇）后，从微信公众平台「内容分析」直接导出 Excel / CSV 数据表拖进 ChatGPT 对话框，让 Python 沙盒替你算清增长密码：", "children": [{"id": "p6-2-cfg1", "title": "⚙️ 模型配置｜GPT-5 Thinking / o3 + Python 代…（思考深度：High，等效 Temp=0.2（精准归因打开率/完读率/…）", "action": "模型：GPT-5 Thinking / o3 + Python 代码沙盒\n开关：必开：上传原始 Excel/CSV 文件、Python Code Interpreter 画漏斗对比图；必关：手工口算估算指标\n参数：思考深度：High，等效 Temp=0.2（精准归因打开率/完读率/分享率波动并产出下期 Deep Research 指令）\n省钱替代：常规统计绘图切 o4-mini + Python 代码沙盒，精准出图且极省配额"}, {"id": "p6-2-p1", "title": "✨ 提示词 5.2｜Python 沙盒分析公众号后台导出表 + 读者留言孵化下期选题", "isPrompt": true, "prompt_title": "提示词 5.2｜Python 沙盒分析公众号后台导出表 + 读者留言孵化下期选题", "prompt": "✨ 提示词 5.2｜Python 沙盒分析公众号后台导出表 + 读者留言孵化下期选题\n\n我上传了公众号后台导出的近期文章数据表（及本篇发布 48 小时的跳出位置与最高赞的 5 条读者留言：【粘贴读者留言】）。\n请调用 Python 沙盒读取数据并帮我完成复盘：\n1. 【数据可视化归因】：统计对比本篇的「打开率、完读率、分享转发率、在看转化率」相比历史均值的变化，一针见血指出哪一环拉升最明显、哪一屏跳出需要下篇改进；\n2. 【孵化下期连载选题】：从评论区读者追问最集中的痛点出发，帮我设计 2 个下期高胜率选题切口，并直接写出下一篇用于启动 `ChatGPT Deep Research` 的调研指令！", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com"}]}]}, {"id": "phase-7", "title": "阶段 6（附录）：ChatGPT 单会员创作黑话对照表 & 6 大翻车急救包", "color": "#475569", "tag": "附录", "children": [{"id": "p7-1", "title": "1. ChatGPT 内部子产品与核心机制大白话对照表", "tool": "ChatGPT 高级实时语音", "url": "https://chatgpt.com", "action": "Thinking / o3 vs Instant 脑区分工：推理模型（o3/Thinking）像严谨理科总工，只让它做调研、搭大纲、写工具、审图；标准创作模型（Instant）像灵动文科作家，专门写有呼吸感的正文。；Projects（项目文件夹）：ChatGPT 里的独立专属书房，把你的旧文章和禁令放进去，里面所有对话都懂你的脾气且绝不和别的聊天串味。；Advanced Voice Mode（高级语音）：像真人编辑一样能实时对话打断的语", "children": [{"id": "p7-1-b1", "title": "Thinking / o3 vs Instant 脑区分工：推理模型（o3/Thinking）像严谨理科总工，只让它做调研、搭大纲、写工具、审图；标准创作模型（Instant）像灵动文科作家，专门写有呼吸感的正文。"}, {"id": "p7-1-b2", "title": "Projects（项目文件夹）：ChatGPT 里的独立专属书房，把你的旧文章和禁令放进去，里面所有对话都懂你的脾气且绝不和别的聊天串味。"}, {"id": "p7-1-b3", "title": "Advanced Voice Mode（高级语音）：像真人编辑一样能实时对话打断的语音通话，散步聊 6 分钟就能掏出零公文腔的原生态真话记录。"}, {"id": "p7-1-b4", "title": "Canvas 写作与代码 Preview：写文章时能贴批注便签、鼠标划词局部微创；写完还能直接在右侧点 Preview 运行自建的微信排版器与 SVG 生成器。"}, {"id": "p7-1-b5", "title": "Python 沙盒硅胶检测：让 ChatGPT 跑真实 Python 代码逐行统计“总而言之/值得注意的是/——”和超长黑块段落，用硬指标清零 AI 味。"}]}, {"id": "p7-2", "title": "2. 纯 ChatGPT 会员发公众号 6 大高频翻车 1 分钟急救表", "tool": "ChatGPT o3 深度视觉/逻辑推理", "url": "https://chatgpt.com", "action": "翻车现场现象：真实原因（1 分钟立刻怎么救）；1. 写出来的正文逻辑虽严密，但干巴巴像咨询报告没法读：全程开着重度 Thinking / o3 推理模型直接生成散文正文（立刻把模型切回标准旗舰创作档（Instant），结合语音口述原话发 ）；2. 自己电脑上看图好好的，发到微信群读者全看到裂图：直接复制粘贴了 ChatGPT 对话框里的图片外网临时链接（所有插图必须点下载存到电脑本地，再拖进 mp.weixin.qq.c）", "children": [{"id": "p7-2-b1", "title": "翻车现场现象：真实原因（1 分钟立刻怎么救）"}, {"id": "p7-2-b2", "title": "1. 写出来的正文逻辑虽严密，但干巴巴像咨询报告没法读：全程开着重度 Thinking / o3 推理模型直接生成散文正文（立刻把模型切回标准旗舰创作档（Instant），结合语音口述原话发 ）"}, {"id": "p7-2-b3", "title": "2. 自己电脑上看图好好的，发到微信群读者全看到裂图：直接复制粘贴了 ChatGPT 对话框里的图片外网临时链接（所有插图必须点下载存到电脑本地，再拖进 mp.weixin.qq.c）"}, {"id": "p7-2-b4", "title": "3. 封面图上让 AI 画了一行中文长标题，结果有两个字缺胳膊少腿：单次画面塞入过多复杂汉字笔划超出多模态生图稳定区（用生图框自带的 Select 涂抹画笔擦掉乱码字保持纯插画，或在 C）"}, {"id": "p7-2-b5", "title": "4. 在 Canvas 里点复制贴进公众号后台，颜色和圆角没带过去：点成了 Canvas 代码框的“复制源码”，而不是 Preview 预览界面里的富文本复制按钮（先点 Canvas 右上角 Preview（运行预览），再点击预览网）"}]}]}]};
+const GUIDE_KEY = "chatgpt_wechat";
+const DATA = {"id": "root", "title": "ChatGPT 会员专属 · 微信公众号 AI 图文发布全流程保姆级实战手册（GPT-6 最新模型版）", "subtitle": "8 大分支 + 12 组可复制提示词/模板 + 全流程示范与急救包", "color": "#1E293B", "children": [{"id": "phase-0", "title": "文档导读：ChatGPT 单一会员内部「子产品 × GPT-6 模型性格」最优调度表（2026 最新生态）", "color": "#7C3AED", "tag": "2026 最新生态", "children": [{"id": "p0-1", "title": "核心工具矩阵与分工总览", "tool": "ChatGPT Images 2.6", "url": "https://chatgpt.com", "action": "第一铁律（GPT-6 推理深度与模型脑区分工）：OpenAI 现已将早年的独立推理系列全面整合进 GPT-6 家族的 Reasoning Effort（推理深度开关）。千万别开着最高档 GPT-6.3 Astra (High Reasoning) 直接写感性公众号正文！ 重推理模式为了追求滴水不漏，写出来的散文极易紧绷如麦肯锡报告；必须遵循「Astra / Sol（高推理）做调研、搭骨架、写工具、审排版；Terra（低/中推理）写故事、", "children": [{"id": "p0-1-b1", "title": "0. 文风隔离底座：ChatGPT Projects（项目文件夹）（项目级 Files + Instructions）"}, {"id": "p0-1-b2", "title": "1A. 自动选题巡航：Scheduled Tasks（定时任务）+ Deep Research（Deep Research 多步自主检索智能体（GPT-6 驱动））"}, {"id": "p0-1-b3", "title": "1B. 微信盲区补齐：微信搜一搜人工采样 ➔ 喂入 GPT-6.3 Astra（GPT-6.3 Astra（High Reasoning 视觉与逻辑）"}, {"id": "p0-1-b4", "title": "2A. 口述掏真话：手机 App Advanced Voice Mode（高级语音）（GPT-6.3 原生全双工实时音视频语音（随时打断））"}, {"id": "p0-1-b5", "title": "2B. 分节成稿与微创：ChatGPT Canvas（双栏写作画布）（切回 GPT-6.1 Terra（低/中推理创作脑！））"}]}, {"id": "p0-2", "title": "💡 纯小白速查：2026 ChatGPT（GPT-6 家族）模型与推理档位怎么选？", "tool": "ChatGPT Images 2.6", "url": "https://chatgpt.com", "action": "在 ChatGPT 顶部模型选择器里看到 Astra / Sol / Terra / Luna 别慌，记住这张公众号创作按场景选档对照表（并配合调节 Reasoning Effort 推理深度）：", "children": [{"id": "p0-2-b1", "title": "GPT-6.3 Astra（High Reasoning）：首席总编 / 视觉审计官（最高智商、全双工音视频与长程推理）（微信搜一搜截图找盲区、深色/浅色真机像素级审图、复杂深度复盘、极难逻）"}, {"id": "p0-2-b2", "title": "GPT-6.2 Sol（Medium / High Reasoning）：全能主力工作马（逻辑稳、写工具快、性价比极佳）（提炼文风宪法、搭 2500 字呼吸大纲、生成 Canvas 微信富文）"}, {"id": "p0-2-b3", "title": "GPT-6.1 Terra（Low / Off Reasoning）：灵动主笔作家（语感最像活人、日常识图快、拒绝麦肯锡腔）（写公众号正文、Canvas 划词微创去 AI 味、润色朋友圈冷启动文）"}, {"id": "p0-2-b4", "title": "GPT-6 Luna：极速省配额助手（超高吞吐、几乎不耗高阶配额）（跑固定 Python 黑名单扫描脚本、批量格式清洗、初筛备选标题、高）"}, {"id": "p0-2-b5", "title": "Images 2.6 / Sora 2：多模态美工 / 视频导演（同对话连画统一主角杂志插画、局部精修与轻动效 GIF（Images ）"}]}]}, {"id": "phase-1", "title": "第 0 阶段：3 个关键避坑前提与 Projects 个人编辑部建仓（15 分钟）", "color": "#4F46E5", "tag": "15 分钟", "children": [{"id": "p1-1", "title": "1. 国内用纯 ChatGPT 会员发微信公众号的 3 条保命铁律", "tool": "ChatGPT Images 2.6", "url": "https://chatgpt.com", "action": "图片必须下载本地再传公众号（零外链铁律）：ChatGPT（Images 2.6）生成的插图与 GIF 必须点下载保存到电脑本地，再拖进 mp.w…；中文字体避瑕巧思：Images 2.6 在英文、简短大字与精准局部编辑上已非常强劲，但若往单张封面硬塞十几个复杂小汉字仍偶有笔划微瑕。最优策略：…；关闭全局记忆污染，改用 Projects 专属工作区：在左侧栏点击 Projects → New project，命名为 我的公众号编辑部。以后", "children": [{"id": "p1-1-b1", "title": "图片必须下载本地再传公众号（零外链铁律）：ChatGPT（Images 2.6）生成的插图与 GIF 必须点下载保存到电脑本地，再拖进 mp.w…"}, {"id": "p1-1-b2", "title": "中文字体避瑕巧思：Images 2.6 在英文、简短大字与精准局部编辑上已非常强劲，但若往单张封面硬塞十几个复杂小汉字仍偶有笔划微瑕。最优策略：…"}, {"id": "p1-1-b3", "title": "关闭全局记忆污染，改用 Projects 专属工作区：在左侧栏点击 Projects → New project，命名为 我的公众号编辑部。以后…"}]}, {"id": "p1-2", "title": "2. 上传代表作并写入《Project 反硅胶味最高宪法》", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT Projects + GPT-6.2 Sol｜【开关】必开：Project 独立空间隔离、Files 上传代表作；必关：全局跨对话 Memory 串味、联网搜索｜【参数】Reasoning Effort：High（等效 Temp=0.2，精准抽取句长与过渡词指纹）；宪法指令严格压在 350 字以内｜【省钱替代】若需极省高阶配额，可用 GPT-6.1 Terra（Medium Reasoning） 替代提炼", "children": [{"id": "p1-2-cfg1", "title": "⚙️ 模型配置｜ChatGPT Projects + GPT-6.2 Sol（Reasoning Effort：High（等效 Temp=0.2，…）", "action": "模型：ChatGPT Projects + GPT-6.2 Sol\n开关：必开：Project 独立空间隔离、Files 上传代表作；必关：全局跨对话 Memory 串味、联网搜索\n参数：Reasoning Effort：High（等效 Temp=0.2，精准抽取句长与过渡词指纹）；宪法指令严格压在 350 字以内\n省钱替代：若需极省高阶配额，可用 GPT-6.1 Terra（Medium Reasoning） 替代提炼"}, {"id": "p1-2-p1", "title": "✨ 提示词 0.1｜从代表作提炼并生成可填入 ChatGPT Project `Instructions` 的文风宪法", "isPrompt": true, "prompt_title": "提示词 0.1｜从代表作提炼并生成可填入 ChatGPT Project `Instructions` 的文风宪法", "prompt": "✨ 提示词 0.1｜从代表作提炼并生成可填入 ChatGPT Project `Instructions` 的文风宪法\n\n请仔细阅读本 Project 上传的 `my-best-articles` 文件中我亲手写的历史文章，帮我逆向提炼一份可直接粘贴进本 Project `Instructions` 设置框的《个人文风与反 AI 味最高宪法》（控制在 350 字以内）：\n\n1. 【我的句式与节奏指纹】：提取我真实的平均句长、几句话分一段、何时用“极短句独立成段”、我最常挂在嘴边的 6～8 个口语过渡词与自嘲表达；\n2. 【我的叙事姿态】：锁定平视聊天感（像跟有见识的朋友喝咖啡聊一件打动我的真事，绝不居高临下当导师上课，也绝不编造我没提供过的虚假个人经历）；\n3. 【硬性黑名单禁令】：明确禁止在本项目任何正文中出现“说白了、值得注意的是、不可否认、总而言之、综上所述、本质上、这意味着、换句话说、首先/其次/最后、赋能、抓手、当谈到…时、作为一个…”以及全篇禁止使用破折号“——”和连续超过 3 行的机械加粗列表。", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com"}, {"id": "p1-2-b1", "title": "在 我的公众号编辑部 Project 页面，点击 Add files：把你自己过去写得最满意、读者互动最高的 5～10 篇历史原创文章合并成一个…"}, {"id": "p1-2-b2", "title": "先在 Project 里开一个新对话发下面这段话，让它提炼出你的文风指纹，再把提炼结果粘贴进该 Project 的 Instructions（项…"}]}, {"id": "p1-3", "title": "3. 开启 Scheduled Tasks 打造每周自动选题情报员（可选加分项）", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT Scheduled Tasks（内置联网检索）｜【开关】必开：网页/App 通知推送、实时联网搜索；必关：每日高频重复触发（避免噪声与额度浪费）｜【参数】调度频率：每周一、周四 08:00（72h 时间窗）；输出锁定 3 条带 HKR 打分的精炼简报｜【省钱替代】定时任务属轻量常驻额度；手动按需触发可用 GPT-6.1 Terra / GPT-6 Luna + 联网\n\n切换到支持定时任务的会话，发送一句： 请创建一个定时任务：每周一和周四早上 8:00，搜索【你的公众号垂直领域，如：AI 效率工具与独立创作者】过去 72 小时在海外讨论热度最高但中文圈还没广泛传播的 3 个反直觉新发现或争议话题，按 HKR（好奇反差/干货增量/情绪共鸣）打分后推送给我。", "children": [{"id": "p1-3-cfg1", "title": "⚙️ 模型配置｜ChatGPT Scheduled Tasks（内置联网检索…（调度频率：每周一、周四 08:00（72h 时间窗）；输出锁定 3 …）", "action": "模型：ChatGPT Scheduled Tasks（内置联网检索）\n开关：必开：网页/App 通知推送、实时联网搜索；必关：每日高频重复触发（避免噪声与额度浪费）\n参数：调度频率：每周一、周四 08:00（72h 时间窗）；输出锁定 3 条带 HKR 打分的精炼简报\n省钱替代：定时任务属轻量常驻额度；手动按需触发可用 GPT-6.1 Terra / GPT-6 Luna + 联网"}]}]}, {"id": "phase-2", "title": "阶段 1：Deep Research 全球深挖 × GPT-6.3 Astra 微信本土盲区交叉立项", "color": "#2563EB", "tag": "模块 2", "children": [{"id": "p2-1", "title": "1.1 第一步：用 ChatGPT Deep Research 挖出高认知一手弹药", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT Deep Research（GPT-6 多步自主研究智能体）｜【开关】必开：Deep Research 深度研究按钮、先回答其 2 个澄清追问；必关：Canvas（研究阶段先出纯报告）｜【参数】多步自主规划耗时 5~8 分钟；要求附带一手原始出处链接与实验数据，低幻觉等效 Temp≈0.2｜【省钱替代】轻选题或 Plus 配额吃紧时改用 GPT-6.2 Sol（Medium Reasoning）+ 联网搜索（每篇深稿仅耗 1 次 Deep Research）\n\n在 我的公众号编辑部 Project 内新建对话，点亮输入框下方的 Deep Research 按钮，发送立项检索指令（它会主动向你确认 2 个细节问题，回复后等待约 5～8 分钟即可拿到带完整原链接的一手报告）：", "children": [{"id": "p2-1-cfg1", "title": "⚙️ 模型配置｜ChatGPT Deep Research（GPT-6 多步…（多步自主规划耗时 5~8 分钟；要求附带一手原始出处链接与实验数据，…）", "action": "模型：ChatGPT Deep Research（GPT-6 多步自主研究智能体）\n开关：必开：Deep Research 深度研究按钮、先回答其 2 个澄清追问；必关：Canvas（研究阶段先出纯报告）\n参数：多步自主规划耗时 5~8 分钟；要求附带一手原始出处链接与实验数据，低幻觉等效 Temp≈0.2\n省钱替代：轻选题或 Plus 配额吃紧时改用 GPT-6.2 Sol（Medium Reasoning）+ 联网搜索（每篇深稿仅耗 1 次 Deep Research）"}, {"id": "p2-1-p1", "title": "✨ 提示词 1.1｜ChatGPT Deep Research 一手硬核素材与反常识切口挖掘", "isPrompt": true, "prompt_title": "提示词 1.1｜ChatGPT Deep Research 一手硬核素材与反常识切口挖掘", "prompt": "✨ 提示词 1.1｜ChatGPT Deep Research 一手硬核素材与反常识切口挖掘\n\n我正在筹备一篇微信公众号深度图文，初步想聊的话题是：【填写你的方向，例如：为什么很多人收藏了几百个 AI 提示词却依然写不好一篇文章，真正的高手是怎么用极简上下文工作的】。\n我的目标读者是：【例如：每天都在用 AI 但总觉得产出平庸的职场人、内容创作者】。\n\n请启动多步深度检索（优先挖掘近两年的一手实证研究、OpenAI/Anthropic 官方工程博客、海外顶级创作者在 Substack / 访谈中的真实工作流复盘），帮我整理：\n1. 【3 个有明确出处的反直觉研究或数据】：拒绝二手营销号鸡汤，必须附带具体实验设计、数据反差与原始出处链接；\n2. 【2～3 个生动具体的人物故事或大师神类比】：要有具体细节和原话；\n3. 【3 个最具点击欲的破题角度】：按 H（好奇悬念）、K（可抄作业增量）、R（扎心共鸣）评估哪个角度最能打出信息差。\n请用通俗清爽的中文输出。", "tool": "OpenAI ChatGPT (GPT-6)", "url": "https://chatgpt.com"}]}, {"id": "p2-2", "title": "1.2 第二步：2 分钟人工补齐「微信封闭生态盲区」交给 GPT-6.3 Astra 拍板立项", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.3 Astra（旗舰视觉识图 + 深度推理）｜【开关】必开：高清上传微信搜一搜截图、Reasoning Effort 调至 High；必关：Canvas（先定稿立项卡）｜【参数】Reasoning Effort：High，等效 Temp=0.2（强对比归纳与边界裁决）；立项卡压缩至 260 字以内｜【省钱替代】若只贴纯文字同行标题不需细审截图，可切 GPT-6.2 Sol（Medium Reasoning） 省 Astra 配额\n\n诚实面对生态边界：ChatGPT 无法直接爬取微信公众号 App 内部封闭全文。但补齐这最后一环只需 2 分钟：", "children": [{"id": "p2-2-cfg1", "title": "⚙️ 模型配置｜GPT-6.3 Astra（旗舰视觉识图 + 深度推理）（Reasoning Effort：High，等效 Temp=0.2（…）", "action": "模型：GPT-6.3 Astra（旗舰视觉识图 + 深度推理）\n开关：必开：高清上传微信搜一搜截图、Reasoning Effort 调至 High；必关：Canvas（先定稿立项卡）\n参数：Reasoning Effort：High，等效 Temp=0.2（强对比归纳与边界裁决）；立项卡压缩至 260 字以内\n省钱替代：若只贴纯文字同行标题不需细审截图，可切 GPT-6.2 Sol（Medium Reasoning） 省 Astra 配额"}, {"id": "p2-2-p1", "title": "✨ 提示词 1.2｜`GPT-6.3 Astra`：结合微信搜一搜现状与个人经历敲定《一页纸文章立项卡》", "isPrompt": true, "prompt_title": "提示词 1.2｜`GPT-6.3 Astra`：结合微信搜一搜现状与个人经历敲定《一页纸文章立项卡》", "prompt": "✨ 提示词 1.2｜`GPT-6.3 Astra`：结合微信搜一搜现状与个人经历敲定《一页纸文章立项卡》\n\n结合刚才的 Deep Research 报告，我又去微信搜一搜截了目前公众号上同话题最火的几篇标题与评论区反馈【上传微信搜一搜截图或粘贴 3-5 个同行标题】，同时我准备融入我自己的这 2 个亲身真实经历：\n- 亲身经历 1：【例如：我电脑里曾经存过一个 50M 的“神级提示词大全”，半年一次没打开过；后来只留了 1 个装着我自己 8 篇旧稿的 Project 文件夹，写稿效率反而翻了三倍】\n- 亲身经历 2：【例如：上周用语音跟 AI 散步聊了 6 分钟拿到的初稿，比以前填复杂框架写出来的阅读量高出两倍】\n\n请用深度推理帮我拍板：\n1. 【避开同质化】：对比我上传的微信现有文章，我们应该坚决避开哪 2 种已经被写烂的套路？\n2. 【敲定《一页纸文章立项卡》（260 字以内）】：明确 ① 目标读者画像；② 全文唯一核心主线句；③ 准备顺手掏出的 2 个一手硬核论据；④ 全篇统一视觉插画主角与 4 张配图规划；⑤ 本篇明确砍掉不写的废话。", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com"}, {"id": "p2-2-b1", "title": "打开电脑微信客户端顶部的 「搜一搜 → 文章」，搜一下你的核心关键词，按「最新 / 最热」扫一眼排名前 5 的公众号标题，点开 2 篇高赞文截两…"}, {"id": "p2-2-b2", "title": "切到 GPT-6.3 Astra（开启 High Reasoning 推理深度），把截图/同题摘要与你自己的真实经历碎片一起喂进去，瞬间锁死降维…"}]}, {"id": "p2-3", "title": "📌 阶段一示范成品：《一页纸文章立项卡》", "tool": "ChatGPT Images 2.6", "url": "https://chatgpt.com", "action": "目标读者：收藏夹里躺着上百套“万能提示词模板”，每次写公众号却依然面对屏幕发呆、写出来全是塑料味的创作者。；核心一句话主线：决定 AI 写作质量的从来不是咒语有多花哨，而是你喂给它的“高密度个人上下文”有多真实。；硬核弹药：① Context Engineering（上下文工程）取代碎片化 Prompt Trick 的一线实证；② 人类口述语料的句式熵值远…", "children": [{"id": "p2-3-b1", "title": "目标读者：收藏夹里躺着上百套“万能提示词模板”，每次写公众号却依然面对屏幕发呆、写出来全是塑料味的创作者。"}, {"id": "p2-3-b2", "title": "核心一句话主线：决定 AI 写作质量的从来不是咒语有多花哨，而是你喂给它的“高密度个人上下文”有多真实。"}, {"id": "p2-3-b3", "title": "硬核弹药：① Context Engineering（上下文工程）取代碎片化 Prompt Trick 的一线实证；② 人类口述语料的句式熵值远…"}, {"id": "p2-3-b4", "title": "统一视觉规划：暖米白纸张《纽约客》极简手绘风（主色深青绿 #0F766E + 暖琥珀黄），固定主角为穿深青毛衣、背帆布包的短发创作者，共需 1 …"}, {"id": "p2-3-b5", "title": "明确不写：不列冗长无用的提示词语法大全，不科普 Transformer 注意力机制数学公式。"}]}, {"id": "p2-4", "title": "✅ 阶段一验收标准", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "立项卡已在 我的公众号编辑部 Project 内定稿，兼具海外一手论据、微信搜一搜差异化验证及 2 个真实个人经历锚点。"}]}, {"id": "phase-3", "title": "阶段 2：Advanced Voice 语音掏真话 × GPT-6.2 Sol 搭骨 × GPT-6.1 Terra + Canvas 灵动成稿", "color": "#0D9488", "tag": "模块 3", "children": [{"id": "p3-1", "title": "2.1 第一步：手机打开 ChatGPT Advanced Voice Mode 散步聊 6 分钟掏出活人真话", "tool": "ChatGPT 高级实时语音", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT Advanced Voice Mode（GPT-6.3 原生全双工语音）｜【开关】必开：同一 Project 当前对话内开启声波通话、随时自然打断；必关：让语音中途替你长篇写稿｜【参数】采访回合控在 5~6 轮（约 6 分钟）；自然拟人节奏，仅记录口语原文与情绪细节｜【省钱替代】高级语音额度用满后自动回落 标准语音转写模式，同样能完整沉淀逐字稿", "children": [{"id": "p3-1-cfg1", "title": "⚙️ 模型配置｜ChatGPT Advanced Voice Mode（GP…（采访回合控在 5~6 轮（约 6 分钟）；自然拟人节奏，仅记录口语原…）", "action": "模型：ChatGPT Advanced Voice Mode（GPT-6.3 原生全双工语音）\n开关：必开：同一 Project 当前对话内开启声波通话、随时自然打断；必关：让语音中途替你长篇写稿\n参数：采访回合控在 5~6 轮（约 6 分钟）；自然拟人节奏，仅记录口语原文与情绪细节\n省钱替代：高级语音额度用满后自动回落 标准语音转写模式，同样能完整沉淀逐字稿"}, {"id": "p3-1-p1", "title": "✨ 提示词 2.1｜Advanced Voice Mode「特稿编辑 5 连追问采风」启动指令（发完文字后点右下角语音声波）", "isPrompt": true, "prompt_title": "提示词 2.1｜Advanced Voice Mode「特稿编辑 5 连追问采风」启动指令（发完文字后点右下角语音声波）", "prompt": "✨ 提示词 2.1｜Advanced Voice Mode「特稿编辑 5 连追问采风」启动指令（发完文字后点右下角语音声波）\n\n接下来我要开启实时语音模式和你聊这篇公众号的真实素材，立项卡在上面。\n请你在语音通话中扮演一位敏锐、温暖但绝不放过空话的《纽约客》特稿编辑，严格按以下方式采访我：\n1. 每次只用自然简短的口语问我 1 个具体问题（全程共问 5～6 个问题），重点挖出我当时的具体动作画面、踩坑时的真实心理体感（比如尴尬、烦躁、惊喜的瞬间）、以及我最想分享给读者的实操真话；\n2. 只要我说了类似“效果很好、很有启发”这种空泛套话，请立刻追问我：“具体是哪一刻让你觉得好？当时屏幕上是什么样？”\n3. 语音里不要替我长篇总结。等我说“采访结束”挂断语音后，我会在电脑端让你整理大纲。现在请准备听我开口并提第 1 个问题！", "tool": "ChatGPT 高级实时语音", "url": "https://chatgpt.com"}, {"id": "p3-1-b1", "title": "在手机上打开 ChatGPT App，进入 我的公众号编辑部 Project 里的当前对话，先把下面 提示词 2.1 文字发出去；"}, {"id": "p3-1-b2", "title": "点击右下角 声波图标（开启由 GPT-6.3 全双工加持的高级实时语音模式），揣上耳机出门散步——它会像资深杂志编辑一样用自然人声一次追问你 1…"}, {"id": "p3-1-b3", "title": "聊完 5～6 个回合直接挂断，你们的全部对话文字已经自动保存在当前聊天记录里了！"}]}, {"id": "p3-2", "title": "2.2 第二步：切 GPT-6.2 Sol（高推理脑）生成「5 维标题 + 图文呼吸感施工大纲」", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.2 Sol（主力推理规划脑）｜【开关】必开：Reasoning Effort 调至 High、继承 Project 文风宪法与上方语音实录；必关：联网搜索（防冲淡个人真实素材）｜【参数】Reasoning Effort：High，等效 Temp=0.2；每 400 字 精准埋 1 个视觉槽位，全篇锁定约 2500 字骨架｜【省钱替代】超复杂长文叙事可升 GPT-6.3 Astra；日常轻稿可降 GPT-6.2 Sol（Medium）\n\n回到电脑网页端同一个对话，将顶部模型切换为 GPT-6.2 Sol（开启 High Reasoning Effort）（用高逻辑密度主力模型规划严密的叙事弧线与配图节奏，把 Astra 留给终审截图）：", "children": [{"id": "p3-2-cfg1", "title": "⚙️ 模型配置｜GPT-6.2 Sol（主力推理规划脑）（Reasoning Effort：High，等效 Temp=0.2；…）", "action": "模型：GPT-6.2 Sol（主力推理规划脑）\n开关：必开：Reasoning Effort 调至 High、继承 Project 文风宪法与上方语音实录；必关：联网搜索（防冲淡个人真实素材）\n参数：Reasoning Effort：High，等效 Temp=0.2；每 400 字 精准埋 1 个视觉槽位，全篇锁定约 2500 字骨架\n省钱替代：超复杂长文叙事可升 GPT-6.3 Astra；日常轻稿可降 GPT-6.2 Sol（Medium）"}, {"id": "p3-2-p1", "title": "✨ 提示词 2.2｜`GPT-6.2 Sol` 推理脑：基于语音采风实录生成「5 维标题 + 首屏 3 行 + 呼吸大纲」", "isPrompt": true, "prompt_title": "提示词 2.2｜`GPT-6.2 Sol` 推理脑：基于语音采风实录生成「5 维标题 + 首屏 3 行 + 呼吸大纲」", "prompt": "✨ 提示词 2.2｜`GPT-6.2 Sol` 推理脑：基于语音采风实录生成「5 维标题 + 首屏 3 行 + 呼吸大纲」\n\n语音采访已结束！请综合上面语音记录里我聊出的全部真实细节、一手硬核论据与本 Project 的文风宪法，帮我做好施工蓝图：\n\n1. 【5 维高打开率备选标题】（亲测反差 / 痛点戳心 / 反常识暴论 / 数字获得 / 朋友私聊 各 2 个，16～25 字，克制犀利拒绝震惊体），挑出最佳 Top 2；\n2. 【首屏黄金前 100 字（前 3 行）】：直接截取我刚才语音里最有画面感的狼狈/顿悟瞬间开场，每段 ≤ 2 句话，严禁“在 AI 时代…”空话铺垫；\n3. 【图文一体呼吸感大纲（约 2500 字，分 4 个板块）】：\n   - 每节标清：核心递进观点 + 对应嵌入我语音里的哪句原味口语/自嘲 + 如何像聊天一样顺手掏出硬核论据 + 结尾拉回主线的口语转场句；\n   - 每 400 字精准预埋 1 个视觉槽位：标明放 `[🎨 Images 2.6 同主角分镜图]`、`[⚡ Canvas 微信原生点击翻面 SVG 对比卡]` 还是 `[📸 真实操作截图]`。", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com"}]}, {"id": "p3-3", "title": "2.3 第三步（关键切换！）：切回 GPT-6.1 Terra（低推理创作脑）+ 开启 Canvas 分节写活人正文", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.1 Terra + Canvas（灵动创作脑）｜【开关】必开：Canvas 双栏写作画布；必关：高档位 Reasoning Effort（防止正文紧绷如麦肯锡咨询报告）｜【参数】Reasoning Effort：Low / 关闭，等效 Temp=0.75（松弛人话与呼吸感）；每次分段生成 ≤ 1300 字、单段 ≤ 3 句｜【省钱替代】GPT-6.1 Terra 本身即高配额高效创作主力，可放心多轮打磨\n\n产品负责人核心机密：大纲确认后，务必把顶部模型切回语感最松弛灵动的 GPT-6.1 Terra（并将 Reasoning Effort 调至 Low 或关闭，同时在输入框工具菜单点开 Canvas 画布）！分 2 次把全文写进右侧 Canvas 画布：", "children": [{"id": "p3-3-cfg1", "title": "⚙️ 模型配置｜GPT-6.1 Terra + Canvas（灵动创作脑）（Reasoning Effort：Low / 关闭，等效 Temp=…）", "action": "模型：GPT-6.1 Terra + Canvas（灵动创作脑）\n开关：必开：Canvas 双栏写作画布；必关：高档位 Reasoning Effort（防止正文紧绷如麦肯锡咨询报告）\n参数：Reasoning Effort：Low / 关闭，等效 Temp=0.75（松弛人话与呼吸感）；每次分段生成 ≤ 1300 字、单段 ≤ 3 句\n省钱替代：GPT-6.1 Terra 本身即高配额高效创作主力，可放心多轮打磨"}, {"id": "p3-3-p1", "title": "✨ 提示词 2.3｜`GPT-6.1 Terra + Canvas`：原声保真分节成稿指令（切回 Terra 低推理 + 开启 Canvas 发送）", "isPrompt": true, "prompt_title": "提示词 2.3｜`GPT-6.1 Terra + Canvas`：原声保真分节成稿指令（切回 Terra 低推理 + 开启 Canvas 发送）", "prompt": "✨ 提示词 2.3｜`GPT-6.1 Terra + Canvas`：原声保真分节成稿指令（切回 Terra 低推理 + 开启 Canvas 发送）\n\n请在右侧 Canvas 画布中，严格按确认的大纲与本 Project 的文风宪法，先撰写【开篇 + 第 1、2 板块】（约 1300 字，等我确认语感对味后再续写第 3、4 板块与回环收尾）。\n\n【原声保真与手机阅读铁律】：\n1. 100% 保留我刚才语音记录里的口语原词、自嘲、停顿感与体感细节，只帮我删掉口误并顺好衔接——绝对不准把我的大白话“润色”成华丽成语或咨询报告腔！\n2. 知识必须“顺手掏出来”：聊硬核研究时就像跟朋友喝茶顺嘴提起一个好玩的实验，3 句话讲透反差，绝不掉书袋；\n3. 手机竖屏呼吸感：多用短句，每段严格 ≤ 3 句话，关键转折处用「3～8 字短句独立成段」；\n4. 清晰保留所有视觉占位符（`> 🎨 【插画分镜 X：画面描述 + 图注】` / `> ⚡ 【SVG 交互对比卡】`），零黑名单词、零破折号“——”。", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com"}]}, {"id": "p3-4", "title": "📌 阶段二示范成品：语音真话转化出的开篇钩子", "action": "前天清理电脑桌面时，我把一个攒了快一年的《AI 爆款提示词终极大全》文件夹直接拖进了废纸篓。 点下“清空”的那一秒，我非但没心疼，反而长出了一口气。 说实话，那个五十多兆的文件夹躺在我桌面上大半年，我正经打开它的次数，不超过三次。每次照着里面长达八百字的角色扮演咒语填完空，吐出来的稿子都像穿了西装打着领带的假人。", "children": [{"id": "p3-4-b1", "title": "选定标题：《删掉电脑里 500 条“神级提示词”后，我终于写出了不像机器人的文章》"}, {"id": "p3-4-b2", "title": "首屏黄金前 100 字成品："}]}, {"id": "p3-5", "title": "✅ 阶段二验收标准", "tool": "Gemini Canvas", "url": "https://gemini.google.com", "action": "右侧 Canvas 画布已完成全文拼装（首尾回环呼应），语音里的个人口吻完整保留，每 400 字预留好明确视觉槽位。"}]}, {"id": "phase-4", "title": "阶段 3：Canvas 主编批注微创 + Python 沙盒脚本量化清零 AI 味（独家绝活！）", "color": "#DC2626", "tag": "独家绝活！", "children": [{"id": "p4-1", "title": "3.1 第一剑：在 ChatGPT Canvas 点 Suggest edits 贴主编便签 + 鼠标框选微创", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.1 Terra + Canvas（Suggest edits + 划词微创）｜【开关】必开：Canvas 右下角 Suggest edits 批注便签、鼠标局部框选；必关：整篇全文重写（防误伤好句子）｜【参数】Reasoning Effort：Low / 关闭，等效 Temp=0.75；单次框选 2~3 行 精准手术改写，逐条点击 Apply 或 ×｜【省钱替代】全程使用高配额 GPT-6.1 Terra（或超轻改用 GPT-6 Luna），零高阶推理配额消耗", "children": [{"id": "p4-1-cfg1", "title": "⚙️ 模型配置｜GPT-6.1 Terra + Canvas（Suggest…（Reasoning Effort：Low / 关闭，等效 Temp=…）", "action": "模型：GPT-6.1 Terra + Canvas（Suggest edits + 划词微创）\n开关：必开：Canvas 右下角 Suggest edits 批注便签、鼠标局部框选；必关：整篇全文重写（防误伤好句子）\n参数：Reasoning Effort：Low / 关闭，等效 Temp=0.75；单次框选 2~3 行 精准手术改写，逐条点击 Apply 或 ×\n省钱替代：全程使用高配额 GPT-6.1 Terra（或超轻改用 GPT-6 Luna），零高阶推理配额消耗"}, {"id": "p4-1-b1", "title": "在右侧 Canvas 画布右下角悬浮笔图标中，点击 Suggest edits（建议修改）：ChatGPT 不会粗暴篡改你的正文，而是在有翻译腔…"}, {"id": "p4-1-b2", "title": "遇到还是有点书面味的 2～3 行句子，直接用鼠标选中那两行，在弹出小框输入：敲碎排比，改成两句像微信聊天一样的口语短句，把抽象形容词换成具体动作…"}]}, {"id": "p4-2", "title": "3.2 第二剑（独家硬核玩法）：启动 Python 代码沙盒 跑「硅胶味单元测试脚本」并提纯金句", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.2 Sol + Python 代码沙盒（或自建 Custom GPT）｜【开关】必开：Python Code Interpreter 代码沙盒执行；必关：纯靠肉眼口头估计（必须跑真实脚本统计行号）｜【参数】Reasoning Effort：Medium / High（等效 Temp=0.2）；硬指标：黑名单词 =0、破折号 =0、正文单段上限 130 字｜【省钱替代】固定跑质检脚本可用 GPT-6 Luna + Python 代码沙盒，精准计数且几乎零配额开销\n\n在对话里发送下面这条指令，强制 ChatGPT 调用内置 Python 代码解释器对你的文稿跑一次真实代码扫描——凡是命中 1 个黑名单词、1 个破折号或 1 段超过 130 字的大黑块，脚本直接报错抓现行！ (高阶技巧：你还可以把这套规则保存为一个私密的 Custom GPT《去 AI 化红军总编》，以后每次发稿前把草稿丢给它跑一遍 Python 绿灯放行！)", "children": [{"id": "p4-2-cfg1", "title": "⚙️ 模型配置｜GPT-6.2 Sol + Python 代码沙盒（或自建 …（Reasoning Effort：Medium / High（等效 …）", "action": "模型：GPT-6.2 Sol + Python 代码沙盒（或自建 Custom GPT）\n开关：必开：Python Code Interpreter 代码沙盒执行；必关：纯靠肉眼口头估计（必须跑真实脚本统计行号）\n参数：Reasoning Effort：Medium / High（等效 Temp=0.2）；硬指标：黑名单词 =0、破折号 =0、正文单段上限 130 字\n省钱替代：固定跑质检脚本可用 GPT-6 Luna + Python 代码沙盒，精准计数且几乎零配额开销"}, {"id": "p4-2-p1", "title": "✨ 提示词 3.1｜启动 Python 沙盒执行「公众号硅胶味单元测试」+ 金句点睛提纯", "isPrompt": true, "prompt_title": "提示词 3.1｜启动 Python 沙盒执行「公众号硅胶味单元测试」+ 金句点睛提纯", "prompt": "✨ 提示词 3.1｜启动 Python 沙盒执行「公众号硅胶味单元测试」+ 金句点睛提纯\n\n请调用你的 Python 代码解释器（Code Interpreter），写一段真实的 Python 质检脚本对右侧 Canvas 中的全文执行量化扫描，并输出精确统计表：\n1. 【L1 黑名单与禁用标点精确计数】：逐一检索 `[\"说白了\", \"值得注意的是\", \"不可否认\", \"总而言之\", \"综上所述\", \"本质上\", \"这意味着\", \"换句话说\", \"首先\", \"其次\", \"赋能\", \"抓手\", \"当谈到\", \"——\"]` 的出现次数与所在行号（目标必须全部清零为 0！）；\n2. 【L2 手机大黑块段落报警】：扫描所有非代码/非引用的正文自然段，揪出所有字数超过 130 字（手机上超过 4 行半）的臃肿段落行号；\n3. 【L3 句式呆板度检查】：揪出连续 3 句字数相差不到 4 个字、疑似机械排比的位置。\n\n跑完 Python 脚本给出真实统计报告后，请针对所有报警行号给出「零硅胶味微创替换句」（供我在 Canvas 中更新），并为全文 4 个板块各提纯 1 句不超过 25 字、克制锋利、适合读者划线截图发朋友圈的「镇场金句」！", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com"}]}, {"id": "p4-3", "title": "📌 阶段三示范成品：Python 沙盒量化质检报告实录", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com", "action": "- 命中黑名单词：本质上 × 1（第 38 行）、这意味着 × 1（第 64 行）、破折号 —— × 2（第 19、72 行）❌ - 超长手机大黑块段落（>130 字）：第 51 行（168 字，手机竖屏占 6 行半，易导致跳出）❌", "children": [{"id": "p4-3-b1", "title": "Python 脚本首轮扫描抓包："}, {"id": "p4-3-b2", "title": "微创修复后二次扫描：全部黑名单命中 0，破折号 0，全篇最大自然段 108 字，并提炼出镇场金句：「别拿八百字的咒语去催眠 AI，给它看两页你摔…"}]}, {"id": "p4-4", "title": "✅ 阶段三验收标准", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com", "action": "Python 沙盒扫描黑名单词与破折号命中为 0，无超 130 字大黑块段落，全文事实出处经联网搜索二次核实无误。"}]}, {"id": "phase-5", "title": "阶段 4：Images 2.6 同主角配图/GIF + Canvas Preview 直出微信交互 SVG 与排版", "color": "#EA580C", "tag": "模块 5", "children": [{"id": "p5-1", "title": "4.1 用 Images 2.6 连画「双比例封面 + 全篇同一主角插画（+ 可选轻动效 GIF）」", "tool": "ChatGPT Images 2.6", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】Images 2.6（同对话角色锁定 + Select 局部精修 / GIF）｜【开关】必开：同一会话连画锁定主角、实色暖米白底 #FAF8F5、瑕疵处用 Select 局部重绘；必关：透明底 PNG、画面内塞入大量复杂小汉字｜【参数】封面采用 16:9 横版 且主体严格居中 1:1 安全区（兼容 2.35:1 头图与 1:1 转发方图）；全部下载本地再传微信图床｜【省钱替代】局部瑕疵一律用 Images 2.6 Select 涂抹精修 替代整张重抽，省 60%+ 生图配额\n\n在同一个对话里依次发送下面两条指令，利用 Images 2.6 极强的画面布局控制力、多轮上下文角色记忆力与精准局部编辑出齐整套配图（细节瑕疵直接用内置局部涂抹工具 Select 微调；还可用 Images 2.6 直接生成 1 张循环小动效 GIF 作为文内吸睛分割图！）： (全部满意后，点击图片右上角下载按钮保存到电脑桌面备用！)", "children": [{"id": "p5-1-cfg1", "title": "⚙️ 模型配置｜Images 2.6（同对话角色锁定 + Select 局部…（封面采用 16:9 横版 且主体严格居中 1:1 安全区（兼容 2.…）", "action": "模型：Images 2.6（同对话角色锁定 + Select 局部精修 / GIF）\n开关：必开：同一会话连画锁定主角、实色暖米白底 #FAF8F5、瑕疵处用 Select 局部重绘；必关：透明底 PNG、画面内塞入大量复杂小汉字\n参数：封面采用 16:9 横版 且主体严格居中 1:1 安全区（兼容 2.35:1 头图与 1:1 转发方图）；全部下载本地再传微信图床\n省钱替代：局部瑕疵一律用 Images 2.6 Select 涂抹精修 替代整张重抽，省 60%+ 生图配额"}, {"id": "p5-1-p1", "title": "✨ 提示词 4.1｜第 1 轮：生成「2.35:1 与 1:1 双裁剪安全」杂志封面插画（发给 ChatGPT Images 2.6）", "isPrompt": true, "prompt_title": "提示词 4.1｜第 1 轮：生成「2.35:1 与 1:1 双裁剪安全」杂志封面插画（发给 ChatGPT Images 2.6）", "prompt": "✨ 提示词 4.1｜第 1 轮：生成「2.35:1 与 1:1 双裁剪安全」杂志封面插画（发给 ChatGPT Images 2.6）\n\n请使用 Images 2.6 生成一张宽幅横版插画（16:9 宽屏构图，用于微信公众号 2.35:1 头条封面及正中央 1:1 朋友圈分享方图裁剪）：\n- 【全篇锁定画风与色板】：《纽约客》现代人文杂志扁平手绘插画风，实色暖米白特种纸背景（#FAF8F5，绝不用透明底或暗黑赛博霓虹色），主色调为深青墨绿（#0F766E）、炭灰手绘线条与暖琥珀黄（#F59E0B）高光点缀，留白克制高级。\n- 【全篇锁定主角】：一位穿深青色圆领毛衣、戴细框眼镜的东亚青年创作者。\n- 【双比例安全构图铁律】：主角与核心视觉隐喻（主角微笑着把厚厚一摞写满乱码咒语的废纸丢进身后的纸篓，桌面上只留下一本翻开冒着温暖琥珀微光的真实手写日记本）必须**严格集中在画面正中央 1:1 正方形安全区内**，左右两侧自然延展为大面积干净暖米白书房留白——确保微信裁剪 2.35:1 宽图与正中间 1:1 方图时主体 100% 完整居中！画面保持纯插画无碎小文字。", "tool": "ChatGPT Images 2.6", "url": "https://chatgpt.com"}, {"id": "p5-1-p2", "title": "✨ 提示词 4.2｜第 2～N 轮：锁定同一主角与暖白纸张，连续生成正文分镜插图（同一对话接着发）", "isPrompt": true, "prompt_title": "提示词 4.2｜第 2～N 轮：锁定同一主角与暖白纸张，连续生成正文分镜插图（同一对话接着发）", "prompt": "✨ 提示词 4.2｜第 2～N 轮：锁定同一主角与暖白纸张，连续生成正文分镜插图（同一对话接着发）\n\n太棒了！请用 Images 2.6 严格保持上一张图的【实色暖米白纸张底色 #FAF8F5、深青绿+暖琥珀配色、手绘笔触以及这位深青毛衣细框眼镜主角】100% 一致，画面内不出现任何文字，帮我绘制正文【第 X 张横版插图】：\n- 本张分镜画面动作与隐喻：【粘贴大纲分镜描述，例如：主角戴着耳机在落叶街道上轻松散步说话，嘴边飘出的暖黄色语音气泡在空中自动排列成整齐清爽的书页卡片】。\n- （可选进阶：如需在关键过渡处增加眼球停留，可额外补发一句“把刚才这张插图生成一张 3 秒循环、语音气泡轻轻上浮的简洁暖白底 GIF 动图，体积控制在 2MB 以内以便直接上传微信公众号”。）", "tool": "ChatGPT Images 2.6", "url": "https://chatgpt.com"}]}, {"id": "p5-2", "title": "4.2 王炸大招：在 ChatGPT Canvas 直接生成并实时运行「个人专属微信富文本 + 原生点击翻面 SVG 排版工坊」", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.2 Sol + Canvas Preview｜【开关】必开：Canvas 代码模式 + 右上角 Preview 实时运行、SVG 底层 #FAF8F5 实色防反黑；必关：<script> 交互（微信后台拦截 JS）｜【参数】Reasoning Effort：High，等效 Temp=0.2；纯内联 style=\"...\" 渲染 + SMIL <set>/<animate begin=\"click\">｜【省钱替代】下载保存为本地 chatgpt-publisher.html 后长期离线复用；微调样式切 GPT-6.1 Terra\n\n切换到 GPT-6.2 Sol（High Reasoning），发送下面一条指令，ChatGPT 会在右侧 Canvas 写出完整单页工具代码——你直接点击 Canvas 右上角的 Preview（预览运行） 按钮，当场就能在 ChatGPT 右栏交互使用你的专属排版器与 SVG 卡片生成器，点一下复制按钮直接去公众号后台 Ctrl+V！（也可点下载存成 chatgpt-publisher.html 永久离线复用！）", "children": [{"id": "p5-2-cfg1", "title": "⚙️ 模型配置｜GPT-6.2 Sol + Canvas Preview（Reasoning Effort：High，等效 Temp=0.2；…）", "action": "模型：GPT-6.2 Sol + Canvas Preview\n开关：必开：Canvas 代码模式 + 右上角 Preview 实时运行、SVG 底层 #FAF8F5 实色防反黑；必关：<script> 交互（微信后台拦截 JS）\n参数：Reasoning Effort：High，等效 Temp=0.2；纯内联 style=\"...\" 渲染 + SMIL <set>/<animate begin=\"click\">\n省钱替代：下载保存为本地 chatgpt-publisher.html 后长期离线复用；微调样式切 GPT-6.1 Terra"}, {"id": "p5-2-p1", "title": "✨ 提示词 4.3｜在 ChatGPT Canvas 内生成并实时 Preview 运行「微信公众号富文本 + 原生点击翻面 SVG 一体化工坊」", "isPrompt": true, "prompt_title": "提示词 4.3｜在 ChatGPT Canvas 内生成并实时 Preview 运行「微信公众号富文本 + 原生点击翻面 SVG 一体化工坊」", "prompt": "✨ 提示词 4.3｜在 ChatGPT Canvas 内生成并实时 Preview 运行「微信公众号富文本 + 原生点击翻面 SVG 一体化工坊」\n\n请在 Canvas 中编写一个完整的单文件 HTML Web 工具（无外部依赖，方便我直接点击 Canvas 右上角 `Preview` 在当前页面内立即运行使用）：\n\n【功能一：大号同款 · 微信原生无 JS 点击翻面 SVG 对比卡生成器】\n- 将我文中的正反对比渲染为一张微信公众号白名单 100% 兼容的原生 SVG 交互卡片（严禁依赖 `<script>`，纯靠 `<section style=\"...\">` 与 `<svg viewBox=\"0 0 720 ...\">` 内的 `<set>` / `<animate begin=\"click\">` 实现手指点击翻面切换，最底层铺满 `#FAF8F5` 实色暖白矩形防微信夜间模式变黑隐身）：\n  - 点击前正面（红框）：「❌ 囤积 800 字复杂咒语写出的假人稿（👆点一下卡片看真话写法）」+ 【填入 3 行反面硅胶句】\n  - 点击后反面（深青绿框）：「✅ 喂入个人真实上下文后的活人定稿」+ 【填入 3 行正面活人定稿】\n- 提供独立的【📋 一键复制微信原生 SVG 交互卡】按钮。\n\n【功能二：全文极简杂志风内联富文本渲染 + 微信深浅色双模预览】\n- 左栏文本框默认预置好我下面这篇公众号定稿 Markdown（支持我随时微调）；\n- 右栏 375px 手机微信预览区，带【☀️ 微信浅色模式 / 🌙 微信夜间深色模式】实时背景仿真开关，以及【📋 一键复制整篇公众号富文本】按钮（使用 `ClipboardItem` `text/html` + DOM 选区兜底，将所有样式 100% 编译为 inline `style=\"...\"` `<section>`，确保贴入 `mp.weixin.qq.com` 零样式丢失）：\n  - 正文 `15px` 深炭灰 `#2B2B2B`、行高 `1.82`、字距 `0.6px`、段距 `18px`（段首不空两格）；\n  - `##` 二级标题：深青墨绿 `#0F766E` 居中圆角胶囊或 `4px` 左竖线；\n  - `**加粗**`：`#115E59` 深青字配底部 35% 柔和琥珀暖黄荧光笔高光；\n  - `> ` 引用框：`#F0FDFA` 实色浅青灰底 + `#0F766E` 左边框；`*▲ 图注*` 自动渲染为 `12.5px` 居中浅灰图注。\n\n【预置的本篇定稿 Markdown】：\n【粘贴阶段 3 终审定稿】", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com"}]}, {"id": "p5-3", "title": "✅ 阶段四验收标准", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com", "action": "直接在 ChatGPT Canvas 点击 Preview，点开「🌙 深色模式」确认无黑字隐身，点击「📋 一键复制」贴入微信公众平台后台后样式与点击翻面 SVG 卡片完美生效，所有本地插图已拖入微信官方图床。"}]}, {"id": "phase-6", "title": "阶段 5：GPT-6.3 Astra 视觉放大镜真机审图、冷启动与 Python 数据复盘飞轮", "color": "#059669", "tag": "模块 6", "children": [{"id": "p6-1", "title": "5.1 独家排雷大招：手机真机截屏丢给 GPT-6.3 Astra 做「像素级视觉终审」", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.3 Astra（视觉放大镜像素级审图）｜【开关】必开：原图上传手机浅色/深色与朋友圈 1:1 卡片截图、High Reasoning；必关：低清压缩缩略图｜【参数】Reasoning Effort：High，等效 Temp=0.2（自动触发裁剪放大查切边与深色对比度隐患）｜【省钱替代】常规版面复核可用 GPT-6.2 Sol（Medium Reasoning） 识图替代\n【模型】GPT-6.1 Terra（冷启动三件套文案）｜【开关】必开：继承 Project 文风宪法；必关：高档推理（防朋友圈转发语写成僵硬公告）｜【参数】Reasoning Effort：Low / 关闭，等效 Temp=0.75；严格限字：摘要 60 字、朋友圈 ≤ 75 字、首评 60 字内｜【省钱替代】GPT-6.1 Terra 额度充裕，适合同步多版本洗文案\n\n(顺手加分项：如果你有 ChatGPT Plus/Pro 包含的 Sora 2 额度，还可以把封面插画丢进 Sora 2 生成一段 5 秒物理光影极其真实的书桌微风吹动发光日记本治愈短片，发微信视频号挂载公众号文章链接双端引流！)", "children": [{"id": "p6-1-cfg1", "title": "⚙️ 模型配置｜GPT-6.3 Astra（视觉放大镜像素级审图）（Reasoning Effort：High，等效 Temp=0.2（…）", "action": "模型：GPT-6.3 Astra（视觉放大镜像素级审图）\n开关：必开：原图上传手机浅色/深色与朋友圈 1:1 卡片截图、High Reasoning；必关：低清压缩缩略图\n参数：Reasoning Effort：High，等效 Temp=0.2（自动触发裁剪放大查切边与深色对比度隐患）\n省钱替代：常规版面复核可用 GPT-6.2 Sol（Medium Reasoning） 识图替代"}, {"id": "p6-1-cfg2", "title": "⚙️ 模型配置｜GPT-6.1 Terra（冷启动三件套文案）（Reasoning Effort：Low / 关闭，等效 Temp=…）", "action": "模型：GPT-6.1 Terra（冷启动三件套文案）\n开关：必开：继承 Project 文风宪法；必关：高档推理（防朋友圈转发语写成僵硬公告）\n参数：Reasoning Effort：Low / 关闭，等效 Temp=0.75；严格限字：摘要 60 字、朋友圈 ≤ 75 字、首评 60 字内\n省钱替代：GPT-6.1 Terra 额度充裕，适合同步多版本洗文案"}, {"id": "p6-1-p1", "title": "✨ 提示词 5.1｜`GPT-6.3 Astra` 视觉放大镜真机截图终审 + 冷启动套件生成（上传手机微信预览截图）", "isPrompt": true, "prompt_title": "提示词 5.1｜`GPT-6.3 Astra` 视觉放大镜真机截图终审 + 冷启动套件生成（上传手机微信预览截图）", "prompt": "✨ 提示词 5.1｜`GPT-6.3 Astra` 视觉放大镜真机截图终审 + 冷启动套件生成（上传手机微信预览截图）\n\n我已经把文章发到手机微信真机预览了，这是【朋友圈分享小方图卡片截图 + 正文浅色与深色模式截图】。\n请你发挥最高档视觉细节推理能力帮我做群发前最后把关，并生成冷启动弹药：\n1. 【像素级视觉找茬】：放大检查朋友圈 `1:1` 小方图主体有没有被切边？深色模式截图里有没有任何文字对比度过低看不清、或排版间距拥挤的地方？\n2. 【冷启动三件套】：确认视觉过关后，围绕标题《【粘贴标题】》帮我写出：① 公众号后台 60 字反差摘要（不重复标题）；② 朋友圈 3 版真人感转发导语（幕后自嘲版 / 干货划重点版 / 金句共鸣版，每版 ≤ 75 字）；③ 文章发出后我抢沙发置顶的「评论区互动首评」（60 字内，提醒大家点文内翻面 SVG 卡并抛一个零门槛互动问题）。", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com"}, {"id": "p6-1-b1", "title": "在公众号后台填好 60 字钩子摘要、勾选原创与 #合集标签，点 「预览」 发到个人手机微信；"}, {"id": "p6-1-b2", "title": "在手机上分别用浅色模式和夜间深色模式打开文章（顺手截 2 张关键屏 + 朋友圈分享卡片预览图），发给 ChatGPT GPT-6.3 Astra…"}]}, {"id": "p6-2", "title": "5.2 发布后 48 小时：后台导出 Excel 拖入 Python 数据沙盒 科学复盘", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.2 Sol / GPT-6.3 Astra + Python 代码沙盒｜【开关】必开：上传原始 Excel/CSV 文件、Python Code Interpreter 画漏斗对比图；必关：手工口算估算指标｜【参数】Reasoning Effort：High，等效 Temp=0.2（精准归因打开率/完读率/分享率波动并产出下期 Deep Research 指令）｜【省钱替代】常规统计绘图切 GPT-6 Luna + Python 代码沙盒，精准出图且极省配额\n\n文章发出 48 小时（或积攒 5～10 篇）后，从微信公众平台「内容分析」直接导出 Excel / CSV 数据表拖进 ChatGPT 对话框，让 Python 沙盒替你算清增长密码：", "children": [{"id": "p6-2-cfg1", "title": "⚙️ 模型配置｜GPT-6.2 Sol / GPT-6.3 Astra + …（Reasoning Effort：High，等效 Temp=0.2（…）", "action": "模型：GPT-6.2 Sol / GPT-6.3 Astra + Python 代码沙盒\n开关：必开：上传原始 Excel/CSV 文件、Python Code Interpreter 画漏斗对比图；必关：手工口算估算指标\n参数：Reasoning Effort：High，等效 Temp=0.2（精准归因打开率/完读率/分享率波动并产出下期 Deep Research 指令）\n省钱替代：常规统计绘图切 GPT-6 Luna + Python 代码沙盒，精准出图且极省配额"}, {"id": "p6-2-p1", "title": "✨ 提示词 5.2｜Python 沙盒分析公众号后台导出表 + 读者留言孵化下期选题", "isPrompt": true, "prompt_title": "提示词 5.2｜Python 沙盒分析公众号后台导出表 + 读者留言孵化下期选题", "prompt": "✨ 提示词 5.2｜Python 沙盒分析公众号后台导出表 + 读者留言孵化下期选题\n\n我上传了公众号后台导出的近期文章数据表（及本篇发布 48 小时的跳出位置与最高赞的 5 条读者留言：【粘贴读者留言】）。\n请调用 Python 沙盒读取数据并帮我完成复盘：\n1. 【数据可视化归因】：统计对比本篇的「打开率、完读率、分享转发率、在看转化率」相比历史均值的变化，一针见血指出哪一环拉升最明显、哪一屏跳出需要下篇改进；\n2. 【孵化下期连载选题】：从评论区读者追问最集中的痛点出发，帮我设计 2 个下期高胜率选题切口，并直接写出下一篇用于启动 `ChatGPT Deep Research` 的调研指令！", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com"}]}]}, {"id": "phase-7", "title": "阶段 6（附录）：ChatGPT 单会员创作黑话对照表 & 6 大翻车急救包", "color": "#475569", "tag": "附录", "children": [{"id": "p7-1", "title": "1. ChatGPT 内部子产品与核心机制大白话对照表", "tool": "ChatGPT Images 2.6", "url": "https://chatgpt.com", "action": "Astra / Sol（高推理）vs Terra（低推理）脑区分工：GPT-6 已将早年独立推理模型融入统一的 Reasoning Effort 开关：Astra/Sol（高推理）像严谨理科总工，只管调研、搭大纲、写工具、审图；Terra（低推理）像灵动文科作家，专门写有呼吸感的正文。；Projects（项目文件夹）：ChatGPT 里的独立专属书房，把你的旧文章和禁令放进去，里面所有对话都懂你的脾气且绝不和别的聊天串味。；Advanc", "children": [{"id": "p7-1-b1", "title": "Astra / Sol（高推理）vs Terra（低推理）脑区分工：GPT-6 已将早年独立推理模型融入统一的 Reasoning Effort 开关：Astra/Sol（高推理）像严谨理科总工，只管调研、搭大纲、写工具、审图；Terra（低推理）像灵动文科作家，专门写有呼吸感的正文。"}, {"id": "p7-1-b2", "title": "Projects（项目文件夹）：ChatGPT 里的独立专属书房，把你的旧文章和禁令放进去，里面所有对话都懂你的脾气且绝不和别的聊天串味。"}, {"id": "p7-1-b3", "title": "Advanced Voice Mode（GPT-6.3 全双工语音）：像真人编辑一样能实时对话打断、甚至能看懂你拍的笔记画面的语音通话，散步聊 6 分钟就能掏出零公文腔的原生态真话记录。"}, {"id": "p7-1-b4", "title": "Canvas 写作与代码 Preview：写文章时能贴批注便签、鼠标划词局部微创；写完还能直接在右侧点 Preview 运行自建的微信排版器与 SVG 生成器。"}, {"id": "p7-1-b5", "title": "Python 沙盒硅胶检测：让 ChatGPT 跑真实 Python 代码逐行统计“总而言之/值得注意的是/——”和超长黑块段落，用硬指标清零 AI 味。"}]}, {"id": "p7-2", "title": "2. 纯 ChatGPT 会员发公众号 6 大高频翻车 1 分钟急救表", "tool": "ChatGPT Images 2.6", "url": "https://chatgpt.com", "action": "翻车现场现象：真实原因（1 分钟立刻怎么救）；1. 写出来的正文逻辑虽严密，但干巴巴像咨询报告没法读：全程开着高档推理（GPT-6.3 Astra / Sol High Reasoning）直接生成散文正文（立刻把模型切回 GPT-6.1 Terra（Low/Off Reas）；2. 自己电脑上看图好好的，发到微信群读者全看到裂图：直接复制粘贴了 ChatGPT 对话框里的图片外网临时链接（所有 Images 2.6 插图与 GIF 必", "children": [{"id": "p7-2-b1", "title": "翻车现场现象：真实原因（1 分钟立刻怎么救）"}, {"id": "p7-2-b2", "title": "1. 写出来的正文逻辑虽严密，但干巴巴像咨询报告没法读：全程开着高档推理（GPT-6.3 Astra / Sol High Reasoning）直接生成散文正文（立刻把模型切回 GPT-6.1 Terra（Low/Off Reas）"}, {"id": "p7-2-b3", "title": "2. 自己电脑上看图好好的，发到微信群读者全看到裂图：直接复制粘贴了 ChatGPT 对话框里的图片外网临时链接（所有 Images 2.6 插图与 GIF 必须点下载存到电脑本地，）"}, {"id": "p7-2-b4", "title": "3. 封面图上让 AI 画了一行中文长标题，结果有两个字缺胳膊少腿：单次画面塞入过多复杂汉字笔划超出多模态生图稳定区（用 Images 2.6 自带的 Select 涂抹画笔擦掉乱码字保）"}, {"id": "p7-2-b5", "title": "4. 在 Canvas 里点复制贴进公众号后台，颜色和圆角没带过去：点成了 Canvas 代码框的“复制源码”，而不是 Preview 预览界面里的富文本复制按钮（先点 Canvas 右上角 Preview（运行预览），再点击预览网）"}]}]}]};
+
+// ============================================================================
+// Theme & Cross-Page Step Progress Sync (localStorage + ?theme= pass-through)
+// ============================================================================
+const THEME_KEY = "aipdf_v1_theme";
+const PROGRESS_KEY = "aipdf_v1_progress";
+let onlyPending = false;
+
+function normStep(s) {
+  return String(s || "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function getPreferredTheme() {
+  const params = new URLSearchParams(window.location.search);
+  const urlTheme = params.get("theme");
+  if (urlTheme === "dark" || urlTheme === "light") {
+    try { localStorage.setItem(THEME_KEY, urlTheme); } catch (e) {}
+    return urlTheme;
+  }
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch (e) {}
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function applyTheme(mode, reRender = false) {
+  document.documentElement.setAttribute("data-color-mode", mode);
+  try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+  const btn = document.getElementById("btnThemeToggle");
+  if (btn) btn.textContent = mode === "dark" ? "☀️" : "🌙";
+  const backLink = document.getElementById("backPortalLink");
+  if (backLink) backLink.href = `../index.html?theme=${mode}`;
+  if (reRender) render();
+}
+
+function loadAllProgress() {
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+function saveAllProgress(obj) {
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(obj)); } catch (e) {}
+}
+function isStepDone(stepTitle) {
+  const map = loadAllProgress()[GUIDE_KEY] || {};
+  return !!map[normStep(stepTitle)];
+}
+function toggleStepDone(stepTitle) {
+  const all = loadAllProgress();
+  if (!all[GUIDE_KEY]) all[GUIDE_KEY] = {};
+  const k = normStep(stepTitle);
+  if (all[GUIDE_KEY][k]) delete all[GUIDE_KEY][k];
+  else all[GUIDE_KEY][k] = true;
+  saveAllProgress(all);
+  updateProgressPill();
+  render();
+  buildPlaybook();
+  return !!all[GUIDE_KEY][k];
+}
+function getAllTrackableSteps() {
+  const steps = [];
+  (DATA.children || []).forEach(ph => {
+    (ph.children || []).forEach(st => {
+      if (st.title && st.title !== "核心工具矩阵与分工总览") steps.push(st);
+    });
+  });
+  return steps;
+}
+function updateProgressPill() {
+  const steps = getAllTrackableSteps();
+  const doneCnt = steps.filter(s => isStepDone(s.title)).length;
+  const pill = document.getElementById("btnProgressFilter");
+  if (pill) {
+    pill.textContent = onlyPending ? `⏳ 仅看未完成 (${doneCnt}/${steps.length})` : `✅ ${doneCnt}/${steps.length}`;
+    pill.classList.toggle("active", onlyPending);
+  }
+}
+
+applyTheme(getPreferredTheme(), false);
+document.getElementById("btnThemeToggle").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-color-mode") === "dark" ? "dark" : "light";
+  applyTheme(cur === "dark" ? "light" : "dark", true);
+});
+document.getElementById("btnProgressFilter").addEventListener("click", () => {
+  onlyPending = !onlyPending;
+  updateProgressPill();
+  render();
+  showToast(onlyPending ? "已淡化已完成步骤，聚焦待推进节点" : "已恢复显示全部步骤");
+});
 
 // ============================================================================
 // State & Helpers
@@ -450,24 +610,33 @@ function render() {
       drawNode(c);
     });
 
+    const isDark = document.documentElement.getAttribute("data-color-mode") === "dark";
+    const stepDone = node._depth === 2 && isStepDone(node.title);
+    const parentStep = node._depth > 2 ? parentMap.get(node.id) : null;
+    const isDimmed = onlyPending && (stepDone || (parentStep && parentStep._depth === 2 && isStepDone(parentStep.title)));
+
     const g = el("g", {
-      class: `node-group${selectedId === node.id ? " selected" : ""}${matchedIds.has(node.id) ? " matched" : ""}`,
+      class: `node-group${selectedId === node.id ? " selected" : ""}${matchedIds.has(node.id) ? " matched" : ""}${isDimmed ? " dimmed" : ""}`,
       transform: `translate(${node._x}, ${node._y})`
     }, nodesLayer);
 
-    // Style by depth / type
+    // Style by depth / type (light & dark mode aware)
     const d = node._depth;
-    let fill = "#FFFFFF", stroke = node._color, strokeW = 1.6, textFill = "#0F172A", rx = 10;
+    let fill = isDark ? "#1E293B" : "#FFFFFF", stroke = node._color, strokeW = 1.6, textFill = isDark ? "#F1F5F9" : "#0F172A", rx = 10;
     if (d === 0) {
-      fill = "#1E293B"; stroke = "#0F172A"; strokeW = 2; textFill = "#FFFFFF"; rx = 14;
+      fill = isDark ? "#0F172A" : "#1E293B"; stroke = isDark ? "#38BDF8" : "#0F172A"; strokeW = 2; textFill = "#FFFFFF"; rx = 14;
     } else if (d === 1) {
       fill = node._color; stroke = node._color; strokeW = 1.5; textFill = "#FFFFFF"; rx = 11;
     } else if (node.isPrompt) {
-      fill = "#FFFBEB"; stroke = "#F59E0B"; strokeW = 1.8; textFill = "#92400E"; rx = 9;
+      fill = isDark ? "#2C2210" : "#FFFBEB"; stroke = "#F59E0B"; strokeW = 1.8; textFill = isDark ? "#FDE68A" : "#92400E"; rx = 9;
     } else if (d === 2) {
-      fill = "#FFFFFF"; stroke = node._color; strokeW = 1.6; textFill = "#0F172A"; rx = 10;
+      fill = stepDone ? (isDark ? "#0B2922" : "#F0FDF4") : (isDark ? "#172033" : "#FFFFFF");
+      stroke = stepDone ? "#10B981" : node._color;
+      strokeW = stepDone ? 2 : 1.6;
+      textFill = isDark ? "#F1F5F9" : "#0F172A";
+      rx = 10;
     } else {
-      fill = "#F8FAFC"; stroke = "#CBD5E1"; strokeW = 1.3; textFill = "#334155"; rx = 8;
+      fill = isDark ? "#111827" : "#F8FAFC"; stroke = isDark ? "#334155" : "#CBD5E1"; strokeW = 1.3; textFill = isDark ? "#CBD5E1" : "#334155"; rx = 8;
     }
 
     el("rect", {
@@ -480,8 +649,14 @@ function render() {
     if (d === 2) {
       el("rect", {
         x: 0, y: 0, width: 5, height: node._h, rx: 3,
-        fill: node._color
+        fill: stepDone ? "#10B981" : node._color
       }, g);
+      if (stepDone) {
+        const badge = el("g", { transform: `translate(${node._w - 13}, 12)` }, g);
+        el("circle", { r: 8, fill: "#10B981" }, badge);
+        const bt = el("text", { fill: "#FFFFFF", "font-size": 10, "font-weight": "800", "text-anchor": "middle", "dominant-baseline": "central" }, badge);
+        bt.textContent = "✓";
+      }
     }
 
     const padX = d === 0 ? 20 : 14;
@@ -587,6 +762,24 @@ function selectNode(node) {
   document.getElementById("drawerTitle").textContent = node.title;
   const body = document.getElementById("drawerBody");
   body.innerHTML = "";
+
+  // Step completion toggle button (for depth-2 step or its direct child)
+  let stepNodeForCheck = node._depth === 2 ? node : (parentMap.get(node.id) && parentMap.get(node.id)._depth === 2 ? parentMap.get(node.id) : null);
+  if (stepNodeForCheck && stepNodeForCheck.title !== "核心工具矩阵与分工总览") {
+    const doneBtn = document.createElement("button");
+    const refreshDoneBtn = () => {
+      const done = isStepDone(stepNodeForCheck.title);
+      doneBtn.className = "step-done-btn" + (done ? " is-done" : "");
+      doneBtn.textContent = done ? "✅ 本步已完成（点击取消打卡）" : "○ 标记本步已完成（同步至指南中心）";
+    };
+    refreshDoneBtn();
+    doneBtn.addEventListener("click", () => {
+      const nowDone = toggleStepDone(stepNodeForCheck.title);
+      refreshDoneBtn();
+      showToast(nowDone ? "✅ 已打卡完成本步！" : "已取消本步完成状态");
+    });
+    body.appendChild(doneBtn);
+  }
 
   // Tool & URL pill
   const tool = node.tool || (parentMap.get(node.id) && parentMap.get(node.id).tool);
@@ -735,14 +928,26 @@ function buildPlaybook() {
     (phase.children || []).forEach(step => {
       const item = document.createElement("div");
       item.className = "pb-item";
-      const toolHtml = step.tool ? `<span class="pill" style="background:#F1F5F9;color:#334155">🛠 ${escapeHtml(step.tool)}</span>` : "";
+      const trackable = step.title && step.title !== "核心工具矩阵与分工总览";
+      const done = trackable && isStepDone(step.title);
+      const toolHtml = step.tool ? `<span class="pill">🛠 ${escapeHtml(step.tool)}</span>` : "";
       item.innerHTML = `
         <div class="pb-step-head">
-          <div class="pb-step-title">${escapeHtml(step.title)}</div>
+          <div class="pb-step-title-wrap">
+            ${trackable ? `<button class="pb-check${done ? " is-done" : ""}" title="标记本步完成">✓</button>` : ""}
+            <div class="pb-step-title">${escapeHtml(step.title)}</div>
+          </div>
           ${toolHtml}
         </div>
-        ${step.action ? `<div style="font-size:13px;color:#475569;line-height:1.65;margin-bottom:10px">${escapeHtml(step.action)}</div>` : ""}
+        ${step.action ? `<div style="font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:10px;white-space:pre-wrap">${escapeHtml(step.action)}</div>` : ""}
       `;
+      const chk = item.querySelector(".pb-check");
+      if (chk) {
+        chk.addEventListener("click", () => {
+          const nowDone = toggleStepDone(step.title);
+          showToast(nowDone ? "✅ 已打卡完成本步！" : "已取消本步完成状态");
+        });
+      }
       const pChildren = (step.children || []).filter(c => c.prompt);
       pChildren.forEach(pc => {
         const pCard = document.createElement("div");
@@ -807,7 +1012,20 @@ document.getElementById("btnCopyMD").onclick = () => {
   copyText(toMarkdown(DATA), "完整 Markdown 大纲（含全部提示词）已复制，可直接导入 XMind / 幕布！");
 };
 
+// Keyboard shortcuts
+document.addEventListener("keydown", e => {
+  if ((e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) && document.activeElement.tagName !== "INPUT") {
+    e.preventDefault();
+    document.getElementById("searchInput").focus();
+  } else if (e.key === "Escape") {
+    document.getElementById("drawer").classList.remove("open");
+    selectedId = null;
+    render();
+  }
+});
+
 // Initial render
+updateProgressPill();
 render();
 setTimeout(fitToScreen, 40);
 window.addEventListener("resize", () => setTimeout(fitToScreen, 60));

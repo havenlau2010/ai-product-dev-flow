@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <map version="1.0.1">
-  <node TEXT="AI 产品开发全场景真实案例与翻车实录库（纯零基础必看）">
+  <node TEXT="AI 产品开发全场景真实案例与翻车实录库（纯零基础必看 · 2026-12 版）">
     <node TEXT="案例 1：端到端 15 轮真实对话与翻车急救实录（《冰箱小助手》从 0 到上线）" COLOR="#7C3AED">
       <node TEXT="第 1～3 轮：立项与生成初版原型（遭遇第 1 次翻车：代码截断 + 文件扩展名坑）">
         <node TEXT="操作说明：第 1 轮（用户）：按手册发了 PRD，要求生成单文件 index.html。；翻车现场 ①（AI 输出截断）：AI 写到第 420 行 &lt;script&gt; 里的 renderList() 突然停住，末尾没有 &lt;/html&gt;。…；翻车现场 ②（Windows 扩展名坑）：新手把代码粘进记事本改名 index.html，双击结果又弹出记事本（实际叫 index.html.t…"/>
@@ -29,8 +29,8 @@
         <node TEXT="第 10 轮（修时区 Bug）：直接把现象告诉 AI：半夜打开时用 new Date('2026-12-20') 算剩余天数比北京时间差了 1 …"/>
       </node>
       <node TEXT="第 12～15 轮：上线微信真机测试（遭遇第 4 次翻车：微信拦截导出 + 裸链接没人点）">
-        <node TEXT="操作说明：第 12 轮：拖进 EdgeOne Pages 拿到公网链接，关 Wi-Fi 用微信打开——点「导出 JSON 文件」果然没反应，验证「一键复制…；第 13～15 轮：发裸链接到微信群只收获 2 个点赞，立刻让 AI 在网页里加一个「生成分享二维码海报」按钮，把带痛点截图+二维码的图私发给 …"/>
-        <node TEXT="第 12 轮：拖进 EdgeOne Pages 拿到公网链接，关 Wi-Fi 用微信打开——点「导出 JSON 文件」果然没反应，验证「一键复制…"/>
+        <node TEXT="操作说明：第 12 轮：拖进腾讯云 EdgeOne Pages 拿到公网链接，关 Wi-Fi 用微信打开——点「导出 JSON 文件」果然没反应，验证「一…；第 13～15 轮：发裸链接到微信群只收获 2 个点赞，立刻让 AI 在网页里加一个「生成分享二维码海报」按钮，把带痛点截图+二维码的图私发给 …"/>
+        <node TEXT="第 12 轮：拖进腾讯云 EdgeOne Pages 拿到公网链接，关 Wi-Fi 用微信打开——点「导出 JSON 文件」果然没反应，验证「一…"/>
         <node TEXT="第 13～15 轮：发裸链接到微信群只收获 2 个点赞，立刻让 AI 在网页里加一个「生成分享二维码海报」按钮，把带痛点截图+二维码的图私发给 …"/>
       </node>
     </node>
@@ -45,8 +45,8 @@
       </node>
       <node TEXT="2. 止损收缩决策过程（把大空想削成 10 秒单人微痛点）">
         <node TEXT="操作说明：用下面这条止损收缩提示词，把“养狗热爱”重新聚焦成一个 单人、免登录、10 秒见效 的极简工具："/>
-        <node TEXT="✨ 提示词 C2.1｜踩雷大点子「止损收缩」救活指令（发给任意旗舰 AI）">
-          <node TEXT="✨ 提示词 C2.1｜踩雷大点子「止损收缩」救活指令（发给任意旗舰 AI）&#10;&#10;我原本想做一个【宠物晒图社区 + 二手交易 + 爬小红书避雷贴 + 卖狗粮】的网站，但发现踩中了社区冷启动、支付资质和爬虫红线。&#10;请保留我「养狗人群」的熟悉领域，帮我把大点子砍掉 90%，重构成 3 个「纯前端单机可用、无需注册登录、养狗人每月都会真实焦虑一次、7 天能做完」的微工具切口！"/>
+        <node TEXT="✨ 提示词 C2.1｜踩雷大点子「止损收缩」救活指令（发给 GPT-6.3 Astra / Gemini 4 Carbon / 混元 Hy4 / 豆包 2.1 Pro）">
+          <node TEXT="✨ 提示词 C2.1｜踩雷大点子「止损收缩」救活指令（发给 GPT-6.3 Astra / Gemini 4 Carbon / 混元 Hy4 / 豆包 2.1 Pro）&#10;&#10;我原本想做一个【宠物晒图社区 + 二手交易 + 爬小红书避雷贴 + 卖狗粮】的网站，但发现踩中了社区冷启动、支付资质和爬虫红线。&#10;请保留我「养狗人群」的熟悉领域，帮我把大点子砍掉 90%，重构成 3 个「纯前端单机可用、无需注册登录、养狗人每月都会真实焦虑一次、7 天能做完」的微工具切口！"/>
         </node>
       </node>
       <node TEXT="3. 止损后的成功新立项：《汪汪驱虫与疫苗防忘日历》">
@@ -64,7 +64,7 @@
         <node TEXT="2 倍/3 倍高清像素渲染（devicePixelRatio）：绘制在隐藏 &lt;canvas&gt; 上时宽高放大 2x~3x（例如导出 1080×14…"/>
         <node TEXT="微信长按存图兜底（极其关键！）：微信内置浏览器会拦截 &lt;a download&gt; 自动下载图片！正确做法是把 &lt;canvas&gt; 转成 toData…"/>
       </node>
-      <node TEXT="2. 直接可用的生成指令（发给 CodeBuddy / Canvas / AI Studio）">
+      <node TEXT="2. 直接可用的生成指令（发给 CodeBuddy (Craft 模式) / TRAE IDE / ChatGPT Canvas / Google AI Studio (Build)）">
         <node TEXT="✨ 提示词 C3.1｜构建零依赖《读书金句高清卡片生成器》（含微信长按存图完美适配）">
           <node TEXT="✨ 提示词 C3.1｜构建零依赖《读书金句高清卡片生成器》（含微信长按存图完美适配）&#10;&#10;请生成一个单个纯 `index.html` 文件（零外部 CDN、零 `html2canvas` 外链依赖，100% 用浏览器原生 HTML5 Canvas 2D API 绘制高清图），实现《读书金句海报卡片生成器》：&#10;1. 【左侧/上方编辑区】：金句多行输入框（预置 1 条温暖示范金句）、出处/作者输入框、4 套高审美杂志配色切换胶囊（暖米纸张 / 深松石绿 / 焦糖落日 / 极简纯白）、画幅切换（3:4 小红书竖图 / 1:1 朋友圈方图）。&#10;2. 【实时预览 + 2x 高清原生 Canvas 绘制】：使用原生 `&lt;canvas&gt;` 按 `1080×1440`（3:4）或 `1080×1080`（1:1）高清分辨率渲染中文自动换行排版、大号引号装饰、底部分割线与日期水印，字体使用系统原生优雅宋体/无衬线栈，绝不拉取海外字体防止跨域污染。&#10;3. 【微信内置浏览器存图完美兜底】：点击主按钮「✨ 生成高清分享图」后，将 Canvas 转为 `img`（`toDataURL('image/png')`）在居中弹窗中展示——顶部醒目提示「手机微信请直接长按图片保存到相册」，下方同时提供「电脑端一键下载 PNG」按钮。&#10;4. 移动端 `375px` 竖屏单手友好，所有输入框字号 ≥ `16px`。"/>
         </node>
@@ -77,23 +77,26 @@
         <node TEXT="V1.0 只做 3 件事：① 极简登录（邮箱/匿名+6位账本口令加入同一账本）；② 新增/删除一笔共同开销（金额、名称、谁付的钱、均摊）；③ 两…"/>
         <node TEXT="V1.0 坚决不做：不做扫码识别小票、不做多币种汇率、不做在线转账支付。"/>
       </node>
-      <node TEXT="2. 云数据库 2 张极简表结构（Firestore / CloudBase 通用）">
-        <node TEXT="操作说明：直接把下面两张表结构贴给 AI，防止 AI 过度设计出十几张复杂表："/>
+      <node TEXT="2. 云数据库 2 张极简表结构（Firebase Firestore / 腾讯 CloudBase 通用）">
+        <node TEXT="操作说明：直接把下面两张表结构连同下面的工程提示词发给 Google Antigravity（或 CodeBuddy (Craft 模式)），防止 AI 过度设计出十几张复杂表："/>
+        <node TEXT="✨ 提示词 C4.1｜用 Google Antigravity + Firebase（Auth &amp; Firestore）一键搭建共享记账本全栈骨架">
+          <node TEXT="✨ 提示词 C4.1｜用 Google Antigravity + Firebase（Auth &amp; Firestore）一键搭建共享记账本全栈骨架&#10;&#10;请使用 Vite + React + Firebase Web SDK v11（Firebase Auth + Cloud Firestore），严格按照上面 `ledgers` 与 `expenses` 两张极简集合结构搭建《情侣/室友极简共享记账本》：&#10;1. Firebase 配置全部通过 `.env`（`VITE_FIREBASE_*`）注入并写入 `.gitignore`，绝不硬编码隐私凭据；&#10;2. 支持匿名/邮箱极简登录，登录后可「创建新账本（生成 6 位邀请码）」或「输入邀请码加入同一账本」；&#10;3. 使用 Firestore `onSnapshot` 实时监听当前账本流水，自动计算「本月总支出」与「谁欠谁多少钱」，支持新增与删除流水；&#10;4. 同步在项目根目录生成下方生产级 `firestore.rules` 文件，完成后在本地跑通构建并告诉我下一步去 Firebase 控制台配置授权域名与发布规则的准确步骤。"/>
+        </node>
         <node TEXT="集合/表名：字段名（类型与示例）"/>
         <node TEXT='ledgers（账本表）：id / name / inviteCode / memberUids / createdAt（inviteCode: "839201"，memberUids: [）'/>
         <node TEXT='expenses（流水表）：id / ledgerId / title / amount / paidByUid / paidByName / date / createdAt（title: "山姆买菜"，amount: 186.5，date: ）'/>
       </node>
       <node TEXT="3. 上线前必须锁死的云端安全规则（严禁留在“所有人可读写”测试模式！）">
-        <node TEXT="操作说明：如果是 Firebase (Firestore Security Rules)，在控制台 Firestore Database → Rules 中必须配置为“仅账本成员可读写”： (提示：若使用 腾讯云开发 CloudBase，可在控制台「数据库 → 权限设置」改为自定义安全规则，或统一通过 CloudBase 云函数校验 openid 后再操作数据库，禁止前端裸写全开放权限！)"/>
+        <node TEXT="操作说明：Google 路线（Google Antigravity + Firebase）：在项目根目录维护 firestore.rules（并部署到 Firebase 控制台 Firestore Database → Rules），严格锁定为“仅账本成员可读写”： (提示：若走 腾讯路线，直接在 CodeBuddy (Craft 模式) / WorkBuddy 中调用 CloudBase 连接器，在控制台「数据库 → 权限设置」改为自定义安全规"/>
         <node TEXT="✨ 3. 上线前必须锁死的云端安全规则（严禁留在“所有人可读写”测试模式！） · 可复制模板">
           <node TEXT="rules_version = '2';&#10;service cloud.firestore {&#10;  match /databases/{database}/documents {&#10;    // 只有已登录且 UID 在账本成员列表中的人，才能读取或修改该账本&#10;    match /ledgers/{ledgerId} {&#10;      allow create: if request.auth != null&#10;                    &amp;&amp; request.auth.uid in request.resource.data.memberUids;&#10;      allow read, update: if request.auth != null&#10;                          &amp;&amp; request.auth.uid in resource.data.memberUids;&#10;      allow delete: if false; // V1.0 禁止直接删库防误操作&#10;    }&#10;    // 只有所属账本的成员，才能增删查该账本下的记账流水&#10;    match /expenses/{expenseId} {&#10;      allow read, delete: if request.auth != null&#10;        &amp;&amp; request.auth.uid in get(/databases/$(database)/documents/ledgers/$(resource.data.ledgerId)).data.memberUids;&#10;      allow create: if request.auth != null&#10;        &amp;&amp; request.resource.data.amount is number&#10;        &amp;&amp; request.resource.data.amount &gt; 0&#10;        &amp;&amp; request.resource.data.amount &lt;= 100000&#10;        &amp;&amp; request.auth.uid in get(/databases/$(database)/documents/ledgers/$(request.resource.data.ledgerId)).data.memberUids;&#10;    }&#10;  }&#10;}"/>
         </node>
       </node>
       <node TEXT="4. 路线 B 上线前 90% 新手会漏掉的 3 步配置">
-        <node TEXT="操作说明：添加授权域名（Authorized Domains）：；Firebase：进入 Authentication → Settings → Authorized domains → 点击 Add doma…；CloudBase：进入控制台「环境 → 安全配置 → Web 安全域名」，把你的 EdgeOne Pages 公网域名填进白名单，否则线上前端…"/>
+        <node TEXT="操作说明：添加授权域名（Authorized Domains）：；Firebase（配 Cloudflare Pages / Firebase Hosting）：进入 Firebase Console → Au…；腾讯 CloudBase（配 EdgeOne Pages）：进入控制台「环境 → 安全配置 → Web 安全域名」，把你的 EdgeOne Pa…"/>
         <node TEXT="添加授权域名（Authorized Domains）："/>
-        <node TEXT="Firebase：进入 Authentication → Settings → Authorized domains → 点击 Add doma…"/>
-        <node TEXT="CloudBase：进入控制台「环境 → 安全配置 → Web 安全域名」，把你的 EdgeOne Pages 公网域名填进白名单，否则线上前端…"/>
+        <node TEXT="Firebase（配 Cloudflare Pages / Firebase Hosting）：进入 Firebase Console → Au…"/>
+        <node TEXT="腾讯 CloudBase（配 EdgeOne Pages）：进入控制台「环境 → 安全配置 → Web 安全域名」，把你的 EdgeOne Pa…"/>
         <node TEXT="开启登录方式：在 Firebase Authentication（或 CloudBase 登录授权）里手动点开「邮箱密码登录」或「匿名登录/微信…"/>
         <node TEXT="双机真实同步验收清单："/>
       </node>
@@ -107,7 +110,7 @@
         <node TEXT="迭代轮次：Prompt 写法特点（真实 AI 输出效果（问题诊断））"/>
         <node TEXT="第 1 版（新手直觉版）：你是一个资深 HR，请帮用户诊断下面这段简历经历并给出优化后的版本。（❌ 翻车（假大空 + 乱编数据）：“您的经历不够突出，建议量化。优化）"/>
         <node TEXT="第 2 版（加结构与禁造假）：强制要求输出 JSON，加入规则：严禁编造任何数字，缺失数据必须用【待补真实数据】占位，硬伤限 3 条。（🟡 勉强可用，但不够扎心：JSON 格式能解析了，但偶尔外面套着 `）"/>
-        <node TEXT="第 3 版（生产级终版）：① 顶部加防注入与乱码拦截护栏；② 给 1 组正反 Few-shot 示例锁定毒舌直白口吻；③ 要求每个硬伤必须直接引用原文里的废话词；④ 后端代码剥离 markdown 代码块并配重试兜底。（✅ 惊艳可直接抄：&lt;br&gt;• 硬伤引用原文：“原文写‘工作认真负责’）"/>
+        <node TEXT="第 3 版（生产级终版）：① 顶部加防注入与乱码拦截护栏；② 给 1 组正反 Few-shot 示例锁定毒舌直白口吻；③ 要求每个硬伤必须直接引用原文里的废话词；④ 后端代码剥离 markdown 代码块并配重试兜底。（✅ 惊艳可直接抄： / • 硬伤引用原文：“原文写‘工作认真负责’属）"/>
       </node>
       <node TEXT="可直接复用的「AI 产品上线前 10 条边界测试集模板」">
         <node TEXT="✨ 提示词 C5.1｜让 AI 帮你的产品生成「10 条刁钻压力测试集」用来检验 System Prompt">
@@ -117,9 +120,9 @@
     </node>
     <node TEXT="案例 6：上线后 4 大真实救火实录（超时 504、微信拦截、冷启动没人理、发版白屏回滚）" COLOR="#EA580C">
       <node TEXT="实录 A：本地好好的，上线点「开始诊断」3 秒后必报 504 / 网络错误">
-        <node TEXT="操作说明：真实日志：在 CloudBase 控制台 → 云函数 → 日志查询，看到一行红字：Task timed out after 3.00 secon…；病根：新建的 CloudBase 云函数默认超时只有 3 秒，而火山方舟大模型完整思考+输出需要 6~15 秒，云函数刚等到第 3 秒就被强行掐…；10 秒救法：CloudBase 控制台 → 云函数 → diagnoseResume → 函数配置 → 编辑 → 把 超时时间从 3 秒改成 "/>
-        <node TEXT="真实日志：在 CloudBase 控制台 → 云函数 → 日志查询，看到一行红字：Task timed out after 3.00 secon…"/>
-        <node TEXT="病根：新建的 CloudBase 云函数默认超时只有 3 秒，而火山方舟大模型完整思考+输出需要 6~15 秒，云函数刚等到第 3 秒就被强行掐…"/>
+        <node TEXT="操作说明：真实日志：在 CloudBase 控制台（或通过 CodeBuddy / WorkBuddy 的 CloudBase 连接器 日志查询），看到一…；病根：新建的 CloudBase 云函数默认超时只有 3 秒，而火山方舟 Pro 大模型（如 豆包大模型 2.1 Pro 或深度推理档）完整思考…；10 秒救法：CloudBase 控制台 → 云函数 → diagnoseResume → 函数配置 → 编辑 → 把 超时时间从 3 秒改成 "/>
+        <node TEXT="真实日志：在 CloudBase 控制台（或通过 CodeBuddy / WorkBuddy 的 CloudBase 连接器 日志查询），看到一…"/>
+        <node TEXT="病根：新建的 CloudBase 云函数默认超时只有 3 秒，而火山方舟 Pro 大模型（如 豆包大模型 2.1 Pro 或深度推理档）完整思考…"/>
         <node TEXT="10 秒救法：CloudBase 控制台 → 云函数 → diagnoseResume → 函数配置 → 编辑 → 把 超时时间从 3 秒改成 …"/>
       </node>
       <node TEXT="实录 B：公网链接发进 200 人微信群，2 小时只有 3 个赞、0 条反馈，还弹出“非官方网页”拦截">
@@ -135,14 +138,14 @@
         <node TEXT="翻车现象：V1.1 新增了“食材分类标签”字段 item.tags，结果代码直接写 item.tags.join(',')。老朋友浏览器 Loc…"/>
         <node TEXT="正确止血顺序（先回滚再修！）："/>
         <node TEXT="30 秒线上止血：立刻登录 Cloudflare Pages → Deployments（或 EdgeOne Pages → 部署历史），找到上…"/>
-        <node TEXT="2. 本地优雅修复：给所有读老数据的字段加兜底 `(item.tags（[]).join(',')，在浏览器 F12 → Applicati）"/>
+        <node TEXT="2. 本地优雅修复：给所有读老数据的字段加兜底 `(item.tags（[]).join(',')（用 TRAE / CodeBuddy /）"/>
       </node>
       <node TEXT="实录 D：项目做了 2 周确认是伪需求，体面止损与防扣费善后">
-        <node TEXT="操作说明：场景：一位新手做了个《每天随机抽一道晚餐菜》，自己用了 3 天就不想打开，发给 15 个朋友 1 周后留存为 0。；体面收尾动作（5 分钟）：；把这套高颜值的暖米白单文件卡片 UI 和二维码生成模块复制存进 my-templates/ 当作下一个产品的脚手架；"/>
+        <node TEXT="操作说明：场景：一位新手做了个《每天随机抽一道晚餐菜》，自己用了 3 天就不想打开，发给 15 个朋友 1 周后留存为 0。；体面收尾动作（5 分钟）：；把这套高颜值的暖米白单文件卡片 UI、DESIGN.md 和二维码生成模块复制存进 my-templates/ 当作下一个产品的脚手架；"/>
         <node TEXT="场景：一位新手做了个《每天随机抽一道晚餐菜》，自己用了 3 天就不想打开，发给 15 个朋友 1 周后留存为 0。"/>
         <node TEXT="体面收尾动作（5 分钟）："/>
-        <node TEXT="把这套高颜值的暖米白单文件卡片 UI 和二维码生成模块复制存进 my-templates/ 当作下一个产品的脚手架；"/>
-        <node TEXT="删掉火山方舟上这个项目专用的 API Key，并在腾讯云控制台把测试用的云函数删除释放；"/>
+        <node TEXT="把这套高颜值的暖米白单文件卡片 UI、DESIGN.md 和二维码生成模块复制存进 my-templates/ 当作下一个产品的脚手架；"/>
+        <node TEXT="删掉火山方舟上这个项目专用的 API Key，并在腾讯云 CloudBase / Firebase 控制台把测试用的云函数或实验资源删除释放；"/>
         <node TEXT="记下复盘结论：“决定吃什么不是缺随机抽签，而是缺‘家里冰箱现有食材能做什么菜’”——立刻带着这份真实洞察，用 3 天做出下一个爆款微工具！"/>
       </node>
     </node>

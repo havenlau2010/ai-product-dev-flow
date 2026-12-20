@@ -3,18 +3,54 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ChatGPT × Gemini 双皇组合 · 微信公众号 AI 图文终极执行脑图</title>
+<title>ChatGPT × Gemini 双皇组合 · 微信公众号 AI 图文终极执行脑图（2026 版）</title>
 <style>
   :root {
     --bg: #F8FAFC;
     --surface: #FFFFFF;
+    --surface-2: #F1F5F9;
+    --topbar-bg: rgba(255,255,255,0.95);
+    --grid-dot: #CBD5E1;
     --border: #E2E8F0;
     --text: #0F172A;
+    --text-2: #334155;
     --muted: #64748B;
     --primary: #4F46E5;
     --prompt-bg: #FFFBEB;
-    --prompt-border: #F59E0B;
+    --prompt-head-bg: #FEF3C7;
+    --prompt-head-text: #92400E;
+    --prompt-border: #FCD34D;
+    --placeholder-bg: #FDE68A;
+    --placeholder-text: #92400E;
+    --pill-bg: #EFF6FF;
+    --pill-text: #1D4ED8;
+    --done-bg: #ECFDF5;
+    --done-text: #059669;
+    --done-bd: #6EE7B7;
     --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+  [data-color-mode="dark"] {
+    --bg: #0B1120;
+    --surface: #111827;
+    --surface-2: #1E293B;
+    --topbar-bg: rgba(17, 24, 39, 0.94);
+    --grid-dot: #334155;
+    --border: #263244;
+    --text: #F1F5F9;
+    --text-2: #CBD5E1;
+    --muted: #94A3B8;
+    --prompt-bg: #231C0F;
+    --prompt-head-bg: #362812;
+    --prompt-head-text: #FDE68A;
+    --prompt-border: #854D0E;
+    --placeholder-bg: #713F12;
+    --placeholder-text: #FEF08A;
+    --pill-bg: #1E293B;
+    --pill-text: #93C5FD;
+    --done-bg: #064E3B;
+    --done-text: #6EE7B7;
+    --done-bd: #059669;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -26,7 +62,7 @@
   /* Top Toolbar */
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; height: 58px;
-    background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);
+    background: var(--topbar-bg); backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 18px; z-index: 50; gap: 12px;
@@ -45,31 +81,33 @@
     position: relative; display: flex; align-items: center;
   }
   .search-box input {
-    width: 170px; height: 32px; padding: 0 10px 0 28px;
+    width: 165px; height: 32px; padding: 0 10px 0 28px;
     border: 1px solid var(--border); border-radius: 8px;
-    font-size: 12.5px; outline: none; background: #F1F5F9; transition: all .15s;
+    font-size: 12.5px; outline: none; background: var(--surface-2); color: var(--text); transition: all .15s;
   }
-  .search-box input:focus { background: #fff; border-color: var(--primary); width: 210px; }
+  .search-box input:focus { background: var(--surface); border-color: var(--primary); width: 205px; }
   .search-icon { position: absolute; left: 9px; font-size: 12px; color: var(--muted); pointer-events: none; }
 
   .btn {
     height: 32px; padding: 0 10px; border-radius: 8px;
-    border: 1px solid var(--border); background: #fff; color: var(--text);
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
     font-size: 12.5px; font-weight: 500; cursor: pointer; text-decoration: none;
     display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
-    transition: all .15s;
+    transition: all .15s; font-family: inherit;
   }
-  .btn:hover { background: #F1F5F9; border-color: #CBD5E1; }
+  .btn:hover { background: var(--surface-2); border-color: var(--muted); }
   .btn.active { background: #EEF2FF; color: var(--primary); border-color: #A5B4FC; }
+  [data-color-mode="dark"] .btn.active { background: rgba(59, 130, 246, 0.18); color: #93C5FD; border-color: #3B82F6; }
   .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
   .btn.primary:hover { background: #4338CA; }
+  .btn.done-pill { background: var(--done-bg); color: var(--done-text); border-color: var(--done-bd); font-weight: 700; }
   .divider { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
 
   /* Mindmap Viewport */
   #viewport {
     position: fixed; top: 58px; left: 0; right: 0; bottom: 0;
     overflow: hidden; cursor: grab;
-    background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
     background-size: 24px 24px;
   }
   #viewport.dragging { cursor: grabbing; }
@@ -77,7 +115,8 @@
 
   /* SVG Node Styles */
   .link { fill: none; stroke-width: 2.2; stroke-linecap: round; opacity: 0.78; transition: opacity .2s; }
-  .node-group { cursor: pointer; }
+  .node-group { cursor: pointer; transition: opacity .2s; }
+  .node-group.dimmed { opacity: 0.34; }
   .node-rect {
     transition: filter .15s, stroke-width .15s;
   }
@@ -92,7 +131,7 @@
     stroke: #EF4444 !important; stroke-width: 2.8 !important;
   }
   .toggle-circle {
-    fill: #fff; stroke-width: 1.8; cursor: pointer;
+    fill: var(--surface); stroke-width: 1.8; cursor: pointer;
     transition: transform .15s;
   }
   .toggle-text {
@@ -103,7 +142,7 @@
   /* Bottom Zoom Pill */
   .zoom-pill {
     position: fixed; left: 18px; bottom: 18px; z-index: 40;
-    background: rgba(255,255,255,0.95); border: 1px solid var(--border);
+    background: var(--topbar-bg); border: 1px solid var(--border);
     border-radius: 10px; box-shadow: var(--shadow);
     display: flex; align-items: center; padding: 4px; gap: 2px;
   }
@@ -111,12 +150,12 @@
     width: 30px; height: 28px; border: none; background: transparent;
     border-radius: 6px; cursor: pointer; font-size: 14px; color: var(--text);
   }
-  .zoom-pill button:hover { background: #F1F5F9; }
+  .zoom-pill button:hover { background: var(--surface-2); }
   .zoom-val { font-size: 12px; color: var(--muted); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
 
   .hint-bar {
     position: fixed; left: 165px; bottom: 22px; z-index: 30;
-    font-size: 12px; color: var(--muted); background: rgba(255,255,255,0.85);
+    font-size: 12px; color: var(--muted); background: var(--topbar-bg);
     padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
   }
 
@@ -124,7 +163,7 @@
   .drawer {
     position: fixed; top: 58px; right: 0; bottom: 0; width: 420px; max-width: 92vw;
     background: var(--surface); border-left: 1px solid var(--border);
-    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.08);
+    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.14);
     transform: translateX(100%); transition: transform .22s cubic-bezier(.2,.8,.2,1);
     z-index: 45; display: flex; flex-direction: column;
   }
@@ -137,49 +176,61 @@
   .drawer-title { font-size: 16px; font-weight: 700; line-height: 1.4; }
   .drawer-close {
     width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
-    background: #fff; cursor: pointer; font-size: 16px; color: var(--muted); flex-shrink: 0;
+    background: var(--surface-2); cursor: pointer; font-size: 16px; color: var(--muted); flex-shrink: 0;
   }
-  .drawer-close:hover { background: #F1F5F9; color: var(--text); }
+  .drawer-close:hover { background: var(--border); color: var(--text); }
   .drawer-body { padding: 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+
+  .step-done-btn {
+    width: 100%; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+    border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text);
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all .15s; font-family: inherit;
+  }
+  .step-done-btn:hover { border-color: var(--done-text); }
+  .step-done-btn.is-done {
+    background: var(--done-bg); border-color: var(--done-bd); color: var(--done-text);
+  }
 
   .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .pill {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    background: #EFF6FF; color: #1D4ED8; text-decoration: none;
+    background: var(--pill-bg); color: var(--pill-text); text-decoration: none;
   }
-  .pill.link-pill:hover { background: #DBEAFE; }
+  .pill.link-pill:hover { filter: brightness(0.95); }
 
   .section-label {
     font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase;
     letter-spacing: 0.4px; margin-bottom: 6px;
   }
   .action-box {
-    background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px 14px; font-size: 13.5px; line-height: 1.65; color: #334155;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 13.5px; line-height: 1.65; color: var(--text-2);
+    white-space: pre-wrap;
   }
   .prompt-card {
-    background: var(--prompt-bg); border: 1.5px solid #FCD34D; border-radius: 12px;
+    background: var(--prompt-bg); border: 1.5px solid var(--prompt-border); border-radius: 12px;
     overflow: hidden;
   }
   .prompt-card-head {
-    background: #FEF3C7; padding: 9px 14px;
+    background: var(--prompt-head-bg); padding: 9px 14px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    border-bottom: 1px solid #FDE68A;
+    border-bottom: 1px solid var(--prompt-border);
   }
-  .prompt-card-head span { font-size: 13px; font-weight: 700; color: #92400E; }
+  .prompt-card-head span { font-size: 13px; font-weight: 700; color: var(--prompt-head-text); }
   .copy-btn {
     background: #D97706; color: #fff; border: none; border-radius: 7px;
     padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
-    transition: background .15s;
+    transition: background .15s; flex-shrink: 0;
   }
   .copy-btn:hover { background: #B45309; }
   .prompt-pre {
-    padding: 14px; font-size: 13px; line-height: 1.72; color: #1E293B;
+    padding: 14px; font-size: 13px; line-height: 1.72; color: var(--text);
     white-space: pre-wrap; word-break: break-word; font-family: inherit;
   }
   .placeholder {
-    background: #FDE68A; color: #92400E; padding: 1px 4px; border-radius: 4px; font-weight: 600;
+    background: var(--placeholder-bg); color: var(--placeholder-text); padding: 1px 4px; border-radius: 4px; font-weight: 600;
   }
 
   /* All Prompts Playbook View */
@@ -191,13 +242,23 @@
   #playbook-view.show { display: block; }
   .playbook-inner { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
   .pb-phase {
-    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
     padding: 20px 22px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
   }
   .pb-phase-title {
     font-size: 17px; font-weight: 800; margin-bottom: 14px;
     display: flex; align-items: center; gap: 10px;
   }
+  .pb-check {
+    width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--border);
+    background: var(--surface-2); color: transparent; font-size: 12px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all .15s;
+  }
+  .pb-check.is-done {
+    background: var(--done-text); border-color: var(--done-text); color: #fff;
+  }
+  .pb-step-title-wrap { display: flex; align-items: center; gap: 9px; }
   .pb-phase-bar { width: 5px; height: 20px; border-radius: 4px; }
   .pb-item { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
   .pb-item:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
@@ -223,25 +284,27 @@
 
 <header class="topbar">
   <div class="brand">
-    <a class="btn" href="../index.html" title="返回 AI 产品开发指南中心">← 指南中心</a>
+    <a class="btn" id="backPortalLink" href="../index.html" title="返回 AI 产品开发指南中心">← 指南中心</a>
     <div class="brand-dot"></div>
     <h1>💎 ChatGPT × Gemini 双皇 · 微信公众号 AI 图文执行脑图</h1>
-    <span>8 大分支 · 11 组提示词/模板 · 负责人重构版</span>
+    <span>8 大分支 · 11 组提示词/模板 · 2026 最新版</span>
   </div>
   <div class="controls">
     <div class="search-box">
       <span class="search-icon">🔍</span>
-      <input id="searchInput" type="text" placeholder="搜索步骤/工具/提示词..." />
+      <input id="searchInput" type="text" placeholder="搜索步骤/提示词 (/)..." />
     </div>
-    <button class="btn active" id="btnMapView">🧠 脑图视图</button>
-    <button class="btn" id="btnPlaybookView">📋 提示词速查表</button>
+    <button class="btn done-pill" id="btnProgressFilter" title="点击切换：高亮未完成步骤">✅ 0/0</button>
+    <button class="btn active" id="btnMapView">🧠 脑图</button>
+    <button class="btn" id="btnPlaybookView">📋 速查表</button>
     <div class="divider hide-sm"></div>
-    <button class="btn hide-sm" id="btnExpandAll">展开全部</button>
-    <button class="btn hide-sm" id="btnCollapse2">仅看主干</button>
-    <button class="btn hide-sm" id="btnFit">适应屏幕</button>
+    <button class="btn hide-sm" id="btnExpandAll">展开</button>
+    <button class="btn hide-sm" id="btnCollapse2">主干</button>
+    <button class="btn hide-sm" id="btnFit">适配</button>
     <div class="divider hide-sm"></div>
-    <button class="btn" id="btnExportSVG">导出 SVG</button>
-    <button class="btn primary" id="btnCopyMD">复制 Markdown</button>
+    <button class="btn hide-sm" id="btnExportSVG">SVG</button>
+    <button class="btn primary" id="btnCopyMD">复制 MD</button>
+    <button class="btn" id="btnThemeToggle" title="切换暗色/浅色主题">🌙</button>
   </div>
 </header>
 
@@ -277,7 +340,104 @@
 <div class="toast" id="toast">已复制到剪贴板</div>
 
 <script>
-const DATA = {"id": "root", "title": "ChatGPT × Gemini 双皇组合 · 微信公众号 AI 图文发布终极实战手册", "subtitle": "8 大分支 + 11 组可复制提示词/模板 + 全流程示范与急救包", "color": "#1E293B", "children": [{"id": "phase-0", "title": "文档导读：ChatGPT × Gemini 子产品与模型特性互补调度表", "color": "#7C3AED", "tag": "工具全景", "children": [{"id": "p0-1", "title": "核心工具矩阵与分工总览", "tool": "ChatGPT 高级实时语音", "url": "https://chatgpt.com", "action": "拒绝同质化重复劳动！每一个子环节只派两家里真正的强项出场：", "children": [{"id": "p0-1-b1", "title": "0. 双核底座隔离：双仓分工：NotebookLM Plus + ChatGPT Projects（Google 管百万字零幻觉资料仓；ChatGPT 管 350 字负）"}, {"id": "p0-1-b2", "title": "1A. 广度+纵深双调研：先 Gemini Deep Research，精锐攻坚再上 ChatGPT Deep Research（Google 搜索生态广度快扫（省配额）+ OpenAI o3 多跳）"}, {"id": "p0-1-b3", "title": "1B. 微信本土盲区校准：微信搜一搜 2 分钟采样 ➔ ChatGPT o3（o3 裁剪放大识图与差异化逻辑推理）"}, {"id": "p0-1-b4", "title": "2A. 口述掏出活人真话：ChatGPT App Advanced Voice Mode（超自然端到端实时打断语音，挂断自动留存逐字稿进 Project）"}, {"id": "p0-1-b5", "title": "2B. 大纲与原声保真初稿：o3 搭骨 ➔ GPT-5 Instant（或 Gemini Canvas）写肉（理科推理脑排叙事弧线；文科灵动创作脑写短句人话）"}]}]}, {"id": "phase-1", "title": "第 0 阶段：双皇分工基建与国内公众号三大补位铁律（15 分钟）", "color": "#4F46E5", "tag": "15 分钟", "children": [{"id": "p1-1", "title": "1. 纯海外双订阅发国内微信公众号的 3 条铁律", "tool": "OpenAI ChatGPT", "url": "https://chatgpt.com", "action": "纯 Markdown 跨厂接力协议：从 NotebookLM 往 ChatGPT 传论据，或把初稿跨平台互审时，一律复制纯文本 Markdown…；本地上传微信官方图床铁律：无论是 Nano Banana 还是 ChatGPT 生成的图片，一律点击下载存到电脑本地，再拖进 mp.weixin…；“海外纯插画 + 浏览器真字体叠字”封面策略：两家海外模型画纯插画审美吊打全场，但不要强求它们在画面里直出十几个复杂汉字。用我们在阶段 4 内置", "children": [{"id": "p1-1-b1", "title": "纯 Markdown 跨厂接力协议：从 NotebookLM 往 ChatGPT 传论据，或把初稿跨平台互审时，一律复制纯文本 Markdown…"}, {"id": "p1-1-b2", "title": "本地上传微信官方图床铁律：无论是 Nano Banana 还是 ChatGPT 生成的图片，一律点击下载存到电脑本地，再拖进 mp.weixin…"}, {"id": "p1-1-b3", "title": "“海外纯插画 + 浏览器真字体叠字”封面策略：两家海外模型画纯插画审美吊打全场，但不要强求它们在画面里直出十几个复杂汉字。用我们在阶段 4 内置…"}]}, {"id": "p1-2", "title": "2. 一次性建好「Google 知识母本仓 + ChatGPT 创作执行仓」", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】NotebookLM Plus（Gemini 2.5 Pro 源内溯源引擎）｜【开关】必开：仅勾选“个人历史原创代表作”资料源 + 溯源 [1]；必关：混勾外部行业报告（防稀释个人语感）｜【参数】思考深度：Medium；等效参数：temperature=0.3, top_p=0.85；严格提炼 ≤ 350 字纯 Markdown，严禁编造经历｜【省钱替代】NotebookLM 标准版（单本来源数内同等效果）\n【模型】ChatGPT Projects（Instructions 永久系统指令仓）｜【开关】必开：Project 独立上下文隔离；必关：跨对话记忆混淆｜【参数】规则注入：永久锁定 12 个零容忍黑名单词 + 禁用 —— 与连续加粗列表；零额外推理消耗｜【省钱替代】ChatGPT Plus 标配即可满配", "children": [{"id": "p1-2-cfg1", "title": "⚙️ 模型配置｜NotebookLM Plus（Gemini 2.5 Pro…（思考深度：Medium；等效参数：temperature=0.3, …）", "action": "模型：NotebookLM Plus（Gemini 2.5 Pro 源内溯源引擎）\n开关：必开：仅勾选“个人历史原创代表作”资料源 + 溯源 [1]；必关：混勾外部行业报告（防稀释个人语感）\n参数：思考深度：Medium；等效参数：temperature=0.3, top_p=0.85；严格提炼 ≤ 350 字纯 Markdown，严禁编造经历\n省钱替代：NotebookLM 标准版（单本来源数内同等效果）"}, {"id": "p1-2-cfg2", "title": "⚙️ 模型配置｜ChatGPT Projects（Instructions …（规则注入：永久锁定 12 个零容忍黑名单词 + 禁用 —— 与连续加…）", "action": "模型：ChatGPT Projects（Instructions 永久系统指令仓）\n开关：必开：Project 独立上下文隔离；必关：跨对话记忆混淆\n参数：规则注入：永久锁定 12 个零容忍黑名单词 + 禁用 —— 与连续加粗列表；零额外推理消耗\n省钱替代：ChatGPT Plus 标配即可满配"}, {"id": "p1-2-p1", "title": "✨ 提示词 0.1｜在 NotebookLM Plus 提取跨平台通用的《个人文风与反硅胶宪法》", "isPrompt": true, "prompt_title": "提示词 0.1｜在 NotebookLM Plus 提取跨平台通用的《个人文风与反硅胶宪法》", "prompt": "✨ 提示词 0.1｜在 NotebookLM Plus 提取跨平台通用的《个人文风与反硅胶宪法》\n\n请仅基于我上传的「我个人历史原创代表作」资料源，帮我逆向提取一份不超过 350 字、可直接粘贴进 ChatGPT Project `Instructions` 的《个人文风与反硅胶宪法》：\n1. 【句式呼吸指纹】：我的平均句长、分段行数上限、何时用“短句独立成段”、我最高频的 6～8 个口语过渡词与自嘲口吻；\n2. 【叙事温度与知识掏法】：我习惯如何从身边小窘境自然过渡到硬核概念（像老友闲聊顺手掏出来，绝不居高临下背教科书，绝不编造我没给过的虚假经历）；\n3. 【跨模型零容忍黑名单】：明确禁止出现“说白了、值得注意的是、不可否认、总而言之、综上所述、本质上、这意味着、换句话说、首先/其次/最后、赋能、抓手、当谈到…时”以及全篇禁止破折号“——”和连续超 3 行的机械加粗列表。", "tool": "NotebookLM", "url": "https://notebooklm.google.com"}, {"id": "p1-2-b1", "title": "在 Google NotebookLM Plus 建《领域原典与代表作母本仓》："}, {"id": "p1-2-b2", "title": "上传你自己最满意的 10 篇历史原创文章 + 平时收集的行业原版 PDF 报告、YouTube 深度长视频链接（NotebookLM 原生直读 …"}, {"id": "p1-2-b3", "title": "发送下方 提示词 0.1 提取你的《个人文风与反硅胶宪法》。"}, {"id": "p1-2-b4", "title": "在 ChatGPT Projects 建《公众号创作执行室》："}, {"id": "p1-2-b5", "title": "把上一步 NotebookLM 提炼出的 350 字《个人文风与反硅胶宪法》直接粘贴进该 Project 的 Instructions 设置框永…"}]}]}, {"id": "phase-2", "title": "阶段 1：双皇分层调研 × 微信本土盲区校准（立项阶段）", "color": "#2563EB", "tag": "立项阶段", "children": [{"id": "p2-1", "title": "1.1 第一棒（省配额广扫）：用 Gemini Deep Research 横扫全球网页与 YouTube 一手信源", "tool": "OpenAI ChatGPT", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】Gemini Deep Research（Gemini 2.5 Pro 深度检索档）｜【开关】必开：Deep Research 跨语种多步深挖 + 完成后一键导入 NotebookLM Plus 溯源 [1]；必关：消耗 ChatGPT 月度有限 Deep Research 次数｜【参数】思考深度：High；等效参数：temperature=0.25, top_p=0.85；覆盖论文/Substack/YouTube 实录并强制附原始出处链接｜【省钱替代】Gemini Flash + 联网搜索（日常快评轻量核查资料）\n\n日常选题立项优先调用配额充裕、检索极快的 Gemini Deep Research（把 ChatGPT 每月有限的 Deep Research 留给特别复杂的学术/工程深挖）： (报告生成后，一键导入当前单篇专属 NotebookLM Plus 笔记本锁死角标信源！)", "children": [{"id": "p2-1-cfg1", "title": "⚙️ 模型配置｜Gemini Deep Research（Gemini 2.…（思考深度：High；等效参数：temperature=0.25, t…）", "action": "模型：Gemini Deep Research（Gemini 2.5 Pro 深度检索档）\n开关：必开：Deep Research 跨语种多步深挖 + 完成后一键导入 NotebookLM Plus 溯源 [1]；必关：消耗 ChatGPT 月度有限 Deep Research 次数\n参数：思考深度：High；等效参数：temperature=0.25, top_p=0.85；覆盖论文/Substack/YouTube 实录并强制附原始出处链接\n省钱替代：Gemini Flash + 联网搜索（日常快评轻量核查资料）"}, {"id": "p2-1-p1", "title": "✨ 提示词 1.1｜第一棒：Gemini Deep Research 跨语种广度检索（发给 Google Gemini）", "isPrompt": true, "prompt_title": "提示词 1.1｜第一棒：Gemini Deep Research 跨语种广度检索（发给 Google Gemini）", "prompt": "✨ 提示词 1.1｜第一棒：Gemini Deep Research 跨语种广度检索（发给 Google Gemini）\n\n我准备写一篇面向中文微信公众号读者的深度图文，初步关注话题是：【填写方向，例如：AI 时代普通人如何构建不会被大模型轻易替代的“高辨识度个人表达与判断力”】。\n\n请用中英双语检索全球近两年的一手高质量信源（知名高校实证研究、Substack 热门专栏、YouTube 深度访谈实录、行业原版报告），用清爽中文输出：\n1. 【3 个反常识的一手研究发现或硬核实验】：写清机构、实验反差结论与原始链接；\n2. 【2～3 个鲜活的人物真实例子或大师神比喻】：带具体细节与原话；\n3. 【3 个高信息差破题切口】：评估哪个切口在国内中文互联网最具新鲜感。", "tool": "Gemini Deep Research", "url": "https://gemini.google.com"}]}, {"id": "p2-2", "title": "1.2 第二棒（2 分钟补盲 + 强推理拍板）：微信搜一搜采样喂给 ChatGPT o3 敲定立项卡", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT o3（或 GPT-5 Thinking 深度视觉逻辑档）｜【开关】必开：上传微信搜一搜高赞截图 + Project 宪法上下文 + 视觉缩放推理；必关：无图盲猜国内公众号同质化现状｜【参数】思考深度：High（reasoning_effort=high）；等效参数：temperature=0.2~0.3, top_p=0.85；输出 ≤ 260 字立项卡 + 明确废话黑名单｜【省钱替代】o4-mini-high（日常选题替代 o3 省高阶推理配额）", "children": [{"id": "p2-2-cfg1", "title": "⚙️ 模型配置｜ChatGPT o3（或 GPT-5 Thinking 深度…（思考深度：High（reasoning_effort=high）；等…）", "action": "模型：ChatGPT o3（或 GPT-5 Thinking 深度视觉逻辑档）\n开关：必开：上传微信搜一搜高赞截图 + Project 宪法上下文 + 视觉缩放推理；必关：无图盲猜国内公众号同质化现状\n参数：思考深度：High（reasoning_effort=high）；等效参数：temperature=0.2~0.3, top_p=0.85；输出 ≤ 260 字立项卡 + 明确废话黑名单\n省钱替代：o4-mini-high（日常选题替代 o3 省高阶推理配额）"}, {"id": "p2-2-p1", "title": "✨ 提示词 1.2｜第二棒：ChatGPT `o3` 结合微信搜一搜截图做本土差异化立项", "isPrompt": true, "prompt_title": "提示词 1.2｜第二棒：ChatGPT `o3` 结合微信搜一搜截图做本土差异化立项", "prompt": "✨ 提示词 1.2｜第二棒：ChatGPT `o3` 结合微信搜一搜截图做本土差异化立项\n\n这是我刚用 Gemini Deep Research 挖到的海外一手弹药摘要：【粘贴 3 个核心发现】，以及我刚在电脑「微信搜一搜」截到的国内公众号同话题现状图【上传截图】。\n此外，我准备放进文中的 2 个亲身真实经历碎片是：\n- 经历 1：【填写你的真实踩坑细节】\n- 经历 2：【填写你的真实顿悟/实操细节】\n\n请发挥深度视觉与逻辑推理能力帮我拍板：\n1. 【避开国内同质化】：看一眼微信截图，国内公众号已经写烂的套路是什么？上面哪一个海外一手弹药嫁接我的亲身经历最能打出“降维打击”？\n2. 【输出《一页纸文章立项卡》（260 字内）】：锁定 ① 目标读者具体处境；② 全文唯一核心主线句；③ 准备顺手掏出的 2 个带出处硬核论据；④ 贯穿全篇的统一插画主角与 4 张视觉卡片规划；⑤ 本篇坚决砍掉不写的背景废话。", "tool": "ChatGPT o3 深度视觉/逻辑推理", "url": "https://chatgpt.com"}, {"id": "p2-2-b1", "title": "打开电脑微信 「搜一搜 → 文章」 输入核心词，扫一眼近期同题文章标题并截 2 张高赞文章开头/评论区图；"}, {"id": "p2-2-b2", "title": "在 ChatGPT Project 新建对话并切换到 o3（深度视觉与逻辑推理模型），将 Gemini 挖出的核心弹药 + 微信搜一搜截图 + …"}]}, {"id": "p2-3", "title": "✅ 阶段一验收标准", "tool": "ChatGPT o3 深度视觉/逻辑推理", "url": "https://chatgpt.com", "action": "立项卡同时融合了 Gemini 挖出的一手信源（NotebookLM 角标可查）、o3 校准过的微信差异化切口与你自己的真实经历碎片。"}]}, {"id": "phase-3", "title": "阶段 2：Advanced Voice 采风 × o3 搭骨 × Instant 原声成稿", "color": "#0D9488", "tag": "模块 3", "children": [{"id": "p3-1", "title": "2.1 第一棒（ChatGPT App Advanced Voice Mode）：散步 6 分钟特稿记者追问掏真话", "tool": "ChatGPT 高级实时语音", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT App Advanced Voice（端到端实时语音模型）｜【开关】必开：在 Project 会话内直拨（挂断自动落存逐字稿）+ 随时自然打断；必关：通话中长篇书面总结与重度推理模式｜【参数】语态参数：等效 temperature=0.75~0.85, top_p=0.92；每回合仅问 1 题（5~6 问）专掏具象画面与口语原词｜【省钱替代】ChatGPT 标准语音转写或 Gemini Live（实时语音额度紧张时替代）\n\n在手机上打开 ChatGPT App 进入你的 Project 当前会话，先发下面文字指令，再点右下角语音声波按钮边走边聊 6 分钟：", "children": [{"id": "p3-1-cfg1", "title": "⚙️ 模型配置｜ChatGPT App Advanced Voice（端到端…（语态参数：等效 temperature=0.75~0.85, top…）", "action": "模型：ChatGPT App Advanced Voice（端到端实时语音模型）\n开关：必开：在 Project 会话内直拨（挂断自动落存逐字稿）+ 随时自然打断；必关：通话中长篇书面总结与重度推理模式\n参数：语态参数：等效 temperature=0.75~0.85, top_p=0.92；每回合仅问 1 题（5~6 问）专掏具象画面与口语原词\n省钱替代：ChatGPT 标准语音转写或 Gemini Live（实时语音额度紧张时替代）"}, {"id": "p3-1-p1", "title": "✨ 提示词 2.1｜ChatGPT Advanced Voice「特稿编辑 5 连追问掏真话」指令", "isPrompt": true, "prompt_title": "提示词 2.1｜ChatGPT Advanced Voice「特稿编辑 5 连追问掏真话」指令", "prompt": "✨ 提示词 2.1｜ChatGPT Advanced Voice「特稿编辑 5 连追问掏真话」指令\n\n接下来开启实时语音，请你扮演敏锐但温和的《纽约客》特稿编辑，围绕上面的《文章立项卡》采访我：\n1. 每次只问我 1 个简短具体的问题（共 5～6 个回合），逼我说出当时的具体动作画面、狼狈或惊喜的身体体感、以及我平时跟朋友吐槽时的原味大白话；\n2. 只要我说得太抽象空洞，立刻打断追问：“当时具体发生了哪一幕？”\n3. 通话中不要长篇总结，挂断后我回电脑端让你搭大纲。现在请问第 1 个问题！", "tool": "ChatGPT 高级实时语音", "url": "https://chatgpt.com"}]}, {"id": "p3-2", "title": "2.2 第二棒（ChatGPT o3 / Thinking）：排定 5 维标题与带视觉槽位的呼吸大纲", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT o3 / GPT-5 Thinking（理科逻辑推理脑）｜【开关】必开：Project 宪政上下文 + 挂载口述实录与 NotebookLM 角标论据；必关：直接拿推理档顺手写感性正文（必变干瘪报告腔）｜【参数】思考深度：High（reasoning_effort=high）；等效参数：temperature=0.25~0.3, top_p=0.85；严格每 400 字预埋视觉槽位 + 首屏前 100 字｜【省钱替代】o4-mini-high（常规 2000 字中篇结构搭骨高性价比替代）\n\n回到电脑端同一对话（语音记录已自动躺在屏幕上），切 o3 / Thinking 模型排定施工图：", "children": [{"id": "p3-2-cfg1", "title": "⚙️ 模型配置｜ChatGPT o3 / GPT-5 Thinking（理科…（思考深度：High（reasoning_effort=high）；等…）", "action": "模型：ChatGPT o3 / GPT-5 Thinking（理科逻辑推理脑）\n开关：必开：Project 宪政上下文 + 挂载口述实录与 NotebookLM 角标论据；必关：直接拿推理档顺手写感性正文（必变干瘪报告腔）\n参数：思考深度：High（reasoning_effort=high）；等效参数：temperature=0.25~0.3, top_p=0.85；严格每 400 字预埋视觉槽位 + 首屏前 100 字\n省钱替代：o4-mini-high（常规 2000 字中篇结构搭骨高性价比替代）"}, {"id": "p3-2-p1", "title": "✨ 提示词 2.2｜`o3` 推理脑：基于语音实录生成「5 维标题 + 首屏 3 行 + 呼吸大纲」", "isPrompt": true, "prompt_title": "提示词 2.2｜`o3` 推理脑：基于语音实录生成「5 维标题 + 首屏 3 行 + 呼吸大纲」", "prompt": "✨ 提示词 2.2｜`o3` 推理脑：基于语音实录生成「5 维标题 + 首屏 3 行 + 呼吸大纲」\n\n语音采风完毕！请结合上面我的口述原话、NotebookLM 锁死的一手硬核论据与本 Project 文风宪法，输出：\n1. 【5 维高打开率标题】（亲测反差 / 痛点戳心 / 一手实验揭秘 / 数字获得 / 老友私聊 各 2 个，16～25 字，克制锋利），推荐 Top 2；\n2. 【首屏黄金前 100 字（前 3 行）】：直接截取我语音里最扎心有画面的第一幕开场，每段 ≤ 2 句话，零废话铺垫；\n3. 【图文呼吸感施工大纲（约 2500 字，4 个板块）】：每节标明核心论点、嵌入我的哪句口述原话、如何顺手掏出一手论据、结尾扣主线过渡句，并每 400 字预埋视觉锚点（`[🎨 Nano Banana 连载插画]` / `[⚡ 微信原生点击翻面 SVG 对比卡]` / `[📸 实操截图]`）。", "tool": "ChatGPT o3 深度视觉/逻辑推理", "url": "https://chatgpt.com"}]}, {"id": "p3-3", "title": "2.3 第三棒（切回 GPT-5 Instant + 开启 ChatGPT Canvas）：松弛灵动分节写正文", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT GPT-5 Instant（流畅创作脑）+ ChatGPT Canvas｜【开关】必开：Canvas 双栏画布 + Project 文风宪法；必关：重度推理 / Thinking 档（彻底避免汇报腔与西式翻译腔）｜【参数】创作参数：关闭重度推理，等效 temperature=0.7~0.8, top_p=0.92；分 2 节各写约 1300 字、每段 ≤ 3 句、零黑名单词与 ——｜【省钱替代】Gemini 标准创作档 + Canvas 或 Gemini Flash（极速高配额成稿替代）\n\n切记切换模型：把模型从 o3 切回语感最自然鲜活的 Instant 标准旗舰档并开启 Canvas，分 2 次完成全文初稿拼装：", "children": [{"id": "p3-3-cfg1", "title": "⚙️ 模型配置｜ChatGPT GPT-5 Instant（流畅创作脑）+ …（创作参数：关闭重度推理，等效 temperature=0.7~0.8…）", "action": "模型：ChatGPT GPT-5 Instant（流畅创作脑）+ ChatGPT Canvas\n开关：必开：Canvas 双栏画布 + Project 文风宪法；必关：重度推理 / Thinking 档（彻底避免汇报腔与西式翻译腔）\n参数：创作参数：关闭重度推理，等效 temperature=0.7~0.8, top_p=0.92；分 2 节各写约 1300 字、每段 ≤ 3 句、零黑名单词与 ——\n省钱替代：Gemini 标准创作档 + Canvas 或 Gemini Flash（极速高配额成稿替代）"}, {"id": "p3-3-p1", "title": "✨ 提示词 2.3｜`Instant + Canvas` 创作脑：原声保真分节成稿指令", "isPrompt": true, "prompt_title": "提示词 2.3｜`Instant + Canvas` 创作脑：原声保真分节成稿指令", "prompt": "✨ 提示词 2.3｜`Instant + Canvas` 创作脑：原声保真分节成稿指令\n\n请在右侧 Canvas 画布中，严格按确认大纲与 Project 文风宪法，先写【开篇 + 第 1、2 板块】（约 1300 字，确认语感后再写后半篇与回环呼应结尾）：\n1. 100% 保留我语音记录里的口语原词、自嘲与体感细节，只删口误理顺衔接，绝不把大白话改成书面成语或咨询汇报体；\n2. 引入海外一手研究时必须像“喝咖啡聊到兴头上顺手提一嘴”一样通俗，严禁英文长定语翻译腔；\n3. 每段严格 ≤ 3 句话，关键洞察处用「3～8 字短句独立成段」留出手机阅读呼吸感；\n4. 原样保留视觉占位标记，零黑名单词、零破折号“——”。", "tool": "Gemini Canvas", "url": "https://gemini.google.com"}]}, {"id": "p3-4", "title": "✅ 阶段二验收标准", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com", "action": "初稿在 ChatGPT Canvas 右栏拼装完毕，兼具真人口述烟火气与全球一手论据深度，首尾回环呼应。"}]}, {"id": "phase-4", "title": "阶段 3：异构双皇「红蓝军交叉去 AI 化」+ Python 沙盒 + 播客听审（核心王牌！）", "color": "#DC2626", "tag": "核心王牌！", "children": [{"id": "p4-1", "title": "3.1 第一关（蓝军挑刺 · Google Gemini Canvas）：异构模型交叉揪出 GPT 腔与翻译腔", "tool": "OpenAI ChatGPT", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】Google Gemini Canvas（Gemini 标准创作档 · 异构蓝军）｜【开关】必开：Canvas 右栏框选局部微创 + 纯 Markdown 粘贴；必关：同厂 ChatGPT 自审、整篇重吐覆盖原味口语｜【参数】创作微调：关闭重度推理，等效 temperature=0.7~0.75, top_p=0.90；先输出微创定位单 + 2 个本土类比 + 4 句 ≤ 25 字金句｜【省钱替代】Gemini Flash + Canvas（高频划词润色几乎零配额压力）\n\n把 ChatGPT 写好的初稿复制粘贴进 gemini.google.com（开启 Gemini Canvas），让异构大脑毫不留情地挑刺并提纯金句：", "children": [{"id": "p4-1-cfg1", "title": "⚙️ 模型配置｜Google Gemini Canvas（Gemini 标准…（创作微调：关闭重度推理，等效 temperature=0.7~0.7…）", "action": "模型：Google Gemini Canvas（Gemini 标准创作档 · 异构蓝军）\n开关：必开：Canvas 右栏框选局部微创 + 纯 Markdown 粘贴；必关：同厂 ChatGPT 自审、整篇重吐覆盖原味口语\n参数：创作微调：关闭重度推理，等效 temperature=0.7~0.75, top_p=0.90；先输出微创定位单 + 2 个本土类比 + 4 句 ≤ 25 字金句\n省钱替代：Gemini Flash + Canvas（高频划词润色几乎零配额压力）"}, {"id": "p4-1-p1", "title": "✨ 提示词 3.1｜第一关（异构交叉审稿）：让 Google Gemini 揪出 GPT 惯用机器腔并提纯金句", "isPrompt": true, "prompt_title": "提示词 3.1｜第一关（异构交叉审稿）：让 Google Gemini 揪出 GPT 惯用机器腔并提纯金句", "prompt": "✨ 提示词 3.1｜第一关（异构交叉审稿）：让 Google Gemini 揪出 GPT 惯用机器腔并提纯金句\n\n这篇公众号初稿是由另一个大模型辅助扩写的。请你作为极其敏锐的异构主编，在左侧列出一份《异构去 AI 化微创定位单》（先不要全篇重吐覆盖我的原味口语！）：\n1. 【揪出对方模型的习惯性套路】：精确指出哪几句带有明显的 AI 工整对称感、生硬过渡词、西式长定语翻译腔或“强行升华爹味”，并给出更接地气、带点口语毛边的地道中文短句替法；\n2. 【干巴概念转神类比】：挑出 1～2 处讲实验/理论还不够通俗的地方，给我 2 个一秒听懂的本土生活比喻；\n3. 【提纯 4 句朋友圈社交货币金句】：为每个板块提纯 1 句 ≤ 25 字、克制犀利、适合读者划线截图发朋友圈的镇场金句。\n方便我在右侧 Gemini Canvas 直接框选对应句子微创替换！", "tool": "Google Gemini", "url": "https://gemini.google.com"}]}, {"id": "p4-2", "title": "3.2 第二关（听觉审稿 · Google NotebookLM Plus Audio Overview）：耳朵抓心流断点", "tool": "NotebookLM", "url": "https://notebooklm.google.com", "action": "⚙️ 模型与参数设置：\n【模型】NotebookLM Plus（Audio Overview 双人播客）｜【开关】必开：Audio Overview → Customize 中文提示词 + 仅勾选本篇终审稿来源（溯源 [1]）；必关：混入无关旧笔记本资料｜【参数】核心参数：中文双人编辑犀利挑刺模式，1.5x 倍速盲听 3 分钟，发虚/绕弯段落直接删 30% 赘肉｜【省钱替代】系统自带 TTS 朗读速听（日常短评省去播客生成等待时间）\n\n把 Gemini Canvas 微创完的文稿贴进 NotebookLM Plus，点右侧 Audio Overview → Customize 生成一段中文双人编辑对谈播客，1.5 倍速听 3 分钟：凡是两位主持人聊起来发虚或绕弯的那一节，当场删掉 30% 赘肉！", "children": [{"id": "p4-2-cfg1", "title": "⚙️ 模型配置｜NotebookLM Plus（Audio Overview…（核心参数：中文双人编辑犀利挑刺模式，1.5x 倍速盲听 3 分钟，发…）", "action": "模型：NotebookLM Plus（Audio Overview 双人播客）\n开关：必开：Audio Overview → Customize 中文提示词 + 仅勾选本篇终审稿来源（溯源 [1]）；必关：混入无关旧笔记本资料\n参数：核心参数：中文双人编辑犀利挑刺模式，1.5x 倍速盲听 3 分钟，发虚/绕弯段落直接删 30% 赘肉\n省钱替代：系统自带 TTS 朗读速听（日常短评省去播客生成等待时间）"}]}, {"id": "p4-3", "title": "3.3 第三关（代码硬测 · ChatGPT Python 沙盒）：运行单元测试脚本量化清零", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT Python 代码沙盒（GPT-5 Thinking / o3）｜【开关】必开：Code Interpreter / Python 代码沙盒真跑脚本；必关：不执行代码直接肉眼回复“已检查通过”｜【参数】思考深度：High；等效参数：temperature=0.2, top_p=0.85；硬指标：14 个禁词与 —— 全归 0，精准排查 >130 字长段与极限词｜【省钱替代】o4-mini-high 或 GPT-5 Instant + Python 沙盒（确定性脚本高性价比）\n\n把定稿贴回 ChatGPT，启动 Python 代码解释器做最后一次铁面无私的代码级扫描：", "children": [{"id": "p4-3-cfg1", "title": "⚙️ 模型配置｜ChatGPT Python 代码沙盒（GPT-5 Thin…（思考深度：High；等效参数：temperature=0.2, to…）", "action": "模型：ChatGPT Python 代码沙盒（GPT-5 Thinking / o3）\n开关：必开：Code Interpreter / Python 代码沙盒真跑脚本；必关：不执行代码直接肉眼回复“已检查通过”\n参数：思考深度：High；等效参数：temperature=0.2, top_p=0.85；硬指标：14 个禁词与 —— 全归 0，精准排查 >130 字长段与极限词\n省钱替代：o4-mini-high 或 GPT-5 Instant + Python 沙盒（确定性脚本高性价比）"}, {"id": "p4-3-p1", "title": "✨ 提示词 3.2｜第三关：ChatGPT Python 沙盒运行「零硅胶单元测试脚本」终检", "isPrompt": true, "prompt_title": "提示词 3.2｜第三关：ChatGPT Python 沙盒运行「零硅胶单元测试脚本」终检", "prompt": "✨ 提示词 3.2｜第三关：ChatGPT Python 沙盒运行「零硅胶单元测试脚本」终检\n\n请调用你的 Python 代码解释器运行真实脚本，对下面这篇终审稿做上线前硬指标验收：\n1. 逐词计数 `[\"说白了\", \"值得注意的是\", \"不可否认\", \"总而言之\", \"综上所述\", \"本质上\", \"这意味着\", \"换句话说\", \"首先\", \"其次\", \"赋能\", \"抓手\", \"当谈到\", \"——\"]`（必须全部为 0，若有任何非 0 命中请精确报出行号与替换句）；\n2. 检查是否有任何超过 130 字（手机竖屏超 4 行半）的大黑块自然段；\n3. 检查错别字、“的地得”混用、中英文数字漏空格及微信公众号违规绝对化极限词（如“史上最强/100%”）。\n\n【粘贴定稿全文】：\n【在此粘贴】", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com"}]}, {"id": "p4-4", "title": "✅ 阶段三验收标准", "tool": "OpenAI ChatGPT", "url": "https://chatgpt.com", "action": "经 Gemini 异构挑刺、NotebookLM 播客听审、ChatGPT Python 脚本扫描三关全绿通过，黑名单词与破折号 100% 归零。"}]}, {"id": "phase-5", "title": "阶段 4：Whisk / Nano Banana 连载插画 × Canvas Preview 封面叠字与微信交互排版台", "color": "#EA580C", "tag": "模块 5", "children": [{"id": "p5-1", "title": "4.1 视觉双皇联手：Google Nano Banana / Whisk 锁死同主角连画 + ChatGPT Select 局部修图", "tool": "OpenAI ChatGPT", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】Google Nano Banana / Google Labs Whisk（一致性生图）｜【开关】必开：上传首图作参考图 / 同对话连续追问锁主角；必关：画面内生成文字、透明底与暗黑赛博风｜【参数】核心参数：封面 16:9 / 21:9（主体锁正中偏下 1:1 安全区、上方留 #FAF8F5 空白），正文 16:9、禁文字｜【省钱替代】Nano Banana 标准分辨率直出（下载本地再拖入微信官方图床）\n【模型】ChatGPT 图像编辑（Select 局部涂抹重绘）｜【开关】必开：画笔仅涂抹局部瑕疵区；必关：整图重绘（会破坏已锁死的主角长相与画风）｜【参数】核心参数：局部精细重绘，严守周边光影与 #FAF8F5 底色一致｜【省钱替代】轻微瑕疵直接在同一 Gemini 对话指令微调省切换\n\n在跨多张图锁死同一个插画角色长相与纸张笔触上，Nano Banana 极其稳定！打开 gemini.google.com 发送下方指令先画无字封面底图，再在同一对话连出 3～4 张正文分镜： (封面满意后，在同一 Gemini 对话接着发：完全保持刚才的主角形象、暖米白纸张底色与蓝橙笔触不变，无任何文字，画正文第 X 张 16:9 分镜：【分镜描述】；若某张图角落有小瑕疵，下载后传给 ChatGPT 用 Select 涂抹画笔 一笔擦净", "children": [{"id": "p5-1-cfg1", "title": "⚙️ 模型配置｜Google Nano Banana / Google La…（核心参数：封面 16:9 / 21:9（主体锁正中偏下 1:1 安全…）", "action": "模型：Google Nano Banana / Google Labs Whisk（一致性生图）\n开关：必开：上传首图作参考图 / 同对话连续追问锁主角；必关：画面内生成文字、透明底与暗黑赛博风\n参数：核心参数：封面 16:9 / 21:9（主体锁正中偏下 1:1 安全区、上方留 #FAF8F5 空白），正文 16:9、禁文字\n省钱替代：Nano Banana 标准分辨率直出（下载本地再拖入微信官方图床）"}, {"id": "p5-1-cfg2", "title": "⚙️ 模型配置｜ChatGPT 图像编辑（Select 局部涂抹重绘）（核心参数：局部精细重绘，严守周边光影与 #FAF8F5 底色一致）", "action": "模型：ChatGPT 图像编辑（Select 局部涂抹重绘）\n开关：必开：画笔仅涂抹局部瑕疵区；必关：整图重绘（会破坏已锁死的主角长相与画风）\n参数：核心参数：局部精细重绘，严守周边光影与 #FAF8F5 底色一致\n省钱替代：轻微瑕疵直接在同一 Gemini 对话指令微调省切换"}, {"id": "p5-1-p1", "title": "✨ 提示词 4.1｜Google Nano Banana 锁定专属主角：生成封面纯插画底图 + 连载正文分镜", "isPrompt": true, "prompt_title": "提示词 4.1｜Google Nano Banana 锁定专属主角：生成封面纯插画底图 + 连载正文分镜", "prompt": "✨ 提示词 4.1｜Google Nano Banana 锁定专属主角：生成封面纯插画底图 + 连载正文分镜\n\n请帮我生成第 1 张宽幅横版纯插画（比例 16:9 或 21:9，作为微信公众号封面底图，画面内严格不要出现任何文字）：\n- 【全程锁定视觉基准】：《纽约客》现代人文杂志扁平手绘插画风，实色暖米白特种纸背景（#FAF8F5，绝不用透明底或暗黑赛博风），克莱因蓝（#1A73E8）与暖琥珀橙（#EA580C）高级撞色，炭灰手绘线条，留白充足。\n- 【全程锁定主角】：一位戴圆框眼镜、穿深蓝针织衫的东亚青年创作者。\n- 【封面构图铁律】：核心画面主体集中在**正中央偏下 1:1 正方形安全区内**，正上方留出干净清爽的暖米白纸张留白区（方便我下一步压上高清中文标题大字），左右两侧柔和延展留白，确保同时兼容 2.35:1 宽图与正中间 1:1 朋友圈方图！\n- 本张核心画面隐喻：【填入封面画面，例如：两个不同颜色的发光齿轮大脑一左一右默契配合，帮书桌前微笑喝咖啡的主角把乱麻丝线织成发光的金色画卷】。", "tool": "Gemini 原生多模态画图", "url": "https://gemini.google.com"}, {"id": "p5-1-b1", "title": "为什么配图首选 Google Nano Banana（或 Google Labs Whisk）立基准？"}]}, {"id": "p5-2", "title": "4.2 神级补短板：在 ChatGPT Canvas Preview 一键运行「零乱码中文封面叠字 + 微信原生点击翻面 SVG + 全文排版三合一工坊」！", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT o3 / GPT-5 Thinking + ChatGPT Canvas Preview｜【开关】必开：Canvas + 右上角 Preview 实时运行 + 零外部 CDN 依赖；必关：SVG 含 <script>、透明底板与低推理档写复杂排版台｜【参数】思考深度：High（reasoning_effort=high）；等效参数：temperature=0.2, top_p=0.85；精准编译 900×383 叠字器 + 微信白名单 <animate begin=\"click\"> + 全 inline style｜【省钱替代】o4-mini-high + Canvas 或 Google AI Studio Build（首版生成后保存 HTML 本地永久复用，0 重复消耗）\n\n打开 ChatGPT 切换到 o3 / Thinking 模型 并开启 Canvas，发送下面提示词——生成后直接点右上角 Preview，就能在网页右侧一次性搞定：① 把纯插画叠上 100% 锐利中文大标题并带 2.35:1 / 1:1 安全裁剪辅助线导出高清封面 PNG；② 一键复制大号同款点击翻面微信原生 SVG 卡片；③ 深浅色预览并一键复制整篇微信内联富文本！", "children": [{"id": "p5-2-cfg1", "title": "⚙️ 模型配置｜ChatGPT o3 / GPT-5 Thinking + …（思考深度：High（reasoning_effort=high）；等…）", "action": "模型：ChatGPT o3 / GPT-5 Thinking + ChatGPT Canvas Preview\n开关：必开：Canvas + 右上角 Preview 实时运行 + 零外部 CDN 依赖；必关：SVG 含 <script>、透明底板与低推理档写复杂排版台\n参数：思考深度：High（reasoning_effort=high）；等效参数：temperature=0.2, top_p=0.85；精准编译 900×383 叠字器 + 微信白名单 <animate begin=\"click\"> + 全 inline style\n省钱替代：o4-mini-high + Canvas 或 Google AI Studio Build（首版生成后保存 HTML 本地永久复用，0 重复消耗）"}, {"id": "p5-2-p1", "title": "✨ 提示词 4.2｜在 ChatGPT Canvas 生成并实时 Preview 运行「双比例中文封面叠字 + 微信原生 SVG + 富文本排版三合一工坊」", "isPrompt": true, "prompt_title": "提示词 4.2｜在 ChatGPT Canvas 生成并实时 Preview 运行「双比例中文封面叠字 + 微信原生 SVG + 富文本排版三合一工坊」", "prompt": "✨ 提示词 4.2｜在 ChatGPT Canvas 生成并实时 Preview 运行「双比例中文封面叠字 + 微信原生 SVG + 富文本排版三合一工坊」\n\n请在右侧 Canvas 编写一个完整的单文件 HTML 工具（零外部依赖，方便我直接点右上角 `Preview` 运行，也可下载本地永久使用），包含 3 个实用 Tab：\n\n【Tab 1：公众号双比例安全封面 · 零乱码中文叠字导出器】\n- 支持我拖入/选择刚才下载的封面纯插画底图，自动置于 `900 × 383`（标准 2.35:1）HTML5 `<canvas>` 画布上（居中裁剪铺满）；\n- 支持开关显示「正中央 383×383 (1:1 朋友圈分享安全框) 虚线辅助线」（导出 PNG 时自动隐藏辅助线！）；\n- 支持我输入 4～8 字中文主标题与副标题标签，使用系统高清宋黑字体（`\"Songti SC\", \"Noto Serif SC\", \"PingFang SC\"`）、可调字号颜色与柔和半透明暖米白衬底胶囊排在正中央 1:1 安全区内，点击【⬇ 导出 900×383 高清无乱码封面 PNG】一键下载！\n\n【Tab 2：大号同款 · 微信原生无 JS 点击翻面 SVG 对比卡】\n- 严禁依赖 `<script>`，100% 使用微信公众平台白名单支持的 `<section style=\"...\">` + `<svg viewBox=\"0 0 720 ...\">` `<set>/<animate begin=\"click\">` 实现手指点击翻面切换（最底层铺 `#FAF8F5` 实色暖白矩形防微信深色模式变黑隐身）：\n  - 正面（红框）：「❌ 单一模型自嗨写出的硅胶排比段（👆手指点一下看异构双皇精修版）」+ 【填入 3 行反面句】\n  - 反面（克莱因蓝框）：「✅ 双皇异构红蓝军打磨后的活人定稿」+ 【填入 3 行正面定稿】\n- 提供【📋 一键复制微信原生 SVG 交互卡】按钮。\n\n【Tab 3：全文极简杂志风内联富文本渲染 + 微信深浅色双模预览】\n- 左栏粘贴定稿 Markdown（默认预置我下方定稿），右栏 375px 手机预览带【☀️ 浅色 / 🌙 微信夜间深色模式】仿真开关与【📋 一键复制整篇微信富文本】按钮；\n- 全部编译为 inline `style`：正文 `15px` `#2B2B2B`、行高 `1.82`、字距 `0.6px`、段距 `18px`（段首不缩进）；`##` 克莱因蓝 `#1A73E8` 圆角胶囊；`**加粗**` 深蓝字配柔和暖琥珀荧光笔下划线；`> ` 引用块 `#F8FAFC` 实底圆角框；`*▲ 图注*` 居中 `12.5px` 浅灰图注。\n\n【预置本篇定稿 Markdown】：\n【粘贴阶段 3 终审定稿】", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com"}]}, {"id": "p5-3", "title": "✅ 阶段四验收标准", "tool": "微信公众平台 + 手机微信真机", "url": "https://mp.weixin.qq.com", "action": "封面叠字导出 900×383 PNG 汉字锐利无瑕且严格落在 1:1 安全框内；所有正文插图已存本地拖入公众号官方图床；富文本与点击翻面 SVG 卡片贴入后台一次成型。"}]}, {"id": "phase-6", "title": "阶段 5：o3 像素级真机审图、Flow/Sora 视频导流与数据复盘飞轮", "color": "#059669", "tag": "模块 6", "children": [{"id": "p6-1", "title": "5.1 手机微信浅/深双模真机截图 ➔ 丢给 ChatGPT o3 放大镜把关", "tool": "ChatGPT o3 深度视觉/逻辑推理", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT o3（深度视觉放大推理档）｜【开关】必开：上传浅色 + 夜间深色截图与 1:1 转发方图 + 视觉放大细查；必关：普通非推理快聊档（易漏检深色隐身字与裁切事故）｜【参数】思考深度：High（reasoning_effort=high）；等效参数：temperature=0.25, top_p=0.85；先精准视觉排雷，再输出 60 字摘要 / ≤75 字导语 / 60 字首评｜【省钱替代】o4-mini-high（日常短评轻量图文终检省 o3 配额）", "children": [{"id": "p6-1-cfg1", "title": "⚙️ 模型配置｜ChatGPT o3（深度视觉放大推理档）（思考深度：High（reasoning_effort=high）；等…）", "action": "模型：ChatGPT o3（深度视觉放大推理档）\n开关：必开：上传浅色 + 夜间深色截图与 1:1 转发方图 + 视觉放大细查；必关：普通非推理快聊档（易漏检深色隐身字与裁切事故）\n参数：思考深度：High（reasoning_effort=high）；等效参数：temperature=0.25, top_p=0.85；先精准视觉排雷，再输出 60 字摘要 / ≤75 字导语 / 60 字首评\n省钱替代：o4-mini-high（日常短评轻量图文终检省 o3 配额）"}, {"id": "p6-1-p1", "title": "✨ 提示词 5.1｜ChatGPT `o3` 手机真机截图放大终审 + 冷启动裂变套件", "isPrompt": true, "prompt_title": "提示词 5.1｜ChatGPT `o3` 手机真机截图放大终审 + 冷启动裂变套件", "prompt": "✨ 提示词 5.1｜ChatGPT `o3` 手机真机截图放大终审 + 冷启动裂变套件\n\n这是我手机微信真机预览的【朋友圈分享小方图 + 正文浅色与夜间深色模式截图】。\n请你放大检查画面细节并输出冷启动文案：\n1. 【视觉排雷】：朋友圈 1:1 小方图上的中文标题和主角有没有被切边？夜间深色模式下 SVG 卡片与引用框有没有任何文字发暗看不清？\n2. 【冷启动三件套】：围绕标题《【粘贴标题】》写出：① 60 字反差钩子后台摘要（不重复标题）；② 朋友圈 3 版克制真诚导语（幕后踩坑版 / 划重点利他版 / 金句共鸣版，≤75 字）；③ 评论区「作者置顶互动首评」（60 字内，提醒点文内翻面 SVG 卡并抛一个二选一互动提问）。", "tool": "ChatGPT o3 深度视觉/逻辑推理", "url": "https://chatgpt.com"}, {"id": "p6-1-b1", "title": "在 mp.weixin.qq.com 填好摘要、勾选原创与 #合集标签，点「预览」发到个人手机微信；"}, {"id": "p6-1-b2", "title": "手机不开任何代理，在浅色模式与夜间深色模式下各滑读并截 2 张关键屏 + 朋友圈转发卡片图，丢给 ChatGPT o3 做像素级裁剪放大终审（顺…"}]}, {"id": "p6-2", "title": "5.2 双皇动态视频福利：Google Flow / OpenAI Sora 5 秒动态海报挂链视频号", "tool": "OpenAI ChatGPT", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】Google Flow（Veo 视频模型）/ OpenAI Sora｜【开关】必开：图生视频（上传纯插画无字封面底图） + 低幅治愈微动效；必关：传含复杂汉字封面直接生成（易导致字体扭曲）｜【参数】核心参数：时长 5s、轻柔光影/人物微动效，导出后再外叠锐利中文字幕发视频号挂公众号链接｜【省钱替代】Flow Fast 档或 Sora 标清档（手机视频号观看大幅省视频积分）\n\n你手握的两份订阅同时包含了顶级视频生成配额（Google AI Pro 的 Flow / Veo 与 ChatGPT 的 Sora）！把纯插画封面丢进去生成一段 5 秒治愈微动效短片，配上一句镇场金句发微信视频号，底部直接挂载本篇公众号文章链接，白捡一波视频号公域推荐流！", "children": [{"id": "p6-2-cfg1", "title": "⚙️ 模型配置｜Google Flow（Veo 视频模型）/ OpenAI …（核心参数：时长 5s、轻柔光影/人物微动效，导出后再外叠锐利中文字幕…）", "action": "模型：Google Flow（Veo 视频模型）/ OpenAI Sora\n开关：必开：图生视频（上传纯插画无字封面底图） + 低幅治愈微动效；必关：传含复杂汉字封面直接生成（易导致字体扭曲）\n参数：核心参数：时长 5s、轻柔光影/人物微动效，导出后再外叠锐利中文字幕发视频号挂公众号链接\n省钱替代：Flow Fast 档或 Sora 标清档（手机视频号观看大幅省视频积分）"}]}, {"id": "p6-3", "title": "5.3 48h 后台 Excel 拖入 ChatGPT Python 沙盒 × 读者长评回流 NotebookLM", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT Python 代码沙盒（GPT-5 Thinking / o3）｜【开关】必开：Python 沙盒实跑上传的 Excel/CSV 并出图；必关：人工口估或跳过代码绘制图表｜【参数】思考深度：High；等效参数：temperature=0.2, top_p=0.85；量化计算打开率、完读率与跳出屏病灶｜【省钱替代】o4-mini-high + Python 沙盒（常规后台数据复盘零额度压力）\n【模型】NotebookLM Plus（母本仓溯源问答）｜【开关】必开：仅基于母本仓 + 读者高赞长评来源 [1] 溯源；必关：脱离读者真实追问空想下期选题｜【参数】思考深度：Medium；等效参数：temperature=0.35, top_p=0.85；直接产出下期 Gemini Deep Research 蓝海检索切口｜【省钱替代】NotebookLM 标准版即可满配", "children": [{"id": "p6-3-cfg1", "title": "⚙️ 模型配置｜ChatGPT Python 代码沙盒（GPT-5 Thin…（思考深度：High；等效参数：temperature=0.2, to…）", "action": "模型：ChatGPT Python 代码沙盒（GPT-5 Thinking / o3）\n开关：必开：Python 沙盒实跑上传的 Excel/CSV 并出图；必关：人工口估或跳过代码绘制图表\n参数：思考深度：High；等效参数：temperature=0.2, top_p=0.85；量化计算打开率、完读率与跳出屏病灶\n省钱替代：o4-mini-high + Python 沙盒（常规后台数据复盘零额度压力）"}, {"id": "p6-3-cfg2", "title": "⚙️ 模型配置｜NotebookLM Plus（母本仓溯源问答）（思考深度：Medium；等效参数：temperature=0.35,…）", "action": "模型：NotebookLM Plus（母本仓溯源问答）\n开关：必开：仅基于母本仓 + 读者高赞长评来源 [1] 溯源；必关：脱离读者真实追问空想下期选题\n参数：思考深度：Medium；等效参数：temperature=0.35, top_p=0.85；直接产出下期 Gemini Deep Research 蓝海检索切口\n省钱替代：NotebookLM 标准版即可满配"}, {"id": "p6-3-b1", "title": "数据归因找 ChatGPT Python 沙盒：导出公众号后台 Excel 数据表拖进 ChatGPT，自动画图算出打开率、完读率与跳出屏病灶；"}, {"id": "p6-3-b2", "title": "长线专栏沉淀找 NotebookLM Plus：把高赞读者走心长留言追加进你的 NotebookLM 母本仓，直接碰撞出下一期 Gemini D…"}]}]}, {"id": "phase-7", "title": "阶段 6（附录）：双皇组合速查卡 & 6 大高频翻车 1 分钟急救包", "color": "#475569", "tag": "附录", "children": [{"id": "p7-1", "title": "核心工具矩阵与分工总览", "tool": "ChatGPT o3 深度视觉/逻辑推理", "url": "https://chatgpt.com", "action": "翻车现场现象：真实原因（1 分钟立刻怎么救）；1. 让同一个模型既写初稿又自己去 AI 味，改三遍还是满屏机器套话：触发了单一模型的“自恋盲区”，它觉得自己的概率分布最合理（严格执行异构交叉审稿：ChatGPT 写的稿子必须贴给 Google）；2. 微信读者反馈文章里的插图加载不出来显示裂图：直接把 ChatGPT 或 Gemini 网页里的外网图片复制贴进了公众号（所有图片一律先下载到电脑本地（含 Canvas 导出的封面 PNG）", "children": [{"id": "p7-1-b1", "title": "翻车现场现象：真实原因（1 分钟立刻怎么救）"}, {"id": "p7-1-b2", "title": "1. 让同一个模型既写初稿又自己去 AI 味，改三遍还是满屏机器套话：触发了单一模型的“自恋盲区”，它觉得自己的概率分布最合理（严格执行异构交叉审稿：ChatGPT 写的稿子必须贴给 Google）"}, {"id": "p7-1-b3", "title": "2. 微信读者反馈文章里的插图加载不出来显示裂图：直接把 ChatGPT 或 Gemini 网页里的外网图片复制贴进了公众号（所有图片一律先下载到电脑本地（含 Canvas 导出的封面 PNG））"}, {"id": "p7-1-b4", "title": "3. 直接让生图模型往封面上写 10 个中文字，出现个别错字乱码：海外多模态生图对复杂多汉字笔划仍有概率波动（生图一律出「预留上方空白的纯插画底图」，用 提示词 4.2 的 Ta）"}, {"id": "p7-1-b5", "title": "4. 跨两个平台来回粘贴草稿，段落空行和加粗符号丢了：点了普通选区复制，带入了各家网页渲染器的外层 HTML 标签（跨工具传递一律点界面自带的 「复制 Markdown」 按钮（或按 ）"}]}]}]};
+const GUIDE_KEY = "dual_wechat";
+const DATA = {"id": "root", "title": "ChatGPT × Gemini 双皇组合 · 微信公众号 AI 图文发布终极实战手册（2026 旗舰升级版）", "subtitle": "8 大分支 + 11 组可复制提示词/模板 + 全流程示范与急救包", "color": "#1E293B", "children": [{"id": "phase-0", "title": "文档导读：ChatGPT × Gemini 子产品与模型特性互补调度表", "color": "#7C3AED", "tag": "工具全景", "children": [{"id": "p0-1", "title": "核心工具矩阵与分工总览", "tool": "ChatGPT Images 2.6", "url": "https://chatgpt.com", "action": "拒绝同质化重复劳动！每一个子环节只派两家里真正的强项出场：", "children": [{"id": "p0-1-b1", "title": "0. 双核底座隔离：双仓分工：NotebookLM（Gemini Notebook） + ChatGPT Projects（Google 管 1M 零幻觉资料仓（含云端 Python 核数、S）"}, {"id": "p0-1-b2", "title": "1A. 广度+纵深双调研：先 Gemini Deep Research，精锐攻坚再上 GPT-6.3 Astra（Google 广度快扫（支持 NotebookLM 内嵌 Deep ）"}, {"id": "p0-1-b3", "title": "1B. 微信本土盲区校准：微信搜一搜 2 分钟采样 ➔ GPT-6.3 Astra（GPT-6.3 Astra（High 推理深度）高清识图与差异化逻辑）"}, {"id": "p0-1-b4", "title": "2A. 口述掏出活人真话：ChatGPT App Advanced Voice Mode（备选 Gemini 3.8 Live）（超自然端到端实时打断语音，挂断自动留存逐字稿进 Project）"}, {"id": "p0-1-b5", "title": "2B. 大纲与原声保真初稿：GPT-6.3 Astra / 6.2 Sol 搭骨 ➔ GPT-6.1 Terra（Canvas）写肉（理科推理脑排叙事弧线；GPT-6.1 Terra 高速自然人话创作脑）"}]}, {"id": "p0-2", "title": "💡 2026 双厂最新模型与思考档位速查表", "tool": "ChatGPT Images 2.6", "url": "https://chatgpt.com", "action": "2026 年 OpenAI 将独立推理系列统一收束为 GPT-6 家族 + Reasoning Effort 推理深度开关，Google 全面升级至 Gemini 4 家族。写公众号时严格区分「推理搭骨脑」与「人话创作脑」，既零机器味又极省配额：", "children": [{"id": "p0-2-b1", "title": "厂商与模块：推荐模型 / 档位（2026 最新）（核心定位与 Reasoning Effort / 思考档位）"}, {"id": "p0-2-b2", "title": "OpenAI 旗舰推理：GPT-6.3 Astra（最高峰深度推理与深色真机审图（Reasoning Effort: H）"}, {"id": "p0-2-b3", "title": "OpenAI 全能主力：GPT-6.2 Sol（全能主力工作马（Reasoning Effort: Medium /）"}, {"id": "p0-2-b4", "title": "OpenAI 人话创作 / 批处理：GPT-6.1 Terra / GPT-6 Luna（Terra 高速自然人话创作脑；Luna 轻量省配额批处理（Off ）"}, {"id": "p0-2-b5", "title": "Google 旗舰 1M 推理：Gemini 4 Carbon（1M 上下文旗舰深思考（Thinking: High / XHigh）"}]}]}, {"id": "phase-1", "title": "第 0 阶段：双皇分工基建与国内公众号三大补位铁律（15 分钟）", "color": "#4F46E5", "tag": "15 分钟", "children": [{"id": "p1-1", "title": "1. 纯海外双订阅发国内微信公众号的 3 条铁律", "tool": "ChatGPT Images 2.6", "url": "https://chatgpt.com", "action": "纯 Markdown 跨厂接力协议：从 NotebookLM 往 ChatGPT 传论据，或把初稿跨平台互审时，一律复制纯文本 Markdown…；本地上传微信官方图床铁律：无论是 Nano Banana 2.1、Gemini 3 Pro Image 还是 Images 2.6 生成的图片，…；“海外纯插画 + 浏览器真字体叠字”封面策略：两家海外模型画纯插画审美吊打全场，但不要强求它们在画面里直出十几个复杂汉字。用我们在阶段 4 内置", "children": [{"id": "p1-1-b1", "title": "纯 Markdown 跨厂接力协议：从 NotebookLM 往 ChatGPT 传论据，或把初稿跨平台互审时，一律复制纯文本 Markdown…"}, {"id": "p1-1-b2", "title": "本地上传微信官方图床铁律：无论是 Nano Banana 2.1、Gemini 3 Pro Image 还是 Images 2.6 生成的图片，…"}, {"id": "p1-1-b3", "title": "“海外纯插画 + 浏览器真字体叠字”封面策略：两家海外模型画纯插画审美吊打全场，但不要强求它们在画面里直出十几个复杂汉字。用我们在阶段 4 内置…"}]}, {"id": "p1-2", "title": "2. 一次性建好「Google 知识母本仓 + ChatGPT 创作执行仓」", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】NotebookLM（Gemini Notebook 源内溯源引擎）｜【开关】必开：仅勾选“个人历史原创代表作”资料源 + 溯源 [1]；必关：混勾外部行业报告（防稀释个人语感）｜【参数】思考深度：Medium；等效参数：temperature=0.3, top_p=0.85；严格提炼 ≤ 350 字纯 Markdown，严禁编造经历｜【省钱替代】NotebookLM 标准免费版在单本来源数内同等效果\n【模型】ChatGPT Projects（Instructions 永久系统指令仓）｜【开关】必开：Project 独立上下文隔离；必关：跨对话记忆混淆｜【参数】规则注入：永久锁定 12 个零容忍黑名单词 + 禁用 —— 与连续加粗列表；零额外推理消耗｜【省钱替代】ChatGPT Plus 标配即可满配", "children": [{"id": "p1-2-cfg1", "title": "⚙️ 模型配置｜NotebookLM（Gemini Notebook 源内溯…（思考深度：Medium；等效参数：temperature=0.3, …）", "action": "模型：NotebookLM（Gemini Notebook 源内溯源引擎）\n开关：必开：仅勾选“个人历史原创代表作”资料源 + 溯源 [1]；必关：混勾外部行业报告（防稀释个人语感）\n参数：思考深度：Medium；等效参数：temperature=0.3, top_p=0.85；严格提炼 ≤ 350 字纯 Markdown，严禁编造经历\n省钱替代：NotebookLM 标准免费版在单本来源数内同等效果"}, {"id": "p1-2-cfg2", "title": "⚙️ 模型配置｜ChatGPT Projects（Instructions …（规则注入：永久锁定 12 个零容忍黑名单词 + 禁用 —— 与连续加…）", "action": "模型：ChatGPT Projects（Instructions 永久系统指令仓）\n开关：必开：Project 独立上下文隔离；必关：跨对话记忆混淆\n参数：规则注入：永久锁定 12 个零容忍黑名单词 + 禁用 —— 与连续加粗列表；零额外推理消耗\n省钱替代：ChatGPT Plus 标配即可满配"}, {"id": "p1-2-p1", "title": "✨ 提示词 0.1｜在 NotebookLM 提取跨平台通用的《个人文风与反硅胶宪法》", "isPrompt": true, "prompt_title": "提示词 0.1｜在 NotebookLM 提取跨平台通用的《个人文风与反硅胶宪法》", "prompt": "✨ 提示词 0.1｜在 NotebookLM 提取跨平台通用的《个人文风与反硅胶宪法》\n\n请仅基于我上传的「我个人历史原创代表作」资料源，帮我逆向提取一份不超过 350 字、可直接粘贴进 ChatGPT Project `Instructions` 的《个人文风与反硅胶宪法》：\n1. 【句式呼吸指纹】：我的平均句长、分段行数上限、何时用“短句独立成段”、我最高频的 6～8 个口语过渡词与自嘲口吻；\n2. 【叙事温度与知识掏法】：我习惯如何从身边小窘境自然过渡到硬核概念（像老友闲聊顺手掏出来，绝不居高临下背教科书，绝不编造我没给过的虚假经历）；\n3. 【跨模型零容忍黑名单】：明确禁止出现“说白了、值得注意的是、不可否认、总而言之、综上所述、本质上、这意味着、换句话说、首先/其次/最后、赋能、抓手、当谈到…时”以及全篇禁止破折号“——”和连续超 3 行的机械加粗列表。", "tool": "NotebookLM (Gemini Notebook)", "url": "https://notebooklm.google.com"}, {"id": "p1-2-b1", "title": "在 Google NotebookLM（Gemini Notebook） 建《领域原典与代表作母本仓》："}, {"id": "p1-2-b2", "title": "上传你自己最满意的 10 篇历史原创文章 + 平时收集的行业原版 PDF 报告、CSV 数据表（支持云端 Python 核数）与 YouTube…"}, {"id": "p1-2-b3", "title": "发送下方 提示词 0.1 提取你的《个人文风与反硅胶宪法》。"}, {"id": "p1-2-b4", "title": "在 ChatGPT Projects 建《公众号创作执行室》："}, {"id": "p1-2-b5", "title": "把上一步 NotebookLM 提炼出的 350 字《个人文风与反硅胶宪法》直接粘贴进该 Project 的 Instructions 设置框永…"}]}]}, {"id": "phase-2", "title": "阶段 1：双皇分层调研 × 微信本土盲区校准（立项阶段）", "color": "#2563EB", "tag": "立项阶段", "children": [{"id": "p2-1", "title": "1.1 第一棒（省配额广扫）：用 Gemini Deep Research（或 NotebookLM 内嵌）横扫全球一手信源", "tool": "OpenAI ChatGPT (GPT-6)", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】Gemini Deep Research（Gemini 4 Carbon 深度检索档 / NotebookLM 内嵌）｜【开关】必开：Deep Research 跨语种多步深挖 + 完成后一键沉淀进 NotebookLM 溯源 [1]；必关：消耗 ChatGPT 月度有限深度研究次数｜【参数】思考深度：High；等效参数：temperature=0.25, top_p=0.85；覆盖论文/Substack/YouTube 实录并强制附原始出处链接｜【省钱替代】Gemini 4 Hydrogen / Helium + 联网搜索（日常快评轻量核查资料）\n\n日常选题立项优先调用配额充裕、检索极快的 Gemini Deep Research（驱动 Gemini 4 Carbon，也支持直接在 NotebookLM 内嵌 Deep Research 一键沉淀进本篇笔记本并调云端 Python 核对表格口径）： (报告生成后，一键保存在当前单篇专属 NotebookLM 笔记本锁死角标信源；若报告含大量原始统计数据，直接点开 NotebookLM 云端 Python 验算一遍环比/百分比防引用乌", "children": [{"id": "p2-1-cfg1", "title": "⚙️ 模型配置｜Gemini Deep Research（Gemini 4 …（思考深度：High；等效参数：temperature=0.25, t…）", "action": "模型：Gemini Deep Research（Gemini 4 Carbon 深度检索档 / NotebookLM 内嵌）\n开关：必开：Deep Research 跨语种多步深挖 + 完成后一键沉淀进 NotebookLM 溯源 [1]；必关：消耗 ChatGPT 月度有限深度研究次数\n参数：思考深度：High；等效参数：temperature=0.25, top_p=0.85；覆盖论文/Substack/YouTube 实录并强制附原始出处链接\n省钱替代：Gemini 4 Hydrogen / Helium + 联网搜索（日常快评轻量核查资料）"}, {"id": "p2-1-p1", "title": "✨ 提示词 1.1｜第一棒：Gemini Deep Research 跨语种广度检索（发给 Google Gemini / NotebookLM）", "isPrompt": true, "prompt_title": "提示词 1.1｜第一棒：Gemini Deep Research 跨语种广度检索（发给 Google Gemini / NotebookLM）", "prompt": "✨ 提示词 1.1｜第一棒：Gemini Deep Research 跨语种广度检索（发给 Google Gemini / NotebookLM）\n\n我准备写一篇面向中文微信公众号读者的深度图文，初步关注话题是：【填写方向，例如：AI 时代普通人如何构建不会被大模型轻易替代的“高辨识度个人表达与判断力”】。\n\n请用中英双语检索全球近两年的一手高质量信源（知名高校实证研究、Substack 热门专栏、YouTube 深度访谈实录、行业原版报告），用清爽中文输出：\n1. 【3 个反常识的一手研究发现或硬核实验】：写清机构、实验反差结论与原始链接；\n2. 【2～3 个鲜活的人物真实例子或大师神比喻】：带具体细节与原话；\n3. 【3 个高信息差破题切口】：评估哪个切口在国内中文互联网最具新鲜感。", "tool": "Gemini Deep Research", "url": "https://gemini.google.com"}]}, {"id": "p2-2", "title": "1.2 第二棒（2 分钟补盲 + 强推理拍板）：微信搜一搜采样喂给 GPT-6.3 Astra 敲定立项卡", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.3 Astra（顶配视觉与逻辑推理档）｜【开关】必开：上传微信搜一搜高赞截图 + Project 宪法上下文；必关：无图盲猜国内公众号同质化现状｜【参数】Reasoning Effort = High；等效参数：temperature=0.2~0.3, top_p=0.85；输出 ≤ 260 字立项卡 + 明确废话黑名单｜【省钱替代】GPT-6.2 Sol（Reasoning Effort = High 日常选题省 Astra 顶配额度）", "children": [{"id": "p2-2-cfg1", "title": "⚙️ 模型配置｜GPT-6.3 Astra（顶配视觉与逻辑推理档）（Reasoning Effort = High；等效参数：tempe…）", "action": "模型：GPT-6.3 Astra（顶配视觉与逻辑推理档）\n开关：必开：上传微信搜一搜高赞截图 + Project 宪法上下文；必关：无图盲猜国内公众号同质化现状\n参数：Reasoning Effort = High；等效参数：temperature=0.2~0.3, top_p=0.85；输出 ≤ 260 字立项卡 + 明确废话黑名单\n省钱替代：GPT-6.2 Sol（Reasoning Effort = High 日常选题省 Astra 顶配额度）"}, {"id": "p2-2-p1", "title": "✨ 提示词 1.2｜第二棒：GPT-6.3 Astra 结合微信搜一搜截图做本土差异化立项", "isPrompt": true, "prompt_title": "提示词 1.2｜第二棒：GPT-6.3 Astra 结合微信搜一搜截图做本土差异化立项", "prompt": "✨ 提示词 1.2｜第二棒：GPT-6.3 Astra 结合微信搜一搜截图做本土差异化立项\n\n这是我刚用 Gemini Deep Research 挖到的海外一手弹药摘要：【粘贴 3 个核心发现】，以及我刚在电脑「微信搜一搜」截到的国内公众号同话题现状图【上传截图】。\n此外，我准备放进文中的 2 个亲身真实经历碎片是：\n- 经历 1：【填写你的真实踩坑细节】\n- 经历 2：【填写你的真实顿悟/实操细节】\n\n请发挥深度视觉与逻辑推理能力帮我拍板：\n1. 【避开国内同质化】：看一眼微信截图，国内公众号已经写烂的套路是什么？上面哪一个海外一手弹药嫁接我的亲身经历最能打出“降维打击”？\n2. 【输出《一页纸文章立项卡》（260 字内）】：锁定 ① 目标读者具体处境；② 全文唯一核心主线句；③ 准备顺手掏出的 2 个带出处硬核论据；④ 贯穿全篇的统一插画主角与 4 张视觉卡片规划；⑤ 本篇坚决砍掉不写的背景废话。", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com"}, {"id": "p2-2-b1", "title": "打开电脑微信 「搜一搜 → 文章」 输入核心词，扫一眼近期同题文章标题并截 2 张高赞文章开头/评论区图；"}, {"id": "p2-2-b2", "title": "在 ChatGPT Project 新建对话并切换到 GPT-6.3 Astra（Reasoning Effort = High），将 Gemi…"}]}, {"id": "p2-3", "title": "✅ 阶段一验收标准", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com", "action": "立项卡同时融合了 Gemini 挖出的一手信源（NotebookLM 角标可查）、GPT-6.3 Astra 校准过的微信差异化切口与你自己的真实经历碎片。"}]}, {"id": "phase-3", "title": "阶段 2：Advanced Voice 采风 × GPT-6.3 Astra/Sol 搭骨 × GPT-6.1 Terra 原声成稿", "color": "#0D9488", "tag": "模块 3", "children": [{"id": "p3-1", "title": "2.1 第一棒（ChatGPT App Advanced Voice Mode）：散步 6 分钟特稿记者追问掏真话", "tool": "ChatGPT 高级实时语音", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT App Advanced Voice（端到端实时语音模型）｜【开关】必开：在 Project 会话内直拨（挂断自动落存逐字稿）+ 随时自然打断；必关：通话中长篇书面总结与重度推理模式｜【参数】语态参数：等效 temperature=0.75~0.85, top_p=0.92；每回合仅问 1 题（5~6 问）专掏具象画面与口语原词｜【省钱替代】ChatGPT 标准语音转写或 Google Gemini 3.8 Live（实时语音额度紧张时替代）\n\n在手机上打开 ChatGPT App 进入你的 Project 当前会话，先发下面文字指令，再点右下角语音声波按钮边走边聊 6 分钟（若想在 Google 侧采风也可用 Gemini 3.8 Live）：", "children": [{"id": "p3-1-cfg1", "title": "⚙️ 模型配置｜ChatGPT App Advanced Voice（端到端…（语态参数：等效 temperature=0.75~0.85, top…）", "action": "模型：ChatGPT App Advanced Voice（端到端实时语音模型）\n开关：必开：在 Project 会话内直拨（挂断自动落存逐字稿）+ 随时自然打断；必关：通话中长篇书面总结与重度推理模式\n参数：语态参数：等效 temperature=0.75~0.85, top_p=0.92；每回合仅问 1 题（5~6 问）专掏具象画面与口语原词\n省钱替代：ChatGPT 标准语音转写或 Google Gemini 3.8 Live（实时语音额度紧张时替代）"}, {"id": "p3-1-p1", "title": "✨ 提示词 2.1｜ChatGPT Advanced Voice「特稿编辑 5 连追问掏真话」指令", "isPrompt": true, "prompt_title": "提示词 2.1｜ChatGPT Advanced Voice「特稿编辑 5 连追问掏真话」指令", "prompt": "✨ 提示词 2.1｜ChatGPT Advanced Voice「特稿编辑 5 连追问掏真话」指令\n\n接下来开启实时语音，请你扮演敏锐但温和的《纽约客》特稿编辑，围绕上面的《文章立项卡》采访我：\n1. 每次只问我 1 个简短具体的问题（共 5～6 个回合），逼我说出当时的具体动作画面、狼狈或惊喜的身体体感、以及我平时跟朋友吐槽时的原味大白话；\n2. 只要我说得太抽象空洞，立刻打断追问：“当时具体发生了哪一幕？”\n3. 通话中不要长篇总结，挂断后我回电脑端让你搭大纲。现在请问第 1 个问题！", "tool": "ChatGPT 高级实时语音", "url": "https://chatgpt.com"}]}, {"id": "p3-2", "title": "2.2 第二棒（GPT-6.3 Astra / GPT-6.2 Sol）：排定 5 维标题与带视觉槽位的呼吸大纲", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.3 Astra / GPT-6.2 Sol（理科逻辑推理搭骨脑）｜【开关】必开：Project 宪政上下文 + 挂载口述实录与 NotebookLM 角标论据；必关：直接拿重推理档顺手写感性正文（必变干瘪报告腔）｜【参数】Reasoning Effort = High；等效参数：temperature=0.25~0.3, top_p=0.85；严格每 400 字预埋视觉槽位 + 首屏前 100 字｜【省钱替代】常规 2000 字中篇结构搭骨用 GPT-6.2 Sol（Medium）性价比最高\n\n回到电脑端同一对话（语音记录已自动躺在屏幕上），切 GPT-6.3 Astra（或主力档 GPT-6.2 Sol，Reasoning Effort = High）排定施工图：", "children": [{"id": "p3-2-cfg1", "title": "⚙️ 模型配置｜GPT-6.3 Astra / GPT-6.2 Sol（理科…（Reasoning Effort = High；等效参数：tempe…）", "action": "模型：GPT-6.3 Astra / GPT-6.2 Sol（理科逻辑推理搭骨脑）\n开关：必开：Project 宪政上下文 + 挂载口述实录与 NotebookLM 角标论据；必关：直接拿重推理档顺手写感性正文（必变干瘪报告腔）\n参数：Reasoning Effort = High；等效参数：temperature=0.25~0.3, top_p=0.85；严格每 400 字预埋视觉槽位 + 首屏前 100 字\n省钱替代：常规 2000 字中篇结构搭骨用 GPT-6.2 Sol（Medium）性价比最高"}, {"id": "p3-2-p1", "title": "✨ 提示词 2.2｜`GPT-6.3 Astra / 6.2 Sol` 推理脑：基于语音实录生成「5 维标题 + 首屏 3 行 + 呼吸大纲」", "isPrompt": true, "prompt_title": "提示词 2.2｜`GPT-6.3 Astra / 6.2 Sol` 推理脑：基于语音实录生成「5 维标题 + 首屏 3 行 + 呼吸大纲」", "prompt": "✨ 提示词 2.2｜`GPT-6.3 Astra / 6.2 Sol` 推理脑：基于语音实录生成「5 维标题 + 首屏 3 行 + 呼吸大纲」\n\n语音采风完毕！请结合上面我的口述原话、NotebookLM 锁死的一手硬核论据与本 Project 文风宪法，输出：\n1. 【5 维高打开率标题】（亲测反差 / 痛点戳心 / 一手实验揭秘 / 数字获得 / 老友私聊 各 2 个，16～25 字，克制锋利），推荐 Top 2；\n2. 【首屏黄金前 100 字（前 3 行）】：直接截取我语音里最扎心有画面的第一幕开场，每段 ≤ 2 句话，零废话铺垫；\n3. 【图文呼吸感施工大纲（约 2500 字，4 个板块）】：每节标明核心论点、嵌入我的哪句口述原话、如何顺手掏出一手论据、结尾扣主线过渡句，并每 400 字预埋视觉锚点（`[🎨 Nano Banana 2.1 连载插画]` / `[⚡ 微信原生点击翻面 SVG 对比卡]` / `[📸 实操截图]`）。", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com"}]}, {"id": "p3-3", "title": "2.3 第三棒（切回 GPT-6.1 Terra + 开启 ChatGPT Canvas）：松弛灵动分节写正文", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.1 Terra（高速自然人话创作脑）+ ChatGPT Canvas｜【开关】必开：Canvas 双栏画布 + Project 文风宪法；必关：重度推理档（彻底避免汇报腔与西式翻译腔）｜【参数】Reasoning Effort = Off / Low，等效 temperature=0.75~0.8, top_p=0.92；分 2 节各写约 1300 字、每段 ≤ 3 句、零黑名单词与 ——｜【省钱替代】Gemini 4 Neon + Canvas 或 Gemini 4 Hydrogen（极速高配额成稿替代）\n\n切记切换模型：把模型从重推理搭骨档切回语感最自然鲜活的高速人话创作脑 GPT-6.1 Terra 并开启 Canvas，分 2 次完成全文初稿拼装：", "children": [{"id": "p3-3-cfg1", "title": "⚙️ 模型配置｜GPT-6.1 Terra（高速自然人话创作脑）+ Chat…（Reasoning Effort = Off / Low，等效 te…）", "action": "模型：GPT-6.1 Terra（高速自然人话创作脑）+ ChatGPT Canvas\n开关：必开：Canvas 双栏画布 + Project 文风宪法；必关：重度推理档（彻底避免汇报腔与西式翻译腔）\n参数：Reasoning Effort = Off / Low，等效 temperature=0.75~0.8, top_p=0.92；分 2 节各写约 1300 字、每段 ≤ 3 句、零黑名单词与 ——\n省钱替代：Gemini 4 Neon + Canvas 或 Gemini 4 Hydrogen（极速高配额成稿替代）"}, {"id": "p3-3-p1", "title": "✨ 提示词 2.3｜`GPT-6.1 Terra + Canvas` 人话创作脑：原声保真分节成稿指令", "isPrompt": true, "prompt_title": "提示词 2.3｜`GPT-6.1 Terra + Canvas` 人话创作脑：原声保真分节成稿指令", "prompt": "✨ 提示词 2.3｜`GPT-6.1 Terra + Canvas` 人话创作脑：原声保真分节成稿指令\n\n请在右侧 Canvas 画布中，严格按确认大纲与 Project 文风宪法，先写【开篇 + 第 1、2 板块】（约 1300 字，确认语感后再写后半篇与回环呼应结尾）：\n1. 100% 保留我语音记录里的口语原词、自嘲与体感细节，只删口误理顺衔接，绝不把大白话改成书面成语或咨询汇报体；\n2. 引入海外一手研究时必须像“喝咖啡聊到兴头上顺手提一嘴”一样通俗，严禁英文长定语翻译腔；\n3. 每段严格 ≤ 3 句话，关键洞察处用「3～8 字短句独立成段」留出手机阅读呼吸感；\n4. 原样保留视觉占位标记，零黑名单词、零破折号“——”。", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com"}]}, {"id": "p3-4", "title": "✅ 阶段二验收标准", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com", "action": "初稿在 ChatGPT Canvas 右栏拼装完毕，兼具真人口述烟火气与全球一手论据深度，首尾回环呼应。"}]}, {"id": "phase-4", "title": "阶段 3：异构双皇「红蓝军交叉去 AI 化」+ NotebookLM 播客/核数 + Python 沙盒（核心王牌！）", "color": "#DC2626", "tag": "核心王牌！", "children": [{"id": "p4-1", "title": "3.1 第一关（蓝军挑刺 · Google Gemini Canvas 驱动 Gemini 4 Neon / Carbon）：异构换脑杀 GPT 腔", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】Gemini 4 Neon（或深长文 Gemini 4 Carbon）+ Gemini Canvas（异构蓝军）｜【开关】必开：Canvas 右栏框选局部微创 + 纯 Markdown 粘贴；必关：同厂 ChatGPT 自审、整篇重吐覆盖原味口语｜【参数】创作微调：Thinking = Medium（或关重思考防改回报告腔），等效 temperature=0.7~0.75, top_p=0.90；先输出微创定位单 + 2 个本土类比 + 4 句 ≤ 25 字金句｜【省钱替代】Gemini 4 Hydrogen / Helium + Canvas（高频划词润色几乎零配额压力）\n\n把 GPT-6.1 Terra 写好的初稿复制粘贴进 gemini.google.com（开启 Gemini Canvas，切 Gemini 4 Neon 或深度长文切 Gemini 4 Carbon），让异构大脑毫不留情地挑刺并提纯金句：", "children": [{"id": "p4-1-cfg1", "title": "⚙️ 模型配置｜Gemini 4 Neon（或深长文 Gemini 4 Ca…（创作微调：Thinking = Medium（或关重思考防改回报告腔…）", "action": "模型：Gemini 4 Neon（或深长文 Gemini 4 Carbon）+ Gemini Canvas（异构蓝军）\n开关：必开：Canvas 右栏框选局部微创 + 纯 Markdown 粘贴；必关：同厂 ChatGPT 自审、整篇重吐覆盖原味口语\n参数：创作微调：Thinking = Medium（或关重思考防改回报告腔），等效 temperature=0.7~0.75, top_p=0.90；先输出微创定位单 + 2 个本土类比 + 4 句 ≤ 25 字金句\n省钱替代：Gemini 4 Hydrogen / Helium + Canvas（高频划词润色几乎零配额压力）"}, {"id": "p4-1-p1", "title": "✨ 提示词 3.1｜第一关（异构交叉审稿）：让 Gemini 4 揪出 GPT 惯用机器腔并提纯金句", "isPrompt": true, "prompt_title": "提示词 3.1｜第一关（异构交叉审稿）：让 Gemini 4 揪出 GPT 惯用机器腔并提纯金句", "prompt": "✨ 提示词 3.1｜第一关（异构交叉审稿）：让 Gemini 4 揪出 GPT 惯用机器腔并提纯金句\n\n这篇公众号初稿是由另一个大模型辅助扩写的。请你作为极其敏锐的异构主编，在左侧列出一份《异构去 AI 化微创定位单》（先不要全篇重吐覆盖我的原味口语！）：\n1. 【揪出对方模型的习惯性套路】：精确指出哪几句带有明显的 AI 工整对称感、生硬过渡词、西式长定语翻译腔或“强行升华爹味”，并给出更接地气、带点口语毛边的地道中文短句替法；\n2. 【干巴概念转神类比】：挑出 1～2 处讲实验/理论还不够通俗的地方，给我 2 个一秒听懂的本土生活比喻；\n3. 【提纯 4 句朋友圈社交货币金句】：为每个板块提纯 1 句 ≤ 25 字、克制犀利、适合读者划线截图发朋友圈的镇场金句。\n方便我在右侧 Gemini Canvas 直接框选对应句子微创替换！", "tool": "Google Gemini 4", "url": "https://gemini.google.com"}]}, {"id": "p4-2", "title": "3.2 第二关（听觉审稿 + 事实核数 · Google NotebookLM Studio & 云端 Python）：耳朵抓断点、代码核真数", "tool": "NotebookLM (Gemini Notebook)", "url": "https://notebooklm.google.com", "action": "⚙️ 模型与参数设置：\n【模型】NotebookLM（Studio 双人播客 + 云端 Python 核数）｜【开关】必开：Audio Overview → Customize 中文挑刺提示词 + 仅勾选本篇终审稿与一手数据表（溯源 [1]）；必关：混入无关旧笔记本资料｜【参数】核心参数：中文双人编辑犀利挑刺模式，1.5x 倍速盲听 3 分钟，发虚/绕弯段落直接删 30% 赘肉｜【省钱替代】日常短评可用系统自带 TTS 朗读速听，省去播客生成等待时间\n\n把 Gemini Canvas 微创完的文稿贴进 NotebookLM（Gemini Notebook）：", "children": [{"id": "p4-2-cfg1", "title": "⚙️ 模型配置｜NotebookLM（Studio 双人播客 + 云端 Py…（核心参数：中文双人编辑犀利挑刺模式，1.5x 倍速盲听 3 分钟，发…）", "action": "模型：NotebookLM（Studio 双人播客 + 云端 Python 核数）\n开关：必开：Audio Overview → Customize 中文挑刺提示词 + 仅勾选本篇终审稿与一手数据表（溯源 [1]）；必关：混入无关旧笔记本资料\n参数：核心参数：中文双人编辑犀利挑刺模式，1.5x 倍速盲听 3 分钟，发虚/绕弯段落直接删 30% 赘肉\n省钱替代：日常短评可用系统自带 TTS 朗读速听，省去播客生成等待时间"}, {"id": "p4-2-b1", "title": "云端 Python 核数（如文中有调研数据）：对照第 1 阶段存入的原始研报/数据表，让 NotebookLM 跑云端 Python 复核文中引…"}, {"id": "p4-2-b2", "title": "Studio 播客听审：点右侧 Studio → Audio Overview → Customize 生成一段中文双人编辑对谈播客（同时可按需…"}]}, {"id": "p4-3", "title": "3.3 第三关（代码硬测 · ChatGPT Python 沙盒）：运行单元测试脚本量化清零", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT Python 代码沙盒（GPT-6.2 Sol）｜【开关】必开：Code Interpreter / Python 代码沙盒真跑脚本；必关：不执行代码直接肉眼回复“已检查通过”｜【参数】Reasoning Effort = Medium；等效参数：temperature=0.2, top_p=0.85；硬指标：14 个禁词与 —— 全归 0，精准排查 >130 字长段与极限词｜【省钱替代】GPT-6 Luna + Python 沙盒（确定性脚本扫描最省配额）\n\n把定稿贴回 ChatGPT，启动 Python 代码解释器做最后一次铁面无私的代码级扫描：", "children": [{"id": "p4-3-cfg1", "title": "⚙️ 模型配置｜ChatGPT Python 代码沙盒（GPT-6.2 So…（Reasoning Effort = Medium；等效参数：tem…）", "action": "模型：ChatGPT Python 代码沙盒（GPT-6.2 Sol）\n开关：必开：Code Interpreter / Python 代码沙盒真跑脚本；必关：不执行代码直接肉眼回复“已检查通过”\n参数：Reasoning Effort = Medium；等效参数：temperature=0.2, top_p=0.85；硬指标：14 个禁词与 —— 全归 0，精准排查 >130 字长段与极限词\n省钱替代：GPT-6 Luna + Python 沙盒（确定性脚本扫描最省配额）"}, {"id": "p4-3-p1", "title": "✨ 提示词 3.2｜第三关：ChatGPT Python 沙盒运行「零硅胶单元测试脚本」终检", "isPrompt": true, "prompt_title": "提示词 3.2｜第三关：ChatGPT Python 沙盒运行「零硅胶单元测试脚本」终检", "prompt": "✨ 提示词 3.2｜第三关：ChatGPT Python 沙盒运行「零硅胶单元测试脚本」终检\n\n请调用你的 Python 代码解释器运行真实脚本，对下面这篇终审稿做上线前硬指标验收：\n1. 逐词计数 `[\"说白了\", \"值得注意的是\", \"不可否认\", \"总而言之\", \"综上所述\", \"本质上\", \"这意味着\", \"换句话说\", \"首先\", \"其次\", \"赋能\", \"抓手\", \"当谈到\", \"——\"]`（必须全部为 0，若有任何非 0 命中请精确报出行号与替换句）；\n2. 检查是否有任何超过 130 字（手机竖屏超 4 行半）的大黑块自然段；\n3. 检查错别字、“的地得”混用、中英文数字漏空格及微信公众号违规绝对化极限词（如“史上最强/100%”）。\n\n【粘贴定稿全文】：\n【在此粘贴】", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com"}]}, {"id": "p4-4", "title": "✅ 阶段三验收标准", "tool": "OpenAI ChatGPT (GPT-6)", "url": "https://chatgpt.com", "action": "经 Gemini 4 异构挑刺、NotebookLM 云端 Python 核数与播客听审、ChatGPT Python 脚本扫描三关全绿通过，黑名单词与破折号 100% 归零。"}]}, {"id": "phase-5", "title": "阶段 4：Nano Banana 2.1 连载插画 × Images 2.6 精修 × Canvas Preview 封面叠字与微信交互排版台", "color": "#EA580C", "tag": "模块 5", "children": [{"id": "p5-1", "title": "4.1 视觉双皇联手：Google Nano Banana 2.1（+ Gemini 3 Pro Image 4K）锁死同主角连画 × OpenAI Images 2.6 局部精修/GIF", "tool": "ChatGPT Images 2.6", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】Google Nano Banana 2.1（连载同主角插画）/ Gemini 3 Pro Image（4K 精排）｜【开关】必开：上传首图作参考图 / 同对话连续多轮追问锁主角；必关：画面内生成文字、透明底与暗黑赛博风｜【参数】核心参数：封面 16:9 / 21:9（主体锁正中偏下 1:1 安全区、上方留 #FAF8F5 空白），正文 16:9、禁文字｜【省钱替代】正文插画全用 Nano Banana 2.1 标准直出，仅封面精品图按需切 Gemini 3 Pro Image 4K\n【模型】OpenAI Images 2.6（高速局部精修 + 轻量 GIF 动图）｜【开关】必开：局部选区精修（仅修瑕疵区域）或输出微信可直传的轻量化 GIF；必关：整图重绘破坏主角一致性｜【参数】核心参数：局部精细重绘，严守周边光影与 #FAF8F5 实色底一致；GIF 控制 ≤ 2MB 防微信加载慢｜【省钱替代】轻微构图微调直接在同一 Gemini 对话里让 Nano Banana 2.1 多轮改图省切换\n\n在跨多张图锁死同一个插画角色长相、服饰与纸张笔触的多轮改图连载上，Nano Banana 2.1 稳如磐石（重大封面或需印刷级 4K 细节精排时可切 Gemini 3 Pro Image）！打开 gemini.google.com 发送下方指令先画无字封面底图，再在同一对话连出 3～4 张正文分镜； 若某张图角落有小瑕疵，或想在关键概念段插一张 3 秒循环的轻量化 GIF 动图提升完读率，把单张原图丢给 ChatGPT", "children": [{"id": "p5-1-cfg1", "title": "⚙️ 模型配置｜Google Nano Banana 2.1（连载同主角插画…（核心参数：封面 16:9 / 21:9（主体锁正中偏下 1:1 安全…）", "action": "模型：Google Nano Banana 2.1（连载同主角插画）/ Gemini 3 Pro Image（4K 精排）\n开关：必开：上传首图作参考图 / 同对话连续多轮追问锁主角；必关：画面内生成文字、透明底与暗黑赛博风\n参数：核心参数：封面 16:9 / 21:9（主体锁正中偏下 1:1 安全区、上方留 #FAF8F5 空白），正文 16:9、禁文字\n省钱替代：正文插画全用 Nano Banana 2.1 标准直出，仅封面精品图按需切 Gemini 3 Pro Image 4K"}, {"id": "p5-1-cfg2", "title": "⚙️ 模型配置｜OpenAI Images 2.6（高速局部精修 + 轻量 …（核心参数：局部精细重绘，严守周边光影与 #FAF8F5 实色底一致；…）", "action": "模型：OpenAI Images 2.6（高速局部精修 + 轻量 GIF 动图）\n开关：必开：局部选区精修（仅修瑕疵区域）或输出微信可直传的轻量化 GIF；必关：整图重绘破坏主角一致性\n参数：核心参数：局部精细重绘，严守周边光影与 #FAF8F5 实色底一致；GIF 控制 ≤ 2MB 防微信加载慢\n省钱替代：轻微构图微调直接在同一 Gemini 对话里让 Nano Banana 2.1 多轮改图省切换"}, {"id": "p5-1-p1", "title": "✨ 提示词 4.1｜Google Nano Banana 2.1 锁定专属主角：生成封面纯插画底图 + 连载正文分镜", "isPrompt": true, "prompt_title": "提示词 4.1｜Google Nano Banana 2.1 锁定专属主角：生成封面纯插画底图 + 连载正文分镜", "prompt": "✨ 提示词 4.1｜Google Nano Banana 2.1 锁定专属主角：生成封面纯插画底图 + 连载正文分镜\n\n请帮我生成第 1 张宽幅横版纯插画（比例 16:9 或 21:9，作为微信公众号封面底图，画面内严格不要出现任何文字）：\n- 【全程锁定视觉基准】：《纽约客》现代人文杂志扁平手绘插画风，实色暖米白特种纸背景（#FAF8F5，绝不用透明底或暗黑赛博风），克莱因蓝（#1A73E8）与暖琥珀橙（#EA580C）高级撞色，炭灰手绘线条，留白充足。\n- 【全程锁定主角】：一位戴圆框眼镜、穿深蓝针织衫的东亚青年创作者。\n- 【封面构图铁律】：核心画面主体集中在**正中央偏下 1:1 正方形安全区内**，正上方留出干净清爽的暖米白纸张留白区（方便我下一步压上高清中文标题大字），左右两侧柔和延展留白，确保同时兼容 2.35:1 宽图与正中间 1:1 朋友圈方图！\n- 本张核心画面隐喻：【填入封面画面，例如：两个不同颜色的发光齿轮大脑一左一右默契配合，帮书桌前微笑喝咖啡的主角把乱麻丝线织成发光的金色画卷】。", "tool": "Nano Banana 2.1", "url": "https://gemini.google.com"}, {"id": "p5-1-b1", "title": "为什么配图首选 Google Nano Banana 2.1 立基准？"}, {"id": "p5-1-b2", "title": "为什么局部精修与轻量 GIF 动图交给 OpenAI Images 2.6？"}]}, {"id": "p5-2", "title": "4.2 神级补短板：在 ChatGPT Canvas Preview 一键运行「双比例中文封面叠字 + 微信原生点击翻面 SVG + 全文排版三合一工坊」！", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.2 Sol / GPT-6.3 Astra + ChatGPT Canvas Preview｜【开关】必开：Canvas + 右上角 Preview 实时运行 + 零外部 CDN 依赖；必关：SVG 含 <script>、透明底板与低推理档写复杂排版台｜【参数】Reasoning Effort = High；等效参数：temperature=0.2, top_p=0.85；精准编译 900×383 叠字器 + 微信白名单 <animate begin=\"click\"> + 全 inline style｜【省钱替代】Google AI Studio (Build) 驱动 Gemini 4 Neon 亦可生成；首版保存 HTML 到本地永久复用，0 重复消耗\n\n打开 ChatGPT 切换到 GPT-6.2 Sol（复杂 SVG 交互或首次定制可切 GPT-6.3 Astra，Reasoning Effort = High）并开启 Canvas，发送下面提示词——生成后直接点右上角 Preview，就能在网页右侧一次性搞定：① 把纯插画叠上 100% 锐利中文大标题并带 2.35:1 / 1:1 安全裁剪辅助线导出高清封面 PNG；② 一键复制大号同款点击翻面微信原生 SVG 卡片；③ 深浅色预", "children": [{"id": "p5-2-cfg1", "title": "⚙️ 模型配置｜GPT-6.2 Sol / GPT-6.3 Astra + …（Reasoning Effort = High；等效参数：tempe…）", "action": "模型：GPT-6.2 Sol / GPT-6.3 Astra + ChatGPT Canvas Preview\n开关：必开：Canvas + 右上角 Preview 实时运行 + 零外部 CDN 依赖；必关：SVG 含 <script>、透明底板与低推理档写复杂排版台\n参数：Reasoning Effort = High；等效参数：temperature=0.2, top_p=0.85；精准编译 900×383 叠字器 + 微信白名单 <animate begin=\"click\"> + 全 inline style\n省钱替代：Google AI Studio (Build) 驱动 Gemini 4 Neon 亦可生成；首版保存 HTML 到本地永久复用，0 重复消耗"}, {"id": "p5-2-p1", "title": "✨ 提示词 4.2｜在 ChatGPT Canvas 生成并实时 Preview 运行「双比例中文封面叠字 + 微信原生 SVG + 富文本排版三合一工坊」", "isPrompt": true, "prompt_title": "提示词 4.2｜在 ChatGPT Canvas 生成并实时 Preview 运行「双比例中文封面叠字 + 微信原生 SVG + 富文本排版三合一工坊」", "prompt": "✨ 提示词 4.2｜在 ChatGPT Canvas 生成并实时 Preview 运行「双比例中文封面叠字 + 微信原生 SVG + 富文本排版三合一工坊」\n\n请在右侧 Canvas 编写一个完整的单文件 HTML 工具（零外部依赖，方便我直接点右上角 `Preview` 运行，也可下载本地永久使用），包含 3 个实用 Tab：\n\n【Tab 1：公众号双比例安全封面 · 零乱码中文叠字导出器】\n- 支持我拖入/选择刚才下载的封面纯插画底图，自动置于 `900 × 383`（标准 2.35:1）HTML5 `<canvas>` 画布上（居中裁剪铺满）；\n- 支持开关显示「正中央 383×383 (1:1 朋友圈分享安全框) 虚线辅助线」（导出 PNG 时自动隐藏辅助线！）；\n- 支持我输入 4～8 字中文主标题与副标题标签，使用系统高清宋黑字体（`\"Songti SC\", \"Noto Serif SC\", \"PingFang SC\"`）、可调字号颜色与柔和半透明暖米白衬底胶囊排在正中央 1:1 安全区内，点击【⬇ 导出 900×383 高清无乱码封面 PNG】一键下载！\n\n【Tab 2：大号同款 · 微信原生无 JS 点击翻面 SVG 对比卡】\n- 严禁依赖 `<script>`，100% 使用微信公众平台白名单支持的 `<section style=\"...\">` + `<svg viewBox=\"0 0 720 ...\">` `<set>/<animate begin=\"click\">` 实现手指点击翻面切换（最底层铺 `#FAF8F5` 实色暖白矩形防微信深色模式变黑隐身）：\n  - 正面（红框）：「❌ 单一模型自嗨写出的硅胶排比段（👆手指点一下看异构双皇精修版）」+ 【填入 3 行反面句】\n  - 反面（克莱因蓝框）：「✅ 双皇异构红蓝军打磨后的活人定稿」+ 【填入 3 行正面定稿】\n- 提供【📋 一键复制微信原生 SVG 交互卡】按钮。\n\n【Tab 3：全文极简杂志风内联富文本渲染 + 微信深浅色双模预览】\n- 左栏粘贴定稿 Markdown（默认预置我下方定稿），右栏 375px 手机预览带【☀️ 浅色 / 🌙 微信夜间深色模式】仿真开关与【📋 一键复制整篇微信富文本】按钮；\n- 全部编译为 inline `style`：正文 `15px` `#2B2B2B`、行高 `1.82`、字距 `0.6px`、段距 `18px`（段首不缩进）；`##` 克莱因蓝 `#1A73E8` 圆角胶囊；`**加粗**` 深蓝字配柔和暖琥珀荧光笔下划线；`> ` 引用块 `#F8FAFC` 实底圆角框；`*▲ 图注*` 居中 `12.5px` 浅灰图注。\n\n【预置本篇定稿 Markdown】：\n【粘贴阶段 3 终审定稿】", "tool": "ChatGPT Canvas (双栏+Preview)", "url": "https://chatgpt.com"}]}, {"id": "p5-3", "title": "✅ 阶段四验收标准", "tool": "微信公众平台 + 手机微信真机", "url": "https://mp.weixin.qq.com", "action": "封面叠字导出 900×383 PNG 汉字锐利无瑕且严格落在 1:1 安全框内；所有正文插图与 GIF 已存本地拖入公众号官方图床；富文本与点击翻面 SVG 卡片贴入后台一次成型。"}]}, {"id": "phase-6", "title": "阶段 5：GPT-6.3 Astra 深色真机终检、Omni 1.2 Flash / Sora 2 视频导流与数据复盘飞轮", "color": "#059669", "tag": "模块 6", "children": [{"id": "p6-1", "title": "5.1 手机微信浅/深双模真机截图 ➔ 丢给 GPT-6.3 Astra 终检把关", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】GPT-6.3 Astra（顶配深色真机审图档）｜【开关】必开：上传浅色 + 夜间深色截图与 1:1 转发方图 + 高精度细查；必关：关闭推理快聊模式（易漏检深色隐身字与裁切事故）｜【参数】Reasoning Effort = High；等效参数：temperature=0.25, top_p=0.85；先精准视觉排雷，再输出 60 字摘要 / ≤75 字导语 / 60 字首评｜【省钱替代】GPT-6.2 Sol（Medium 日常短评轻量图文终检省 Astra 配额）；文案润色可切 GPT-6.1 Terra", "children": [{"id": "p6-1-cfg1", "title": "⚙️ 模型配置｜GPT-6.3 Astra（顶配深色真机审图档）（Reasoning Effort = High；等效参数：tempe…）", "action": "模型：GPT-6.3 Astra（顶配深色真机审图档）\n开关：必开：上传浅色 + 夜间深色截图与 1:1 转发方图 + 高精度细查；必关：关闭推理快聊模式（易漏检深色隐身字与裁切事故）\n参数：Reasoning Effort = High；等效参数：temperature=0.25, top_p=0.85；先精准视觉排雷，再输出 60 字摘要 / ≤75 字导语 / 60 字首评\n省钱替代：GPT-6.2 Sol（Medium 日常短评轻量图文终检省 Astra 配额）；文案润色可切 GPT-6.1 Terra"}, {"id": "p6-1-p1", "title": "✨ 提示词 5.1｜GPT-6.3 Astra 手机深浅双模真机截图终审 + 冷启动裂变套件", "isPrompt": true, "prompt_title": "提示词 5.1｜GPT-6.3 Astra 手机深浅双模真机截图终审 + 冷启动裂变套件", "prompt": "✨ 提示词 5.1｜GPT-6.3 Astra 手机深浅双模真机截图终审 + 冷启动裂变套件\n\n这是我手机微信真机预览的【朋友圈分享小方图 + 正文浅色与夜间深色模式截图】。\n请你放大检查画面细节并输出冷启动文案：\n1. 【深浅双模视觉排雷】：朋友圈 1:1 小方图上的中文标题和主角有没有被切边？夜间深色模式下 SVG 卡片、插画边框与引用框有没有任何文字发暗隐身或刺眼纯白块？\n2. 【冷启动三件套】：围绕标题《【粘贴标题】》写出：① 60 字反差钩子后台摘要（不重复标题）；② 朋友圈 3 版克制真诚导语（幕后踩坑版 / 划重点利他版 / 金句共鸣版，≤75 字）；③ 评论区「作者置顶互动首评」（60 字内，提醒点文内翻面 SVG 卡并抛一个二选一互动提问）。", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com"}, {"id": "p6-1-b1", "title": "在 mp.weixin.qq.com 填好摘要、勾选原创与 #合集标签，点「预览」发到个人手机微信；"}, {"id": "p6-1-b2", "title": "手机不开任何代理，在浅色模式与夜间深色模式下各滑读并截 2 张关键屏 + 朋友圈转发卡片图，丢给 GPT-6.3 Astra（Reasoning…"}]}, {"id": "p6-2", "title": "5.2 双皇短视频导流福利：Gemini Omni 1.2 Flash / Sora 2 5~15 秒动态海报挂链视频号", "tool": "OpenAI Sora 2", "url": "https://sora.com", "action": "⚙️ 模型与参数设置：\n【模型】Google Gemini Omni 1.2 Flash / OpenAI Sora 2｜【开关】必开：图生视频（上传纯插画无字封面底图） + 低幅治愈微动效或首尾帧转场；必关：传含复杂汉字封面直接生成（易导致字体扭曲）｜【参数】核心参数：时长 5~15s、轻柔光影/人物微动效，导出后再外叠锐利中文字幕发视频号挂公众号链接｜【省钱替代】Gemini Omni 1.2 Flash 标准分辨率出片极快且最省视频积分\n\n手握双皇订阅同时坐拥两家顶配短视频生成与剪辑能力（Google 的 Gemini Omni 1.2 Flash 擅长图生视频、首尾帧衔接与一键生成式剪辑；OpenAI 的 Sora 2 擅长电影级光影微动效）！把无字纯插画封面丢进去生成一段 5~15 秒治愈微动效短片，后期外叠一句镇场金句发微信视频号，底部直接挂载本篇公众号文章链接，白捡一波视频号公域推荐流！", "children": [{"id": "p6-2-cfg1", "title": "⚙️ 模型配置｜Google Gemini Omni 1.2 Flash /…（核心参数：时长 5~15s、轻柔光影/人物微动效，导出后再外叠锐利中…）", "action": "模型：Google Gemini Omni 1.2 Flash / OpenAI Sora 2\n开关：必开：图生视频（上传纯插画无字封面底图） + 低幅治愈微动效或首尾帧转场；必关：传含复杂汉字封面直接生成（易导致字体扭曲）\n参数：核心参数：时长 5~15s、轻柔光影/人物微动效，导出后再外叠锐利中文字幕发视频号挂公众号链接\n省钱替代：Gemini Omni 1.2 Flash 标准分辨率出片极快且最省视频积分"}]}, {"id": "p6-3", "title": "5.3 48h 后台 Excel 拖入 ChatGPT Python 沙盒 × 读者长评回流 NotebookLM", "tool": "ChatGPT Python 代码沙盒", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】ChatGPT Python 代码沙盒（GPT-6.2 Sol）或 NotebookLM 云端 Python｜【开关】必开：Python 沙盒实跑上传的 Excel/CSV 并出图；必关：人工口估或跳过代码绘制图表｜【参数】Reasoning Effort = Medium~High；等效参数：temperature=0.2, top_p=0.85；量化计算打开率、完读率与跳出屏病灶｜【省钱替代】GPT-6 Luna + Python 沙盒（常规后台数据复盘零额度压力）\n【模型】NotebookLM（母本仓溯源问答 + Studio 简报）｜【开关】必开：仅基于母本仓 + 读者高赞长评来源 [1] 溯源；必关：脱离读者真实追问空想下期选题｜【参数】思考深度：Medium；等效参数：temperature=0.35, top_p=0.85；直接产出下期 Gemini Deep Research 蓝海检索切口｜【省钱替代】NotebookLM 标准版即可满配", "children": [{"id": "p6-3-cfg1", "title": "⚙️ 模型配置｜ChatGPT Python 代码沙盒（GPT-6.2 So…（Reasoning Effort = Medium~High；等效参…）", "action": "模型：ChatGPT Python 代码沙盒（GPT-6.2 Sol）或 NotebookLM 云端 Python\n开关：必开：Python 沙盒实跑上传的 Excel/CSV 并出图；必关：人工口估或跳过代码绘制图表\n参数：Reasoning Effort = Medium~High；等效参数：temperature=0.2, top_p=0.85；量化计算打开率、完读率与跳出屏病灶\n省钱替代：GPT-6 Luna + Python 沙盒（常规后台数据复盘零额度压力）"}, {"id": "p6-3-cfg2", "title": "⚙️ 模型配置｜NotebookLM（母本仓溯源问答 + Studio 简报…（思考深度：Medium；等效参数：temperature=0.35,…）", "action": "模型：NotebookLM（母本仓溯源问答 + Studio 简报）\n开关：必开：仅基于母本仓 + 读者高赞长评来源 [1] 溯源；必关：脱离读者真实追问空想下期选题\n参数：思考深度：Medium；等效参数：temperature=0.35, top_p=0.85；直接产出下期 Gemini Deep Research 蓝海检索切口\n省钱替代：NotebookLM 标准版即可满配"}, {"id": "p6-3-b1", "title": "数据归因找 ChatGPT Python 沙盒（或 NotebookLM 云端 Python 分析）：导出公众号后台 Excel 数据表拖进 C…"}, {"id": "p6-3-b2", "title": "长线专栏沉淀找 NotebookLM：把高赞读者走心长留言追加进你的 NotebookLM 母本仓，直接碰撞出下一期 Gemini Deep R…"}]}]}, {"id": "phase-7", "title": "阶段 6（附录）：双皇组合速查卡 & 6 大高频翻车 1 分钟急救包", "color": "#475569", "tag": "附录", "children": [{"id": "p7-1", "title": "核心工具矩阵与分工总览", "tool": "OpenAI ChatGPT (GPT-6 家族)", "url": "https://chatgpt.com", "action": "翻车现场现象：真实原因（1 分钟立刻怎么救）；1. 让同一个模型既写初稿又自己去 AI 味，改三遍还是满屏机器套话：触发了单一模型的“自恋盲区”，它觉得自己的概率分布最合理（严格执行异构交叉审稿：GPT-6.1 Terra 写的稿子必须贴给 ）；2. 微信读者反馈文章里的插图加载不出来显示裂图：直接把 ChatGPT 或 Gemini 网页里的外网图片复制贴进了公众号（所有图片与 GIF 一律先下载到电脑本地（含 Canvas 导出的封", "children": [{"id": "p7-1-b1", "title": "翻车现场现象：真实原因（1 分钟立刻怎么救）"}, {"id": "p7-1-b2", "title": "1. 让同一个模型既写初稿又自己去 AI 味，改三遍还是满屏机器套话：触发了单一模型的“自恋盲区”，它觉得自己的概率分布最合理（严格执行异构交叉审稿：GPT-6.1 Terra 写的稿子必须贴给 ）"}, {"id": "p7-1-b3", "title": "2. 微信读者反馈文章里的插图加载不出来显示裂图：直接把 ChatGPT 或 Gemini 网页里的外网图片复制贴进了公众号（所有图片与 GIF 一律先下载到电脑本地（含 Canvas 导出的封）"}, {"id": "p7-1-b4", "title": "3. 直接让海外生图模型往封面上写 10 个中文字，出现个别错字乱码：海外多模态生图对复杂多汉字笔划仍有概率波动（生图一律出「预留上方空白的纯插画底图」，用 提示词 4.2 的 Ta）"}, {"id": "p7-1-b5", "title": "4. 跨两个平台来回粘贴草稿，段落空行和加粗符号丢了：点了普通选区复制，带入了各家网页渲染器的外层 HTML 标签（跨工具传递一律点界面自带的 「复制 Markdown」 按钮（或按 ）"}]}]}]};
+
+// ============================================================================
+// Theme & Cross-Page Step Progress Sync (localStorage + ?theme= pass-through)
+// ============================================================================
+const THEME_KEY = "aipdf_v1_theme";
+const PROGRESS_KEY = "aipdf_v1_progress";
+let onlyPending = false;
+
+function normStep(s) {
+  return String(s || "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function getPreferredTheme() {
+  const params = new URLSearchParams(window.location.search);
+  const urlTheme = params.get("theme");
+  if (urlTheme === "dark" || urlTheme === "light") {
+    try { localStorage.setItem(THEME_KEY, urlTheme); } catch (e) {}
+    return urlTheme;
+  }
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch (e) {}
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function applyTheme(mode, reRender = false) {
+  document.documentElement.setAttribute("data-color-mode", mode);
+  try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+  const btn = document.getElementById("btnThemeToggle");
+  if (btn) btn.textContent = mode === "dark" ? "☀️" : "🌙";
+  const backLink = document.getElementById("backPortalLink");
+  if (backLink) backLink.href = `../index.html?theme=${mode}`;
+  if (reRender) render();
+}
+
+function loadAllProgress() {
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+function saveAllProgress(obj) {
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(obj)); } catch (e) {}
+}
+function isStepDone(stepTitle) {
+  const map = loadAllProgress()[GUIDE_KEY] || {};
+  return !!map[normStep(stepTitle)];
+}
+function toggleStepDone(stepTitle) {
+  const all = loadAllProgress();
+  if (!all[GUIDE_KEY]) all[GUIDE_KEY] = {};
+  const k = normStep(stepTitle);
+  if (all[GUIDE_KEY][k]) delete all[GUIDE_KEY][k];
+  else all[GUIDE_KEY][k] = true;
+  saveAllProgress(all);
+  updateProgressPill();
+  render();
+  buildPlaybook();
+  return !!all[GUIDE_KEY][k];
+}
+function getAllTrackableSteps() {
+  const steps = [];
+  (DATA.children || []).forEach(ph => {
+    (ph.children || []).forEach(st => {
+      if (st.title && st.title !== "核心工具矩阵与分工总览") steps.push(st);
+    });
+  });
+  return steps;
+}
+function updateProgressPill() {
+  const steps = getAllTrackableSteps();
+  const doneCnt = steps.filter(s => isStepDone(s.title)).length;
+  const pill = document.getElementById("btnProgressFilter");
+  if (pill) {
+    pill.textContent = onlyPending ? `⏳ 仅看未完成 (${doneCnt}/${steps.length})` : `✅ ${doneCnt}/${steps.length}`;
+    pill.classList.toggle("active", onlyPending);
+  }
+}
+
+applyTheme(getPreferredTheme(), false);
+document.getElementById("btnThemeToggle").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-color-mode") === "dark" ? "dark" : "light";
+  applyTheme(cur === "dark" ? "light" : "dark", true);
+});
+document.getElementById("btnProgressFilter").addEventListener("click", () => {
+  onlyPending = !onlyPending;
+  updateProgressPill();
+  render();
+  showToast(onlyPending ? "已淡化已完成步骤，聚焦待推进节点" : "已恢复显示全部步骤");
+});
 
 // ============================================================================
 // State & Helpers
@@ -450,24 +610,33 @@ function render() {
       drawNode(c);
     });
 
+    const isDark = document.documentElement.getAttribute("data-color-mode") === "dark";
+    const stepDone = node._depth === 2 && isStepDone(node.title);
+    const parentStep = node._depth > 2 ? parentMap.get(node.id) : null;
+    const isDimmed = onlyPending && (stepDone || (parentStep && parentStep._depth === 2 && isStepDone(parentStep.title)));
+
     const g = el("g", {
-      class: `node-group${selectedId === node.id ? " selected" : ""}${matchedIds.has(node.id) ? " matched" : ""}`,
+      class: `node-group${selectedId === node.id ? " selected" : ""}${matchedIds.has(node.id) ? " matched" : ""}${isDimmed ? " dimmed" : ""}`,
       transform: `translate(${node._x}, ${node._y})`
     }, nodesLayer);
 
-    // Style by depth / type
+    // Style by depth / type (light & dark mode aware)
     const d = node._depth;
-    let fill = "#FFFFFF", stroke = node._color, strokeW = 1.6, textFill = "#0F172A", rx = 10;
+    let fill = isDark ? "#1E293B" : "#FFFFFF", stroke = node._color, strokeW = 1.6, textFill = isDark ? "#F1F5F9" : "#0F172A", rx = 10;
     if (d === 0) {
-      fill = "#1E293B"; stroke = "#0F172A"; strokeW = 2; textFill = "#FFFFFF"; rx = 14;
+      fill = isDark ? "#0F172A" : "#1E293B"; stroke = isDark ? "#38BDF8" : "#0F172A"; strokeW = 2; textFill = "#FFFFFF"; rx = 14;
     } else if (d === 1) {
       fill = node._color; stroke = node._color; strokeW = 1.5; textFill = "#FFFFFF"; rx = 11;
     } else if (node.isPrompt) {
-      fill = "#FFFBEB"; stroke = "#F59E0B"; strokeW = 1.8; textFill = "#92400E"; rx = 9;
+      fill = isDark ? "#2C2210" : "#FFFBEB"; stroke = "#F59E0B"; strokeW = 1.8; textFill = isDark ? "#FDE68A" : "#92400E"; rx = 9;
     } else if (d === 2) {
-      fill = "#FFFFFF"; stroke = node._color; strokeW = 1.6; textFill = "#0F172A"; rx = 10;
+      fill = stepDone ? (isDark ? "#0B2922" : "#F0FDF4") : (isDark ? "#172033" : "#FFFFFF");
+      stroke = stepDone ? "#10B981" : node._color;
+      strokeW = stepDone ? 2 : 1.6;
+      textFill = isDark ? "#F1F5F9" : "#0F172A";
+      rx = 10;
     } else {
-      fill = "#F8FAFC"; stroke = "#CBD5E1"; strokeW = 1.3; textFill = "#334155"; rx = 8;
+      fill = isDark ? "#111827" : "#F8FAFC"; stroke = isDark ? "#334155" : "#CBD5E1"; strokeW = 1.3; textFill = isDark ? "#CBD5E1" : "#334155"; rx = 8;
     }
 
     el("rect", {
@@ -480,8 +649,14 @@ function render() {
     if (d === 2) {
       el("rect", {
         x: 0, y: 0, width: 5, height: node._h, rx: 3,
-        fill: node._color
+        fill: stepDone ? "#10B981" : node._color
       }, g);
+      if (stepDone) {
+        const badge = el("g", { transform: `translate(${node._w - 13}, 12)` }, g);
+        el("circle", { r: 8, fill: "#10B981" }, badge);
+        const bt = el("text", { fill: "#FFFFFF", "font-size": 10, "font-weight": "800", "text-anchor": "middle", "dominant-baseline": "central" }, badge);
+        bt.textContent = "✓";
+      }
     }
 
     const padX = d === 0 ? 20 : 14;
@@ -587,6 +762,24 @@ function selectNode(node) {
   document.getElementById("drawerTitle").textContent = node.title;
   const body = document.getElementById("drawerBody");
   body.innerHTML = "";
+
+  // Step completion toggle button (for depth-2 step or its direct child)
+  let stepNodeForCheck = node._depth === 2 ? node : (parentMap.get(node.id) && parentMap.get(node.id)._depth === 2 ? parentMap.get(node.id) : null);
+  if (stepNodeForCheck && stepNodeForCheck.title !== "核心工具矩阵与分工总览") {
+    const doneBtn = document.createElement("button");
+    const refreshDoneBtn = () => {
+      const done = isStepDone(stepNodeForCheck.title);
+      doneBtn.className = "step-done-btn" + (done ? " is-done" : "");
+      doneBtn.textContent = done ? "✅ 本步已完成（点击取消打卡）" : "○ 标记本步已完成（同步至指南中心）";
+    };
+    refreshDoneBtn();
+    doneBtn.addEventListener("click", () => {
+      const nowDone = toggleStepDone(stepNodeForCheck.title);
+      refreshDoneBtn();
+      showToast(nowDone ? "✅ 已打卡完成本步！" : "已取消本步完成状态");
+    });
+    body.appendChild(doneBtn);
+  }
 
   // Tool & URL pill
   const tool = node.tool || (parentMap.get(node.id) && parentMap.get(node.id).tool);
@@ -735,14 +928,26 @@ function buildPlaybook() {
     (phase.children || []).forEach(step => {
       const item = document.createElement("div");
       item.className = "pb-item";
-      const toolHtml = step.tool ? `<span class="pill" style="background:#F1F5F9;color:#334155">🛠 ${escapeHtml(step.tool)}</span>` : "";
+      const trackable = step.title && step.title !== "核心工具矩阵与分工总览";
+      const done = trackable && isStepDone(step.title);
+      const toolHtml = step.tool ? `<span class="pill">🛠 ${escapeHtml(step.tool)}</span>` : "";
       item.innerHTML = `
         <div class="pb-step-head">
-          <div class="pb-step-title">${escapeHtml(step.title)}</div>
+          <div class="pb-step-title-wrap">
+            ${trackable ? `<button class="pb-check${done ? " is-done" : ""}" title="标记本步完成">✓</button>` : ""}
+            <div class="pb-step-title">${escapeHtml(step.title)}</div>
+          </div>
           ${toolHtml}
         </div>
-        ${step.action ? `<div style="font-size:13px;color:#475569;line-height:1.65;margin-bottom:10px">${escapeHtml(step.action)}</div>` : ""}
+        ${step.action ? `<div style="font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:10px;white-space:pre-wrap">${escapeHtml(step.action)}</div>` : ""}
       `;
+      const chk = item.querySelector(".pb-check");
+      if (chk) {
+        chk.addEventListener("click", () => {
+          const nowDone = toggleStepDone(step.title);
+          showToast(nowDone ? "✅ 已打卡完成本步！" : "已取消本步完成状态");
+        });
+      }
       const pChildren = (step.children || []).filter(c => c.prompt);
       pChildren.forEach(pc => {
         const pCard = document.createElement("div");
@@ -807,7 +1012,20 @@ document.getElementById("btnCopyMD").onclick = () => {
   copyText(toMarkdown(DATA), "完整 Markdown 大纲（含全部提示词）已复制，可直接导入 XMind / 幕布！");
 };
 
+// Keyboard shortcuts
+document.addEventListener("keydown", e => {
+  if ((e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) && document.activeElement.tagName !== "INPUT") {
+    e.preventDefault();
+    document.getElementById("searchInput").focus();
+  } else if (e.key === "Escape") {
+    document.getElementById("drawer").classList.remove("open");
+    selectedId = null;
+    render();
+  }
+});
+
 // Initial render
+updateProgressPill();
 render();
 setTimeout(fitToScreen, 40);
 window.addEventListener("resize", () => setTimeout(fitToScreen, 60));

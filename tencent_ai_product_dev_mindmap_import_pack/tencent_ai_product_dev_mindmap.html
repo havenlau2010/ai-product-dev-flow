@@ -3,18 +3,54 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>腾讯 AI 纯零基础从 0 到 1 产品开发执行脑图（含示范成品与提示词）</title>
+<title>腾讯 AI 纯零基础从 0 到 1 产品开发执行脑图（2026 最新模型版）</title>
 <style>
   :root {
     --bg: #F8FAFC;
     --surface: #FFFFFF;
+    --surface-2: #F1F5F9;
+    --topbar-bg: rgba(255,255,255,0.95);
+    --grid-dot: #CBD5E1;
     --border: #E2E8F0;
     --text: #0F172A;
+    --text-2: #334155;
     --muted: #64748B;
-    --primary: #1A73E8;
+    --primary: #059669;
     --prompt-bg: #FFFBEB;
-    --prompt-border: #F59E0B;
+    --prompt-head-bg: #FEF3C7;
+    --prompt-head-text: #92400E;
+    --prompt-border: #FCD34D;
+    --placeholder-bg: #FDE68A;
+    --placeholder-text: #92400E;
+    --pill-bg: #EFF6FF;
+    --pill-text: #1D4ED8;
+    --done-bg: #ECFDF5;
+    --done-text: #059669;
+    --done-bd: #6EE7B7;
     --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+  [data-color-mode="dark"] {
+    --bg: #0B1120;
+    --surface: #111827;
+    --surface-2: #1E293B;
+    --topbar-bg: rgba(17, 24, 39, 0.94);
+    --grid-dot: #334155;
+    --border: #263244;
+    --text: #F1F5F9;
+    --text-2: #CBD5E1;
+    --muted: #94A3B8;
+    --prompt-bg: #231C0F;
+    --prompt-head-bg: #362812;
+    --prompt-head-text: #FDE68A;
+    --prompt-border: #854D0E;
+    --placeholder-bg: #713F12;
+    --placeholder-text: #FEF08A;
+    --pill-bg: #1E293B;
+    --pill-text: #93C5FD;
+    --done-bg: #064E3B;
+    --done-text: #6EE7B7;
+    --done-bd: #059669;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -26,7 +62,7 @@
   /* Top Toolbar */
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; height: 58px;
-    background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);
+    background: var(--topbar-bg); backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 18px; z-index: 50; gap: 12px;
@@ -34,7 +70,7 @@
   .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .brand-dot {
     width: 12px; height: 12px; border-radius: 50%;
-    background: linear-gradient(135deg, #1A73E8, #7C3AED, #059669);
+    background: linear-gradient(135deg, #059669, #0D9488, #2563EB);
     flex-shrink: 0;
   }
   .brand h1 { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -45,31 +81,33 @@
     position: relative; display: flex; align-items: center;
   }
   .search-box input {
-    width: 170px; height: 32px; padding: 0 10px 0 28px;
+    width: 165px; height: 32px; padding: 0 10px 0 28px;
     border: 1px solid var(--border); border-radius: 8px;
-    font-size: 12.5px; outline: none; background: #F1F5F9; transition: all .15s;
+    font-size: 12.5px; outline: none; background: var(--surface-2); color: var(--text); transition: all .15s;
   }
-  .search-box input:focus { background: #fff; border-color: var(--primary); width: 210px; }
+  .search-box input:focus { background: var(--surface); border-color: var(--primary); width: 205px; }
   .search-icon { position: absolute; left: 9px; font-size: 12px; color: var(--muted); pointer-events: none; }
 
   .btn {
     height: 32px; padding: 0 10px; border-radius: 8px;
-    border: 1px solid var(--border); background: #fff; color: var(--text);
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
     font-size: 12.5px; font-weight: 500; cursor: pointer; text-decoration: none;
     display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
-    transition: all .15s;
+    transition: all .15s; font-family: inherit;
   }
-  .btn:hover { background: #F1F5F9; border-color: #CBD5E1; }
-  .btn.active { background: #EFF6FF; color: var(--primary); border-color: #93C5FD; }
+  .btn:hover { background: var(--surface-2); border-color: var(--muted); }
+  .btn.active { background: #ECFDF5; color: var(--primary); border-color: #6EE7B7; }
+  [data-color-mode="dark"] .btn.active { background: rgba(59, 130, 246, 0.18); color: #93C5FD; border-color: #3B82F6; }
   .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .btn.primary:hover { background: #1557B0; }
+  .btn.primary:hover { background: #047857; }
+  .btn.done-pill { background: var(--done-bg); color: var(--done-text); border-color: var(--done-bd); font-weight: 700; }
   .divider { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
 
   /* Mindmap Viewport */
   #viewport {
     position: fixed; top: 58px; left: 0; right: 0; bottom: 0;
     overflow: hidden; cursor: grab;
-    background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
     background-size: 24px 24px;
   }
   #viewport.dragging { cursor: grabbing; }
@@ -77,7 +115,8 @@
 
   /* SVG Node Styles */
   .link { fill: none; stroke-width: 2.2; stroke-linecap: round; opacity: 0.78; transition: opacity .2s; }
-  .node-group { cursor: pointer; }
+  .node-group { cursor: pointer; transition: opacity .2s; }
+  .node-group.dimmed { opacity: 0.34; }
   .node-rect {
     transition: filter .15s, stroke-width .15s;
   }
@@ -92,7 +131,7 @@
     stroke: #EF4444 !important; stroke-width: 2.8 !important;
   }
   .toggle-circle {
-    fill: #fff; stroke-width: 1.8; cursor: pointer;
+    fill: var(--surface); stroke-width: 1.8; cursor: pointer;
     transition: transform .15s;
   }
   .toggle-text {
@@ -103,7 +142,7 @@
   /* Bottom Zoom Pill */
   .zoom-pill {
     position: fixed; left: 18px; bottom: 18px; z-index: 40;
-    background: rgba(255,255,255,0.95); border: 1px solid var(--border);
+    background: var(--topbar-bg); border: 1px solid var(--border);
     border-radius: 10px; box-shadow: var(--shadow);
     display: flex; align-items: center; padding: 4px; gap: 2px;
   }
@@ -111,12 +150,12 @@
     width: 30px; height: 28px; border: none; background: transparent;
     border-radius: 6px; cursor: pointer; font-size: 14px; color: var(--text);
   }
-  .zoom-pill button:hover { background: #F1F5F9; }
+  .zoom-pill button:hover { background: var(--surface-2); }
   .zoom-val { font-size: 12px; color: var(--muted); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
 
   .hint-bar {
     position: fixed; left: 165px; bottom: 22px; z-index: 30;
-    font-size: 12px; color: var(--muted); background: rgba(255,255,255,0.85);
+    font-size: 12px; color: var(--muted); background: var(--topbar-bg);
     padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
   }
 
@@ -124,7 +163,7 @@
   .drawer {
     position: fixed; top: 58px; right: 0; bottom: 0; width: 420px; max-width: 92vw;
     background: var(--surface); border-left: 1px solid var(--border);
-    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.08);
+    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.14);
     transform: translateX(100%); transition: transform .22s cubic-bezier(.2,.8,.2,1);
     z-index: 45; display: flex; flex-direction: column;
   }
@@ -137,49 +176,61 @@
   .drawer-title { font-size: 16px; font-weight: 700; line-height: 1.4; }
   .drawer-close {
     width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
-    background: #fff; cursor: pointer; font-size: 16px; color: var(--muted); flex-shrink: 0;
+    background: var(--surface-2); cursor: pointer; font-size: 16px; color: var(--muted); flex-shrink: 0;
   }
-  .drawer-close:hover { background: #F1F5F9; color: var(--text); }
+  .drawer-close:hover { background: var(--border); color: var(--text); }
   .drawer-body { padding: 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+
+  .step-done-btn {
+    width: 100%; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+    border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text);
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all .15s; font-family: inherit;
+  }
+  .step-done-btn:hover { border-color: var(--done-text); }
+  .step-done-btn.is-done {
+    background: var(--done-bg); border-color: var(--done-bd); color: var(--done-text);
+  }
 
   .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .pill {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    background: #EFF6FF; color: #1D4ED8; text-decoration: none;
+    background: var(--pill-bg); color: var(--pill-text); text-decoration: none;
   }
-  .pill.link-pill:hover { background: #DBEAFE; }
+  .pill.link-pill:hover { filter: brightness(0.95); }
 
   .section-label {
     font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase;
     letter-spacing: 0.4px; margin-bottom: 6px;
   }
   .action-box {
-    background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px 14px; font-size: 13.5px; line-height: 1.65; color: #334155;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 13.5px; line-height: 1.65; color: var(--text-2);
+    white-space: pre-wrap;
   }
   .prompt-card {
-    background: var(--prompt-bg); border: 1.5px solid #FCD34D; border-radius: 12px;
+    background: var(--prompt-bg); border: 1.5px solid var(--prompt-border); border-radius: 12px;
     overflow: hidden;
   }
   .prompt-card-head {
-    background: #FEF3C7; padding: 9px 14px;
+    background: var(--prompt-head-bg); padding: 9px 14px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    border-bottom: 1px solid #FDE68A;
+    border-bottom: 1px solid var(--prompt-border);
   }
-  .prompt-card-head span { font-size: 13px; font-weight: 700; color: #92400E; }
+  .prompt-card-head span { font-size: 13px; font-weight: 700; color: var(--prompt-head-text); }
   .copy-btn {
     background: #D97706; color: #fff; border: none; border-radius: 7px;
     padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
-    transition: background .15s;
+    transition: background .15s; flex-shrink: 0;
   }
   .copy-btn:hover { background: #B45309; }
   .prompt-pre {
-    padding: 14px; font-size: 13px; line-height: 1.72; color: #1E293B;
+    padding: 14px; font-size: 13px; line-height: 1.72; color: var(--text);
     white-space: pre-wrap; word-break: break-word; font-family: inherit;
   }
   .placeholder {
-    background: #FDE68A; color: #92400E; padding: 1px 4px; border-radius: 4px; font-weight: 600;
+    background: var(--placeholder-bg); color: var(--placeholder-text); padding: 1px 4px; border-radius: 4px; font-weight: 600;
   }
 
   /* All Prompts Playbook View */
@@ -191,13 +242,23 @@
   #playbook-view.show { display: block; }
   .playbook-inner { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
   .pb-phase {
-    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
     padding: 20px 22px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
   }
   .pb-phase-title {
     font-size: 17px; font-weight: 800; margin-bottom: 14px;
     display: flex; align-items: center; gap: 10px;
   }
+  .pb-check {
+    width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--border);
+    background: var(--surface-2); color: transparent; font-size: 12px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all .15s;
+  }
+  .pb-check.is-done {
+    background: var(--done-text); border-color: var(--done-text); color: #fff;
+  }
+  .pb-step-title-wrap { display: flex; align-items: center; gap: 9px; }
   .pb-phase-bar { width: 5px; height: 20px; border-radius: 4px; }
   .pb-item { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
   .pb-item:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
@@ -223,25 +284,27 @@
 
 <header class="topbar">
   <div class="brand">
-    <a class="btn" href="../index.html" title="返回 AI 产品开发指南中心">← 指南中心</a>
+    <a class="btn" id="backPortalLink" href="../index.html" title="返回 AI 产品开发指南中心">← 指南中心</a>
     <div class="brand-dot"></div>
     <h1>腾讯 AI 纯零基础从 0 到 1 产品开发执行脑图</h1>
-    <span>7 大分支 · 17 组可复制提示词 · 含示范成品</span>
+    <span>8 大分支 · 17 组提示词/模板 · 2026 最新版</span>
   </div>
   <div class="controls">
     <div class="search-box">
       <span class="search-icon">🔍</span>
-      <input id="searchInput" type="text" placeholder="搜索步骤/工具/提示词..." />
+      <input id="searchInput" type="text" placeholder="搜索步骤/提示词 (/)..." />
     </div>
-    <button class="btn active" id="btnMapView">🧠 脑图视图</button>
-    <button class="btn" id="btnPlaybookView">📋 提示词速查表</button>
+    <button class="btn done-pill" id="btnProgressFilter" title="点击切换：高亮未完成步骤">✅ 0/0</button>
+    <button class="btn active" id="btnMapView">🧠 脑图</button>
+    <button class="btn" id="btnPlaybookView">📋 速查表</button>
     <div class="divider hide-sm"></div>
-    <button class="btn hide-sm" id="btnExpandAll">展开全部</button>
-    <button class="btn hide-sm" id="btnCollapse2">仅看主干</button>
-    <button class="btn hide-sm" id="btnFit">适应屏幕</button>
+    <button class="btn hide-sm" id="btnExpandAll">展开</button>
+    <button class="btn hide-sm" id="btnCollapse2">主干</button>
+    <button class="btn hide-sm" id="btnFit">适配</button>
     <div class="divider hide-sm"></div>
-    <button class="btn" id="btnExportSVG">导出 SVG</button>
-    <button class="btn primary" id="btnCopyMD">复制 Markdown</button>
+    <button class="btn hide-sm" id="btnExportSVG">SVG</button>
+    <button class="btn primary" id="btnCopyMD">复制 MD</button>
+    <button class="btn" id="btnThemeToggle" title="切换暗色/浅色主题">🌙</button>
   </div>
 </header>
 
@@ -277,7 +340,104 @@
 <div class="toast" id="toast">已复制到剪贴板</div>
 
 <script>
-const DATA = {"id": "root", "title": "腾讯 AI 纯零基础从 0 到 1 保姆级产品开发手册", "subtitle": "7 大分支 + 17 组可复制提示词 + 全套示范案例与防坑指南", "color": "#1E293B", "children": [{"id": "phase-0", "title": "0. 零基础启蒙与选品避坑（第 0 天）", "color": "#4F46E5", "tag": "准备工作", "children": [{"id": "p0-1", "title": "0.1 6 大腾讯 AI 工具与实名准备", "tool": "1 个微信号 + Chrome/Edge 浏览器 + CodeBuddy IDE", "action": "只需 1 个微信号扫码登录即可打通全部工具，无需海外网络与外币卡。记得提前在腾讯云完成个人实名认证，避免第 4 阶段上线被卡住。", "children": [{"id": "p0-1-1", "title": "腾讯元宝 (yuanbao.tencent.com)：联网+公众号调研、导师问答、原型挑刺"}, {"id": "p0-1-2", "title": "ima 知识库 (ima.qq.com)：存调研与反馈资料，防止 AI 聊偏"}, {"id": "p0-1-3", "title": "腾讯文档 AI (docs.qq.com)：撰写与局部改写极简 PRD"}, {"id": "p0-1-4", "title": "CodeBuddy IDE (www.codebuddy.cn)：唯一需安装的桌面软件，对话写代码"}, {"id": "p0-1-5", "title": "EdgeOne Pages / CloudBase (edgeone.ai)：一键部署上线 / 进阶云后端"}, {"id": "p0-1-6", "title": "腾讯问卷 AI (wj.qq.com)：AI 生成 4 题问卷并自动聚类吐槽"}, {"id": "p0-1-7", "title": "关键提前动作：先去 cloud.tencent.com 完成个人实名认证（几分钟搞定）"}]}, {"id": "p0-2", "title": "0.2 纯新手用 AI 的 4 条保命常识", "tool": "通用交互心法", "action": "没用过 AI 的人先记住这 4 条习惯，能避开 80% 的无效沟通。", "children": [{"id": "p0-2-1", "title": "1. 一件事一个新对话：调研、写文档、改代码别混在同一个聊天框里"}, {"id": "p0-2-2", "title": "2. 随时截图发给 AI：页面错位或报错直接 Ctrl+V 贴截图，比打字描述管用"}, {"id": "p0-2-3", "title": "3. 防 AI 幻觉：调研数据和收费信息务必点开参考链接自己看一眼"}, {"id": "p0-2-4", "title": "4. 听不懂立刻打断：发一句「说人话，用生活例子解释，告诉我鼠标点哪里」"}]}, {"id": "p0-3", "title": "0.3 新手选品红黑榜（千万别选错题）", "tool": "选品自查清单", "action": "第 1 个产品只求 7 天内做出能发给朋友点的真网页，先做单机工具，绝对不要一上来碰社区、收款或爬虫。", "children": [{"id": "p0-3-1", "title": "🟢 绿灯必成：独居冰箱食材防过期小助手（免登录、单机可用、逻辑清晰）"}, {"id": "p0-3-2", "title": "🟢 绿灯必成：极简吃药/喝水打卡器、出行行李防漏清单、读书金句卡片生成器"}, {"id": "p0-3-3", "title": "🔴 红灯必翻车：二手交易/交友社区（没真人就是空城）、微信支付卖课站（需企业资质）"}, {"id": "p0-3-4", "title": "🔴 红灯必翻车：自动爬淘宝/小红书爬虫（封号+合规风险）、多人实时协同看板"}]}, {"id": "p0-4", "title": "0.4 新手导师开场设定（防术语轰炸）", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "每次在腾讯元宝新开项目对话时，第一条先发这段话，强制 AI 切换成大白话导师模式。\n\n⚙️ 模型与参数设置：\n【模型】腾讯元宝 · 混元 TurboS（快速对话档）｜【开关】必开：左上角「新建对话」独立会话；必关：「联网搜索」「深度思考」（纯设定沟通风格，开深度思考反而回复冗长）｜【参数】网页端默认免调（等效低思考、中等自然度 Temp≈0.6），先让 AI 回复「准备就绪」锁定人设｜【省钱替代】免费直接可用，单轮消耗极低，无需切更低档位", "children": [{"id": "p0-4-cfg1", "title": "⚙️ 模型配置｜腾讯元宝 · 混元 TurboS（快速对话档）（网页端默认免调（等效低思考、中等自然度 Temp≈0.6），先让 A…）", "action": "模型：腾讯元宝 · 混元 TurboS（快速对话档）\n开关：必开：左上角「新建对话」独立会话；必关：「联网搜索」「深度思考」（纯设定沟通风格，开深度思考反而回复冗长）\n参数：网页端默认免调（等效低思考、中等自然度 Temp≈0.6），先让 AI 回复「准备就绪」锁定人设\n省钱替代：免费直接可用，单轮消耗极低，无需切更低档位"}, {"id": "p0-4-p", "title": "✨ 提示词 0.1｜腾讯元宝「新手导师防术语轰炸」开场设定", "isPrompt": true, "prompt_title": "提示词 0.1｜腾讯元宝「新手导师防术语轰炸」开场设定", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "prompt": "你现在是我的专属产品合伙人兼技术导师。我没有任何产品开发和编程经验，也是第一次使用腾讯 AI 产品。\n接下来请你全程遵守 3 条规则和我沟通：\n1. 全部用大白话表达，绝对不堆砌英文缩写和开发黑话；如果必须提到专业词，请用生活例子解释。\n2. 每次只给我 1-3 个明确可执行的小动作，并告诉我具体在网页或软件上点哪里。\n3. 主动帮我做减法、砍掉复杂功能，确保我能在 1 周内做出第一版可用的最小网页产品（MVP）。\n如果明白了，请回复「准备就绪」，接下来我把想法发给你。"}]}]}, {"id": "phase-1", "title": "1. 调研与立项（验证值不值得做）", "color": "#1A73E8", "tag": "第 1 天", "children": [{"id": "p1-1", "title": "1.1 想法聚焦：把模糊点子缩成 1 个具体场景", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "不要一上来想做全能大平台，先锁定 1 类人群的 1 个高频生活痛点。\n\n⚙️ 模型与参数设置：\n【模型】腾讯元宝 · 深度思考档（DeepSeek-R1 / 混元 T1）｜【开关】必开：「深度思考」（帮新手做场景收敛与取舍推理）；必关：「联网搜索」（先围绕你自己的原始想法拆解，防信息太杂）｜【参数】深度思考：开启（自动拆解人群与高频痛点）；网页端默认参数即可，建议回复控制在 1 屏内｜【省钱替代】额度紧张或只想快速发散时，切换 混元 TurboS（快速档）", "children": [{"id": "p1-1-cfg1", "title": "⚙️ 模型配置｜腾讯元宝 · 深度思考档（DeepSeek-R1 / 混元 …（深度思考：开启（自动拆解人群与高频痛点）；网页端默认参数即可，建议回…）", "action": "模型：腾讯元宝 · 深度思考档（DeepSeek-R1 / 混元 T1）\n开关：必开：「深度思考」（帮新手做场景收敛与取舍推理）；必关：「联网搜索」（先围绕你自己的原始想法拆解，防信息太杂）\n参数：深度思考：开启（自动拆解人群与高频痛点）；网页端默认参数即可，建议回复控制在 1 屏内\n省钱替代：额度紧张或只想快速发散时，切换 混元 TurboS（快速档）"}, {"id": "p1-1-p", "title": "✨ 提示词 1.1｜聚焦极简切入点", "isPrompt": true, "prompt_title": "提示词 1.1｜聚焦极简切入点", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "prompt": "我有一个初步的产品想法：【填写你的原始想法，例如：帮独居上班族记录冰箱食材保质期，避免放过期浪费】。\n我没有任何开发经验，想先做一个不用注册登录、打开就能用的极简网页小工具。请帮我分析：\n1. 对这个痛点感受最深的 3 类具体人群分别是谁？\n2. 他们在什么具体生活瞬间最需要这个工具？\n3. 如果我第一版只做 1 个核心功能，最适合零基础新手切入的场景是哪一个？请给出理由。"}]}, {"id": "p1-2", "title": "1.2 全网 + 微信公众号深度竞品调研", "tool": "腾讯元宝（开启联网搜索/深度思考）", "url": "https://yuanbao.tencent.com", "action": "在腾讯元宝输入框下方点亮「联网搜索」（可一并开「深度思考」），重点检索微信公众号、知乎与小红书真实吐槽。\n\n⚙️ 模型与参数设置：\n【模型】腾讯元宝 · 深度思考档（DeepSeek-R1 / 混元 T1）｜【开关】必开：「联网搜索」+「深度思考」（双开才能同时抓公众号/社区最新真实吐槽并提炼对比表）；必关：无（注意核对附带的参考来源链接）｜【参数】深度思考：高（多源竞品归纳）；网页端自动执行检索增强，要求输出「对比表格 + 大白话结论」防空话｜【省钱替代】高峰期排队较慢时，切 混元 TurboS + 开启「联网搜索」 同样可搜公众号", "children": [{"id": "p1-2-cfg1", "title": "⚙️ 模型配置｜腾讯元宝 · 深度思考档（DeepSeek-R1 / 混元 …（深度思考：高（多源竞品归纳）；网页端自动执行检索增强，要求输出「对比…）", "action": "模型：腾讯元宝 · 深度思考档（DeepSeek-R1 / 混元 T1）\n开关：必开：「联网搜索」+「深度思考」（双开才能同时抓公众号/社区最新真实吐槽并提炼对比表）；必关：无（注意核对附带的参考来源链接）\n参数：深度思考：高（多源竞品归纳）；网页端自动执行检索增强，要求输出「对比表格 + 大白话结论」防空话\n省钱替代：高峰期排队较慢时，切 混元 TurboS + 开启「联网搜索」 同样可搜公众号"}, {"id": "p1-2-p", "title": "✨ 提示词 1.2｜全网与公众号竞品调研", "isPrompt": true, "prompt_title": "提示词 1.2｜全网与公众号竞品调研", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "prompt": "请帮我做一次完整的市场与竞品调研。我想做的产品方向是：【填写上一步确定的目标人群与场景】。\n请重点全网搜索（尤其是微信公众号文章、知乎和小红书真实用户评价）并整理：\n1. 市面上最常见的 5 款类似工具/App/小程序，分别主打什么功能、怎么收费？\n2. 总结大家对现有产品最不满的 5 个痛点（例如广告太多、强制登录、功能太重懒得记等）。\n3. 如果我作为一个零基础个人开发者，只做 1 个极简功能实现差异化，最有机会的切入点是什么？\n请用「对比表格 + 通俗大白话结论」输出。"}]}, {"id": "p1-3", "title": "1.3 搭建项目资料库并敲定立项（ima 手把手步骤）", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "复制元宝调研报告 → 打开 ima 点「知识库 → 新建知识库」→ 添加报告笔记与微信文章链接 → 确认勾选「基于当前知识库回答」后提问。\n\n⚙️ 模型与参数设置：\n【模型】ima 知识库 · 深度思考档（混元 T1 / DeepSeek-R1）｜【开关】必开：「基于当前知识库回答」（死锁你导入的调研与公众号吐槽，防 AI 自由发挥跑偏）；必关：全网发散搜索｜【参数】思考深度：开启深度归纳；检索溯源模式自动压低发散度（等效 Temp≈0.2~0.3），严格限制 300 字内输出 4 项结论｜【省钱替代】仅做原文摘抄或快速查资料时，选 ima 默认快速档（混元 TurboS）", "children": [{"id": "p1-3-cfg1", "title": "⚙️ 模型配置｜ima 知识库 · 深度思考档（混元 T1 / DeepSe…（思考深度：开启深度归纳；检索溯源模式自动压低发散度（等效 Temp≈…）", "action": "模型：ima 知识库 · 深度思考档（混元 T1 / DeepSeek-R1）\n开关：必开：「基于当前知识库回答」（死锁你导入的调研与公众号吐槽，防 AI 自由发挥跑偏）；必关：全网发散搜索\n参数：思考深度：开启深度归纳；检索溯源模式自动压低发散度（等效 Temp≈0.2~0.3），严格限制 300 字内输出 4 项结论\n省钱替代：仅做原文摘抄或快速查资料时，选 ima 默认快速档（混元 TurboS）"}, {"id": "p1-3-p", "title": "✨ 提示词 1.3｜基于资料生成一页纸立项结论", "isPrompt": true, "prompt_title": "提示词 1.3｜基于资料生成一页纸立项结论", "tool": "ima 知识库", "url": "https://ima.qq.com", "prompt": "请严格基于我导入这个知识库的调研资料回答以下问题：\n1. 哪一个痛点被用户反复提到，但现有产品解决得最差？\n2. 如果我要在 1 周内做出最小可用版本（MVP），哪 1 个功能是必须有的？哪些功能第一版绝对不要做？\n3. 请帮我整理一份不超过 300 字的《一页纸立项结论》，固定包含 4 项：目标用户、核心痛点、一句话解决方案、第一版明确不做什么。"}]}, {"id": "p1-4", "title": "1.4 红海 / 伪需求止损决策步骤", "tool": "立项判断决策树", "action": "如果搜完发现竞品已经免费又好用，别硬写代码，按 3 条分支果断决策：", "children": [{"id": "p1-4-1", "title": "分支 A：大厂免费工具已极好且无更轻切入点 → 果断换点子（只亏半天）"}, {"id": "p1-4-2", "title": "分支 B：竞品都要下载注册有广告 → 主打「免登录、打开网页 3 秒记完就走」"}, {"id": "p1-4-3", "title": "分支 C：自己每天急需 → 当个人定制工具继续做，自己就是第 1 个高频用户"}]}, {"id": "p1-5", "title": "📌 阶段一示范成品：《冰箱小助手》立项结论", "action": "目标用户：周末采购易忘的独居上班族；核心痛点：现有App要注册且字段太重；一句话方案：免登录网页，点「+记一个」填名+快捷天数，绿黄红一眼看先吃哪样；明确不做：扫码、拍照AI、登录同步、菜谱。"}, {"id": "p1-6", "title": "✅ 阶段一验收标准（交付物）", "action": "手里有 1 份完整调研报告 + 1 份 300 字以内的《一页纸立项结论》，能用 1 句话讲清楚「给谁用、解决什么问题、第一版明确不做什么」。"}]}, {"id": "phase-2", "title": "2. 需求与原型设计（变成可点击界面）", "color": "#0D9488", "tag": "第 2 天", "children": [{"id": "p2-1", "title": "2.1 撰写极简产品需求文档（MVP PRD）", "tool": "腾讯元宝 / 腾讯文档 AI", "url": "https://docs.qq.com", "action": "先让元宝生成给 CodeBuddy 看的极简 PRD（限制 1-2 页），放进腾讯文档后，不满意的段落直接选中点「AI 改写」局部微调。\n\n⚙️ 模型与参数设置：\n【模型】腾讯元宝 · 深度思考档（混元 T1 / DeepSeek-R1）+ 腾讯文档 AI｜【开关】必开：新对话 +「深度思考」（把交互细节和空状态边界想全）；腾讯文档内选中单段用「AI 改写」；必关：「联网搜索」（防止引入多余外部功能）｜【参数】思考深度：中高（结构化拆解 4 部分需求）；改写字句时用腾讯文档局部微调，保持无歧义大白话｜【省钱替代】仅润色单句提示语或删减废话时，用 腾讯元宝 · 混元 TurboS 或腾讯文档自带快速改写", "children": [{"id": "p2-1-cfg1", "title": "⚙️ 模型配置｜腾讯元宝 · 深度思考档（混元 T1 / DeepSeek-…（思考深度：中高（结构化拆解 4 部分需求）；改写字句时用腾讯文档局部…）", "action": "模型：腾讯元宝 · 深度思考档（混元 T1 / DeepSeek-R1）+ 腾讯文档 AI\n开关：必开：新对话 +「深度思考」（把交互细节和空状态边界想全）；腾讯文档内选中单段用「AI 改写」；必关：「联网搜索」（防止引入多余外部功能）\n参数：思考深度：中高（结构化拆解 4 部分需求）；改写字句时用腾讯文档局部微调，保持无歧义大白话\n省钱替代：仅润色单句提示语或删减废话时，用 腾讯元宝 · 混元 TurboS 或腾讯文档自带快速改写"}, {"id": "p2-1-p", "title": "✨ 提示词 2.1｜生成给 AI 写代码看的极简 PRD", "isPrompt": true, "prompt_title": "提示词 2.1｜生成给 AI 写代码看的极简 PRD", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "prompt": "基于以下立项结论：\n【粘贴你的 300 字一页纸立项结论】\n\n请帮我写一份专门用于后续喂给 CodeBuddy AI 生成代码的《极简产品需求文档（MVP 版）》。\n严格限制：总页面数控制在 1-2 个页面（或 1 个主页 + 1 个弹出窗口）以内。\n请按以下 4 个部分输出：\n1. 核心使用路径：按「打开页面 → 执行核心操作 → 看到结果」写成 3-5 步大白话流水账。\n2. 页面元素清单：每个页面上分别有哪些标题文字、输入框、按钮、列表卡片。\n3. 数据存储说明：需要帮用户记住哪几个字段（例如名称、保质期日期、是否已处理）。\n4. 边界与异常：如果用户什么都没填就点保存、或者列表一条数据都没有时，页面应该显示什么提示语。\n请用清晰、无歧义的大白话描述，不要出现技术术语。"}]}, {"id": "p2-2", "title": "2.2 CodeBuddy IDE 首次开荒手把手步骤", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn", "action": "纯新手最易卡在这一步，严格按以下 4 步点鼠标：\n\n⚙️ 模型与参数设置：\n【模型】CodeBuddy IDE · 智能体默认主力代码模型｜【开关】必开：右上角切「Agent / Craft 智能体模式」、文件改动后必点 Accept / Apply；必关：仅问答不改文件的普通聊天模式（Ask/Chat）｜【参数】工作目录必须为全英文无空格路径（如 fridge-helper）；IDE 内置编程低随机参数（等效 Temp≈0.1~0.2），新手无需手动改底层采样值｜【省钱替代】本步为环境初始化与模式切换，不消耗高阶模型积分", "children": [{"id": "p2-2-cfg1", "title": "⚙️ 模型配置｜CodeBuddy IDE · 智能体默认主力代码模型（工作目录必须为全英文无空格路径（如 fridge-helper）；I…）", "action": "模型：CodeBuddy IDE · 智能体默认主力代码模型\n开关：必开：右上角切「Agent / Craft 智能体模式」、文件改动后必点 Accept / Apply；必关：仅问答不改文件的普通聊天模式（Ask/Chat）\n参数：工作目录必须为全英文无空格路径（如 fridge-helper）；IDE 内置编程低随机参数（等效 Temp≈0.1~0.2），新手无需手动改底层采样值\n省钱替代：本步为环境初始化与模式切换，不消耗高阶模型积分"}, {"id": "p2-2-1", "title": "1. 桌面新建全英文文件夹（如 fridge-helper），绝不用中文路径和空格"}, {"id": "p2-2-2", "title": "2. 打开 CodeBuddy → 文件（File）→ 打开文件夹（Open Folder）选中它"}, {"id": "p2-2-3", "title": "3. 打开右侧 AI 对话面板（Ctrl+L），模式切到「智能体模式（Agent/Craft）」"}, {"id": "p2-2-4", "title": "4. AI 生成代码后务必点击「接受 / 应用（Accept）」，文件才会真正保存"}]}, {"id": "p2-3", "title": "2.3 生成免环境单文件静态可点击原型", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn", "action": "第一版强制锁定「单文件 index.html」，免装 Node.js、免敲 npm 命令，先用 3 条假数据把界面和跳转跑顺眼。\n\n⚙️ 模型与参数设置：\n【模型】CodeBuddy IDE · 高阶推理代码模型（Agent / Craft 模式）｜【开关】必开：Agent / Craft 智能体模式、生成完毕点 Accept 写入 index.html；必关：多文件脚手架/npm 初始化指令（强制单文件）｜【参数】等效低温精确生成（Temp≈0.1~0.2, Top-P≈0.85）；在提示词中锁死单文件 index.html 与 375px 手机竖屏自适应，一次生成完整结构｜【省钱替代】仅需微调配色、圆角或改假数据文字时，切换 CodeBuddy 内置轻量快速模型省积分", "children": [{"id": "p2-3-cfg1", "title": "⚙️ 模型配置｜CodeBuddy IDE · 高阶推理代码模型（Agent…（等效低温精确生成（Temp≈0.1~0.2, Top-P≈0.85）…）", "action": "模型：CodeBuddy IDE · 高阶推理代码模型（Agent / Craft 模式）\n开关：必开：Agent / Craft 智能体模式、生成完毕点 Accept 写入 index.html；必关：多文件脚手架/npm 初始化指令（强制单文件）\n参数：等效低温精确生成（Temp≈0.1~0.2, Top-P≈0.85）；在提示词中锁死单文件 index.html 与 375px 手机竖屏自适应，一次生成完整结构\n省钱替代：仅需微调配色、圆角或改假数据文字时，切换 CodeBuddy 内置轻量快速模型省积分"}, {"id": "p2-3-p", "title": "✨ 提示词 2.2｜生成免环境单文件静态原型", "isPrompt": true, "prompt_title": "提示词 2.2｜生成免环境单文件静态原型", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn", "prompt": "请基于下面这份《极简 PRD》，先帮我做一个可以在浏览器里直接打开的静态可点击界面原型。\n\n【技术与文件铁律（务必遵守）】：\n1. 请只生成一个单独的 `index.html` 文件（把样式和交互脚本都写在这个文件里，如需图标可用 CDN 或内联 SVG），不要创建需要安装 Node.js 或运行 npm 命令的复杂工程，确保我双击 `index.html` 就能直接运行。\n2. 优先适配手机竖屏（375px 宽度）和电脑桌面居中卡片显示，界面清爽极简、暖白底色、大圆角卡片、按钮够大不容易误触，全部文字使用简体中文。\n3. 这一步先用 3 条贴近生活的假数据填充页面，让我能点击弹窗、点选快捷按钮、查看页面跳转效果即可。\n\n【极简 PRD 内容】：\n【粘贴 2.1 定稿的极简 PRD】"}]}, {"id": "p2-4", "title": "2.4 电脑模拟手机竖屏预览（F12 375px）", "tool": "Chrome / Edge 浏览器", "action": "双击桌面文件夹里的 index.html 打开 → 按 F12（或 Fn+F12）→ 点左上角「手机/平板图标」（Ctrl+Shift+M）→ 选 iPhone SE/12 Pro（375px）检查按钮和文字是否挤压错位。"}, {"id": "p2-5", "title": "2.5 小白视角挑刺与需求冻结", "tool": "腾讯元宝（附带原型截图）", "url": "https://yuanbao.tencent.com", "action": "把手机预览图截屏发给腾讯元宝，按 3 条核心建议微调完界面后立刻冻结需求，不再随便加新页面。\n\n⚙️ 模型与参数设置：\n【模型】腾讯元宝 · 深度思考多模态档（混元 T1 / 支持识图推理档）｜【开关】必开：上传手机竖屏（375px）清晰截图 +「深度思考」；必关：「联网搜索」（专注盯着你的界面截图找体验硬伤）｜【参数】思考深度：开启（模拟 10 秒耐心小白逐一检查视觉层级与误触风险）；限定只输出最关键的 3 条建议防改散｜【省钱替代】如识图入口默认走快速通道，直接用 混元 TurboS 识图模式 同样能揪出排版拥挤与文案歧义", "children": [{"id": "p2-5-cfg1", "title": "⚙️ 模型配置｜腾讯元宝 · 深度思考多模态档（混元 T1 / 支持识图推理…（思考深度：开启（模拟 10 秒耐心小白逐一检查视觉层级与误触风险）；…）", "action": "模型：腾讯元宝 · 深度思考多模态档（混元 T1 / 支持识图推理档）\n开关：必开：上传手机竖屏（375px）清晰截图 +「深度思考」；必关：「联网搜索」（专注盯着你的界面截图找体验硬伤）\n参数：思考深度：开启（模拟 10 秒耐心小白逐一检查视觉层级与误触风险）；限定只输出最关键的 3 条建议防改散\n省钱替代：如识图入口默认走快速通道，直接用 混元 TurboS 识图模式 同样能揪出排版拥挤与文案歧义"}, {"id": "p2-5-p", "title": "✨ 提示词 2.3｜小白用户视角原型体检", "isPrompt": true, "prompt_title": "提示词 2.3｜小白用户视角原型体检", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "prompt": "这是我刚做出来的第 1 版产品界面原型截图【粘贴截图】。\n请你完全站在一个「第一次打开它、只有 10 秒耐心」的普通用户视角帮我挑刺：\n1. 第一眼看过去，我能瞬间明白这个工具是干嘛的吗？如果不能，标题和引导语该怎么改？\n2. 哪个按钮或操作步骤会让我犹豫「点这里会发生什么」？\n3. 画面里有哪些元素是多余的、可以直接删掉让界面更干净的？\n请只给我最关键的 3 条修改建议。"}]}, {"id": "p2-6", "title": "📌 阶段二示范成品：《冰箱小助手》极简 PRD", "action": "4 步路径：打开看排序列表→点「+记一个」弹窗→填名称+点「7天后」→保存即多出绿色卡片；元素：主界面（摘要卡片+列表+已吃掉折叠区）与录入弹窗；记住 4 字段（id/name/expireDate/done）；空列表提示语。"}, {"id": "p2-7", "title": "✅ 阶段二验收标准（交付物）", "action": "桌面 fridge-helper 文件夹内有双击即开的 index.html，F12 切手机竖屏排版清晰不挤压，且完成元宝「10 秒耐心体检」微调。"}]}, {"id": "phase-3", "title": "3. 技术方案与研发（对话生成真产品）", "color": "#7C3AED", "tag": "第 3-4 天", "children": [{"id": "p3-1", "title": "3.1 技术路线二选一（第 1 版强制路线 A）", "action": "先做单机网页跑通闭环，第 2 个产品再挑战带注册登录的 CloudBase 全栈。", "children": [{"id": "p3-1-a", "title": "路线 A（零基础强烈推荐）：单文件 index.html + LocalStorage + JSON/口令双备份"}, {"id": "p3-1-b", "title": "路线 B（进阶全栈）：需要微信/手机登录与多端同步 → CodeBuddy 集成 CloudBase"}]}, {"id": "p3-2", "title": "3.2 首轮构建：跑通真实功能与双保险备份", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn", "action": "保留静态原型外观，加入 LocalStorage 持久化、防连点重复提交，并内置「导出文件 + 一键复制文本口令」双备份防微信拦截。\n\n⚙️ 模型与参数设置：\n【模型】CodeBuddy IDE · 高阶推理代码模型（Agent / Craft 模式）｜【开关】必开：Agent / Craft 智能体模式、允许读取当前 index.html 上下文、生成后点 Accept；必关：联网引入海外 CDN 外链｜【参数】等效超低温度稳态编码（Temp≈0.1~0.2, Top-P≈0.85）；首次把静态页改真功能逻辑复杂，优先用高阶档一次性写对本地存储、防连点与双备份｜【省钱替代】跑通主流程后，如只微调示例数据文案，可切回轻量快速模型省积分", "children": [{"id": "p3-2-cfg1", "title": "⚙️ 模型配置｜CodeBuddy IDE · 高阶推理代码模型（Agent…（等效超低温度稳态编码（Temp≈0.1~0.2, Top-P≈0.8…）", "action": "模型：CodeBuddy IDE · 高阶推理代码模型（Agent / Craft 模式）\n开关：必开：Agent / Craft 智能体模式、允许读取当前 index.html 上下文、生成后点 Accept；必关：联网引入海外 CDN 外链\n参数：等效超低温度稳态编码（Temp≈0.1~0.2, Top-P≈0.85）；首次把静态页改真功能逻辑复杂，优先用高阶档一次性写对本地存储、防连点与双备份\n省钱替代：跑通主流程后，如只微调示例数据文案，可切回轻量快速模型省积分"}, {"id": "p3-2-p", "title": "✨ 提示词 3.1｜把静态原型变成真产品", "isPrompt": true, "prompt_title": "提示词 3.1｜把静态原型变成真产品", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn", "prompt": "当前 `index.html` 的界面布局和风格我很满意，请完全保留现有视觉样式，在此基础上帮我把所有真实功能跑通：\n1. 数据持久化（路线 A）：请使用浏览器本地存储（LocalStorage）保存用户的所有新增、修改和删除操作，刷新页面后数据必须保留。\n2. 首次打开体验：如果用户是第一次打开（本地还没有数据时），自动预置 3 条贴近生活的示例食材（分别处于已过期、2天后临期、10天后新鲜状态），方便立刻看到效果，并支持用户点击「已吃掉」或一键清空示例。\n3. 防止连续误点重复提交：点击「保存」按钮后立刻关闭弹窗，防止手抖连点生成两条一模一样的数据。\n4. 数据防丢失双备份（非常关键）：请在页面角落或「设置/备份」弹窗里提供两个功能：\n   - 「导出文件备份」与「导入文件恢复」（JSON 格式）；\n   - 「一键复制备份口令（纯文本）」与「粘贴口令恢复」（专门防止在微信浏览器里下载文件被拦截时，用户也能靠复制粘贴一段文本保存数据）。\n5. 全部提示语和报错提醒使用自然流畅的简体中文。"}]}, {"id": "p3-3", "title": "3.3 小步微调铁律 + 好/烂提示词对比", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn", "action": "烂提示词一次提 5 个大改必把旧功能改崩；好提示词每次只改 1 个小点并明确禁止破坏旧逻辑。\n\n⚙️ 模型与参数设置：\n【模型】CodeBuddy IDE · 轻量快速代码模型（Agent / Craft 模式）｜【开关】必开：Agent / Craft 模式 + 点 Accept 前扫一眼改动行数（确认只改了局部）；必关：大范围自动重构选项｜【参数】单点小改切快模型响应更快且大幅省积分（等效 Temp≈0.1~0.2）；严格遵守「1 轮只改 1 个小点」｜【省钱替代】本步本身即为省积分主力档；仅当单点改动涉及复杂状态联动改不动时，再临时切回高阶推理模型", "children": [{"id": "p3-3-cfg1", "title": "⚙️ 模型配置｜CodeBuddy IDE · 轻量快速代码模型（Agent…（单点小改切快模型响应更快且大幅省积分（等效 Temp≈0.1~0.2…）", "action": "模型：CodeBuddy IDE · 轻量快速代码模型（Agent / Craft 模式）\n开关：必开：Agent / Craft 模式 + 点 Accept 前扫一眼改动行数（确认只改了局部）；必关：大范围自动重构选项\n参数：单点小改切快模型响应更快且大幅省积分（等效 Temp≈0.1~0.2）；严格遵守「1 轮只改 1 个小点」\n省钱替代：本步本身即为省积分主力档；仅当单点改动涉及复杂状态联动改不动时，再临时切回高阶推理模型"}, {"id": "p3-3-p", "title": "✨ 提示词 3.2｜防改乱的精准局部修改", "isPrompt": true, "prompt_title": "提示词 3.2｜防改乱的精准局部修改", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn", "prompt": "当前版本运行正常，我现在只需要做 1 个具体优化：\n【描述你想改的 1 个点，例如：在主列表上方增加「全部 / 临期」两个筛选小标签，点击「临期」时只显示已过期和 3 天内即将过期的食材】。\n重要要求：请只改动与这个小功能相关的代码，完全保留其他已经正常的页面布局、配色、本地存储和备份逻辑，不要破坏原有功能。"}]}, {"id": "p3-4", "title": "3.4 里程碑存档、新开对话与崩溃回退流程", "tool": "桌面文件夹拷贝 + CodeBuddy 新建对话", "action": "① 每跑通一个版本立刻拷贝整个文件夹改名备份（如 fridge-helper-v0.1）；② 同一个 Bug 连修 3 次仍报错立刻停手恢复备份；③ 对话超 15 轮变傻就新开对话重新读 index.html。\n\n⚙️ 模型与参数设置：\n【模型】CodeBuddy IDE · 高阶推理代码模型（Agent / Craft 模式）｜【开关】必开：连续修 3 次失败后必点「新建对话」清空混乱上下文、先让 AI 解释原因再点 Accept；必关：盲目连点继续打补丁｜【参数】等效低温度（Temp≈0.1）+ 高推理深度，用于对比旧逻辑、剥离冲突代码并恢复稳定基线｜【省钱替代】已有桌面备份文件夹时，直接手工覆盖还原最快，零积分消耗", "children": [{"id": "p3-4-cfg1", "title": "⚙️ 模型配置｜CodeBuddy IDE · 高阶推理代码模型（Agent…（等效低温度（Temp≈0.1）+ 高推理深度，用于对比旧逻辑、剥离冲…）", "action": "模型：CodeBuddy IDE · 高阶推理代码模型（Agent / Craft 模式）\n开关：必开：连续修 3 次失败后必点「新建对话」清空混乱上下文、先让 AI 解释原因再点 Accept；必关：盲目连点继续打补丁\n参数：等效低温度（Temp≈0.1）+ 高推理深度，用于对比旧逻辑、剥离冲突代码并恢复稳定基线\n省钱替代：已有桌面备份文件夹时，直接手工覆盖还原最快，零积分消耗"}, {"id": "p3-4-p", "title": "✨ 提示词 3.3｜改崩时的优雅回退重构指令", "isPrompt": true, "prompt_title": "提示词 3.3｜改崩时的优雅回退重构指令", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn", "prompt": "刚才连续修改后，页面出现了新问题/原有功能被破坏了，我们不要继续打补丁了。\n请帮我做一次干净的回退与整理：\n1. 先用 2 句大白话说明刚才的改动为什么破坏了原有功能；\n2. 撤销刚才导致异常的逻辑，恢复到核心主流程完全正常的稳定状态；\n3. 确认恢复正常后，再告诉我如果想实现【一句话重述刚才想加的小功能】，最稳妥、不伤及旧功能的实现方案是什么，等我确认后再动手改。"}]}, {"id": "p3-5", "title": "3.5 白屏/报错急救（含 F12 Console 抓红字步骤）", "tool": "浏览器 F12 Console + CodeBuddy IDE", "url": "https://www.codebuddy.cn", "action": "网页白屏看不到字时：按 F12 → 点顶部 Console（控制台）标签 → 复制或截图里面的红色英文报错，连同操作现象发给 CodeBuddy。\n\n⚙️ 模型与参数设置：\n【模型】CodeBuddy IDE · 高阶推理代码模型（Agent / Craft 模式）｜【开关】必开：Agent / Craft 模式 + 粘贴完整 F12 Console 红字报错（或附截图）、修复后点 Accept；必关：凭感觉只发“页面坏了”的模糊提问｜【参数】等效低温度精确排障（Temp≈0.1, Top-P≈0.85）；排错务必用高阶推理档一次定位根因，避免快模型乱改引发连环报错｜【省钱替代】如仅是简单拼写/样式错位，可用轻量快速模型；逻辑白屏强烈建议坚持高阶档", "children": [{"id": "p3-5-cfg1", "title": "⚙️ 模型配置｜CodeBuddy IDE · 高阶推理代码模型（Agent…（等效低温度精确排障（Temp≈0.1, Top-P≈0.85）；排错…）", "action": "模型：CodeBuddy IDE · 高阶推理代码模型（Agent / Craft 模式）\n开关：必开：Agent / Craft 模式 + 粘贴完整 F12 Console 红字报错（或附截图）、修复后点 Accept；必关：凭感觉只发“页面坏了”的模糊提问\n参数：等效低温度精确排障（Temp≈0.1, Top-P≈0.85）；排错务必用高阶推理档一次定位根因，避免快模型乱改引发连环报错\n省钱替代：如仅是简单拼写/样式错位，可用轻量快速模型；逻辑白屏强烈建议坚持高阶档"}, {"id": "p3-5-p", "title": "✨ 提示词 3.4｜零基础修 Bug 急救指令", "isPrompt": true, "prompt_title": "提示词 3.4｜零基础修 Bug 急救指令", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn", "prompt": "刚才操作时页面出错了，我完全不懂代码，以下是具体现象和 F12 控制台里的报错信息：\n- 我做了什么操作：【例如：我填写完名称点击「保存」按钮】\n- 实际发生的现象：【例如：页面变白屏 / 按钮点了没反应】\n- 控制台红字报错或截图：【直接粘贴红色报错或上传截图】\n请你：1) 先用 1 句大白话告诉我大概是哪里出了问题；2) 直接帮我彻底修复，并确保不破坏其他正常功能。"}]}, {"id": "p3-6", "title": "3.6 安全与防刷三件套（仅调用 AI 或路线 B 必做）", "tool": "CloudBase 云函数 + 腾讯云控制台", "action": "纯单机工具（路线 A）可跳过。若产品调用大模型 API 或用 CloudBase 存云端数据，上线前必须完成 Key 隐藏、频次限制、数据库最小权限与费用封顶告警。\n\n⚙️ 模型与参数设置：\n【模型】CodeBuddy IDE · 高阶推理代码模型 + CloudBase 云函数配置｜【开关】必开：API Key 放云函数环境变量、数据库规则设「仅创建者读写」、腾讯云费用中心免费额度告警；必关：前端明文写 Key、云库「所有人可读写」测试模式｜【参数】CloudBase 云函数超时必调 30～60s（防大模型超时）；若云函数调混元/DeepSeek API，设 temperature=0.2~0.3, top_p=0.85、单用户每日限流 5 次｜【省钱替代】安全审计不可省档位；产品自身后端调用大模型时，早期测试可用 混元 Lite / TurboS 极低成本压测", "children": [{"id": "p3-6-cfg1", "title": "⚙️ 模型配置｜CodeBuddy IDE · 高阶推理代码模型 + Clo…（CloudBase 云函数超时必调 30～60s（防大模型超时）；若…）", "action": "模型：CodeBuddy IDE · 高阶推理代码模型 + CloudBase 云函数配置\n开关：必开：API Key 放云函数环境变量、数据库规则设「仅创建者读写」、腾讯云费用中心免费额度告警；必关：前端明文写 Key、云库「所有人可读写」测试模式\n参数：CloudBase 云函数超时必调 30～60s（防大模型超时）；若云函数调混元/DeepSeek API，设 temperature=0.2~0.3, top_p=0.85、单用户每日限流 5 次\n省钱替代：安全审计不可省档位；产品自身后端调用大模型时，早期测试可用 混元 Lite / TurboS 极低成本压测"}, {"id": "p3-6-p", "title": "✨ 提示词 3.5｜安全自检与防刷账单加固", "isPrompt": true, "prompt_title": "提示词 3.5｜安全自检与防刷账单加固", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn", "prompt": "我准备把这个应用部署到公网给陌生人试用，我完全不懂后端安全，请帮我做一次全面的上线前安全与成本体检：\n1. 【若产品调用了大模型 API】：检查代码中是否把 API Key 暴露在前端网页里；如果有，请教我改用腾讯云开发 CloudBase 云函数转发请求，并加上「每位访客每天最多体验 5 次」的防刷限流与友好提示。\n2. 【若使用了 CloudBase 云数据库】：帮我检查数据库安全规则，确保设置成「仅创建者本人可读写自己的数据」，绝对不能留在「所有人可读写」状态。\n3. 【防意外账单】：给我 3 步极简操作清单，教我在腾讯云控制台哪里设置免费额度告警和费用封顶提醒。"}]}, {"id": "p3-7", "title": "📌 阶段三示范成品：3 个高频翻车急救实录", "action": "实录 A：点保存白屏 → F12 Console 抓 TypeError 贴提示词 3.4 一轮修好；实录 B：微信内导出文件没反应 → 改用「一键复制备份口令」；实录 C：第 12 轮越改越乱 → 删掉乱目录，恢复桌面 v0.2 备份文件夹新开对话。"}, {"id": "p3-8", "title": "✅ 阶段三验收标准（交付物）", "action": "核心闭环 100% 走通无红字、刷新数据保留、F12 手机窄屏不挤压；亲手测通「复制备份口令 → 清空数据 → 粘贴恢复」；桌面已留正常版备份文件夹。"}]}, {"id": "phase-4", "title": "4. 测试上线（发公网链接给别人用）", "color": "#D97706", "tag": "第 5 天", "children": [{"id": "p4-1", "title": "4.1 生成上线前 10 项必查自测清单", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "上线前自己模拟各种手滑和异常操作测一遍，把低级 Bug 挡在发链接之前。\n\n⚙️ 模型与参数设置：\n【模型】腾讯元宝 · 混元 TurboS（快速档）｜【开关】必开：新开独立对话（避免前文代码干扰）；必关：「联网搜索」「深度思考」（标准清单模板成熟，快速档输出最利落）｜【参数】网页端默认参数（等效 Temp≈0.4~0.5），指定勾选清单格式，每项带「怎么测 + 正常表现」｜【省钱替代】免费快速档直接一步到位；若产品含复杂云同步逻辑，再临时点亮「深度思考」补齐边界用例", "children": [{"id": "p4-1-cfg1", "title": "⚙️ 模型配置｜腾讯元宝 · 混元 TurboS（快速档）（网页端默认参数（等效 Temp≈0.4~0.5），指定勾选清单格式，…）", "action": "模型：腾讯元宝 · 混元 TurboS（快速档）\n开关：必开：新开独立对话（避免前文代码干扰）；必关：「联网搜索」「深度思考」（标准清单模板成熟，快速档输出最利落）\n参数：网页端默认参数（等效 Temp≈0.4~0.5），指定勾选清单格式，每项带「怎么测 + 正常表现」\n省钱替代：免费快速档直接一步到位；若产品含复杂云同步逻辑，再临时点亮「深度思考」补齐边界用例"}, {"id": "p4-1-p", "title": "✨ 提示词 4.1｜生成 10 项上线必查自测清单", "isPrompt": true, "prompt_title": "提示词 4.1｜生成 10 项上线必查自测清单", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "prompt": "我已经做出了第一版单文件网页产品，核心功能如下：【用 3-5 句话列出你的功能】。\n我从未做过软件测试，请帮我生成一份《上线前 10 项必查自测清单》，重点覆盖：\n1. 核心主流程走通；2. 什么都不填就点提交；3. 输入超长文字或表情符号（Emoji）；4. 刷新浏览器数据是否还在；5. 手机竖屏打开有没有按钮被遮挡；6. 连续快速点击保存会不会重复生成两条；7. 备份口令导出与清空后恢复是否成功。\n请用勾选清单格式写出每项「怎么测」和「正常应该是什么表现」。"}]}, {"id": "p4-2", "title": "4.2 建 4 题腾讯问卷 + 引导与微信分享卡片", "tool": "腾讯问卷 AI + CodeBuddy IDE", "url": "https://wj.qq.com", "action": "先去 wj.qq.com 用「AI 生成问卷」1 分钟建好 4 题问卷拿链接，再让 CodeBuddy 加上帮助按钮、中文网页标题、SVG 图标和微信分享名片。\n\n⚙️ 模型与参数设置：\n【模型】腾讯问卷 AI + CodeBuddy IDE（轻量快速代码模型）｜【开关】必开：腾讯问卷「AI 生成问卷」（限 4 题内、以单选/多选为主）；CodeBuddy 切 Agent / Craft 模式 并点 Accept；必关：复杂跳题逻辑与重改核心代码｜【参数】属界面细节与元信息补齐（<title>、Favicon、Open Graph、帮助弹窗），用快模型等效 Temp≈0.2 精准增量改动即可｜【省钱替代】本步已为最省积分配置；如 375px 手机键盘遮挡问题难修，再单次切高阶推理模型处理", "children": [{"id": "p4-2-cfg1", "title": "⚙️ 模型配置｜腾讯问卷 AI + CodeBuddy IDE（轻量快速代码…（属界面细节与元信息补齐（<title>、Favicon、Open G…）", "action": "模型：腾讯问卷 AI + CodeBuddy IDE（轻量快速代码模型）\n开关：必开：腾讯问卷「AI 生成问卷」（限 4 题内、以单选/多选为主）；CodeBuddy 切 Agent / Craft 模式 并点 Accept；必关：复杂跳题逻辑与重改核心代码\n参数：属界面细节与元信息补齐（<title>、Favicon、Open Graph、帮助弹窗），用快模型等效 Temp≈0.2 精准增量改动即可\n省钱替代：本步已为最省积分配置；如 375px 手机键盘遮挡问题难修，再单次切高阶推理模型处理"}, {"id": "p4-2-p", "title": "✨ 提示词 4.2｜添加上线体验细节、分享卡片与反馈入口", "isPrompt": true, "prompt_title": "提示词 4.2｜添加上线体验细节、分享卡片与反馈入口", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn", "prompt": "在正式发布前，请帮我补充 4 个上线体验细节，不要破坏原有功能：\n1. 在页面右上角或底部加一个低调的「帮助与反馈」小按钮，点击后弹出简洁说明卡片：用 3 句话教新用户怎么上手，并附带一个「提建议/报 Bug」按钮，点击后在新标签页打开我的腾讯问卷链接：【粘贴你的腾讯问卷链接】。\n2. 请全面检查手机窄屏（375px 宽度）下的按钮文字是否换行错位、底部按钮是否容易误触，并帮我优化排版。\n3. 网页品牌与微信分享观感：请把网页标题（<title>）改成我的中文产品名【例如：冰箱小管家｜防过期提醒】，配一个清爽的 Emoji/SVG 网页图标（Favicon），并补齐 Open Graph（og:title / og:description）分享标题和一句话简介，避免发到微信群显示默认英文名。\n4. 极简隐私提示：在帮助卡片底部加一句「你的数据仅保存在当前设备浏览器中，建议定期点击备份口令保存」。"}]}, {"id": "p4-3", "title": "4.3 EdgeOne Pages 一键部署上线步骤", "tool": "腾讯云 EdgeOne Pages", "url": "https://edgeone.ai", "action": "登录已实名认证的 EdgeOne Pages → 新建项目 → 直接上传（Direct Upload）→ 把桌面 fridge-helper 文件夹拖进去点 Deploy，10-30 秒拿到公网 HTTPS 链接（第一版直接用免费测试域名即可）。\n\n⚙️ 模型与参数设置：\n【模型】腾讯云 EdgeOne Pages（托管部署，无需额外模型）｜【开关】必开：「Direct Upload 直接上传」（仅上传含最新 index.html 的纯英文目录）+ 个人实名认证；必关：未备案先折腾自定义域名绑定｜【参数】核心参数：构建命令留空（纯单文件免编译）、默认开启 HTTPS、保留「部署历史」以便上线异常时 30 秒一键回滚｜【省钱替代】个人免费测试域名与基础静态托管额度完全免费，无需购买付费套餐", "children": [{"id": "p4-3-cfg1", "title": "⚙️ 模型配置｜腾讯云 EdgeOne Pages（托管部署，无需额外模型）（核心参数：构建命令留空（纯单文件免编译）、默认开启 HTTPS、保留…）", "action": "模型：腾讯云 EdgeOne Pages（托管部署，无需额外模型）\n开关：必开：「Direct Upload 直接上传」（仅上传含最新 index.html 的纯英文目录）+ 个人实名认证；必关：未备案先折腾自定义域名绑定\n参数：核心参数：构建命令留空（纯单文件免编译）、默认开启 HTTPS、保留「部署历史」以便上线异常时 30 秒一键回滚\n省钱替代：个人免费测试域名与基础静态托管额度完全免费，无需购买付费套餐"}]}, {"id": "p4-4", "title": "4.4 微信真机排雷验收（?v=2 破强缓存）", "tool": "手机微信「文件传输助手」", "action": "把公网链接先发给自己微信点开，走通全流程并实测「复制备份口令」。以后更新版本如果微信里还是旧页面，在链接末尾加 ?v=2（如 https://xxx/?v=2）即可强制刷新。"}, {"id": "p4-5", "title": "4.5 冷启动破冰步骤与邀测文案", "tool": "1 对 1 私聊 + 腾讯元宝", "url": "https://yuanbao.tencent.com", "action": "别只发大群等点赞！先 1 对 1 私聊 5 位目标人群朋友，请他花 1 分钟点一点并语音吐槽哪里卡住，再发群和小红书。\n\n⚙️ 模型与参数设置：\n【模型】腾讯元宝 · 混元 TurboS（快速对话档）｜【开关】必关：「深度思考」与「联网搜索」（关闭深度思考能避免官腔和说教味，让邀测文案更像真人朋友聊天）｜【参数】网页端默认中高表达自然度（等效 Temp≈0.7）；严格限制 60 / 100 / 150 字三档长度，口语真诚不硬广｜【省钱替代】免费快速档即最佳选择，可连刷 2~3 版挑最顺口的一句", "children": [{"id": "p4-5-cfg1", "title": "⚙️ 模型配置｜腾讯元宝 · 混元 TurboS（快速对话档）（网页端默认中高表达自然度（等效 Temp≈0.7）；严格限制 60 …）", "action": "模型：腾讯元宝 · 混元 TurboS（快速对话档）\n开关：必关：「深度思考」与「联网搜索」（关闭深度思考能避免官腔和说教味，让邀测文案更像真人朋友聊天）\n参数：网页端默认中高表达自然度（等效 Temp≈0.7）；严格限制 60 / 100 / 150 字三档长度，口语真诚不硬广\n省钱替代：免费快速档即最佳选择，可连刷 2~3 版挑最顺口的一句"}, {"id": "p4-5-p", "title": "✨ 提示词 4.3｜生成真诚的种子用户邀测文案", "isPrompt": true, "prompt_title": "提示词 4.3｜生成真诚的种子用户邀测文案", "tool": "腾讯元宝", "url": "https://yuanbao.tencent.com", "prompt": "我用 AI 零基础做出了自己人生第一个小工具，用来解决【核心痛点】，线上网址是：【粘贴 EdgeOne Pages 部署后的网址】。\n请帮我写 3 版简短、真诚、完全不像硬广告的邀测文案：\n1. 1 对 1 私聊好朋友的版本（60 字以内）；\n2. 发给微信朋友群的版本（100 字以内）；\n3. 发在小红书或兴趣社群的版本（150 字以内）。\n重点表达：这是刚做出来的 V1.0 测试版，免登录完全免费，特别希望对方花 1 分钟点一点并狠狠挑刺，告诉我哪里不好用。"}]}, {"id": "p4-6", "title": "📌 阶段四示范成品：4 题腾讯问卷 + 私聊文案", "action": "问卷 4 题：Q1第一眼懂不懂/Q2哪里卡住/Q3最想加哪个功能/Q4选填吐槽；私聊文案：「我用AI零基础刚做了个管冰箱快过期的网页工具（免登录）👉【链接】，帮我花1分钟随便点点，哪里懵直接语音喷我就行！」"}, {"id": "p4-7", "title": "✅ 阶段四验收标准（交付物）", "action": "拥有 1 个微信和手机浏览器均能秒开、标题图标美观的 HTTPS 公网链接，并完成至少 5 位真实用户（优先 1 对 1 私聊）上手试用。"}]}, {"id": "phase-5", "title": "5. 反馈与迭代（持续进化飞轮）", "color": "#059669", "tag": "第 6-7 天及长期", "children": [{"id": "p5-1", "title": "5.1 收集反馈与看基础访问量", "tool": "腾讯问卷 AI + EdgeOne Pages 统计", "url": "https://wj.qq.com", "action": "先看 EdgeOne 后台 PV/UV 确认有多少人点开，再用腾讯问卷 AI 词云和主观题聚类看大家高频卡在哪里。\n\n⚙️ 模型与参数设置：\n【模型】腾讯问卷 AI 分析 + EdgeOne Pages 统计面板｜【开关】必开：问卷后台「AI 词云 / 主观题聚类」与 EdgeOne「访问统计（PV/UV）」；必关：在样本不足 10 份时盲信百分比图表｜【参数】核心观测指标：PV/UV（判断分享文案吸引力）+ 高频吐槽词（判断卡点）；收集满 5 位以上真实反馈即可导出｜【省钱替代】腾讯问卷与 EdgeOne 基础统计分析均为免费功能，零额外费用", "children": [{"id": "p5-1-cfg1", "title": "⚙️ 模型配置｜腾讯问卷 AI 分析 + EdgeOne Pages 统计面…（核心观测指标：PV/UV（判断分享文案吸引力）+ 高频吐槽词（判断卡…）", "action": "模型：腾讯问卷 AI 分析 + EdgeOne Pages 统计面板\n开关：必开：问卷后台「AI 词云 / 主观题聚类」与 EdgeOne「访问统计（PV/UV）」；必关：在样本不足 10 份时盲信百分比图表\n参数：核心观测指标：PV/UV（判断分享文案吸引力）+ 高频吐槽词（判断卡点）；收集满 5 位以上真实反馈即可导出\n省钱替代：腾讯问卷与 EdgeOne 基础统计分析均为免费功能，零额外费用"}]}, {"id": "p5-2", "title": "5.2 把问卷与微信吐槽导回 ima 知识库排期", "tool": "ima 知识库", "url": "https://ima.qq.com", "action": "从腾讯问卷导出数据 + 把微信聊天吐槽整理成 txt 文档，一起传回第 1 阶段的 ima 项目知识库（勾选基于当前知识库回答），让 AI 区分真刚需与伪需求。\n\n⚙️ 模型与参数设置：\n【模型】ima 知识库 · 深度思考档（混元 T1 / DeepSeek-R1）｜【开关】必开：「基于当前知识库回答」（同时关联阶段 1《立项结论》与阶段 5《用户反馈汇总》）；必关：外部自由联网发散｜【参数】深度思考：开启（对比最初定位砍掉伪需求，按投入产出比排出 Top 3）；知识库溯源机制保证每条决策有原话依据｜【省钱替代】反馈条数较少（≤5 条）时，可切 ima 快速档（混元 TurboS） 迅速归类", "children": [{"id": "p5-2-cfg1", "title": "⚙️ 模型配置｜ima 知识库 · 深度思考档（混元 T1 / DeepSe…（深度思考：开启（对比最初定位砍掉伪需求，按投入产出比排出 Top 3…）", "action": "模型：ima 知识库 · 深度思考档（混元 T1 / DeepSeek-R1）\n开关：必开：「基于当前知识库回答」（同时关联阶段 1《立项结论》与阶段 5《用户反馈汇总》）；必关：外部自由联网发散\n参数：深度思考：开启（对比最初定位砍掉伪需求，按投入产出比排出 Top 3）；知识库溯源机制保证每条决策有原话依据\n省钱替代：反馈条数较少（≤5 条）时，可切 ima 快速档（混元 TurboS） 迅速归类"}, {"id": "p5-2-p", "title": "✨ 提示词 5.1｜反馈归因与 V1.1 排期分析", "isPrompt": true, "prompt_title": "提示词 5.1｜反馈归因与 V1.1 排期分析", "tool": "ima 知识库", "url": "https://ima.qq.com", "prompt": "请结合我最初的《一页纸立项结论》，重点分析我刚刚新导入的这批真实用户反馈，输出一份《V1.1 迭代决策清单》：\n1. 高频吐槽归类：按被提到的次数从高到低排序。\n2. 需求分级：明确区分「必须立刻修的 Bug」「高频真实刚需」「违背极简定位的伪需求/暂不做」。\n3. 最终行动建议：按「开发改动最小、用户体验提升最大」的原则，帮我挑出 V1.1 最值得优先做的 Top 3 改动，并把每条写成可以直接发给 CodeBuddy 改代码的清晰描述。"}]}, {"id": "p5-3", "title": "5.3 执行 V1.1 平滑升级并回访提建议的用户", "tool": "CodeBuddy IDE + EdgeOne Pages", "url": "https://www.codebuddy.cn", "action": "先拷贝备份 v1.0 文件夹 → 逐条修改并验证兼容老数据 → 拖回 EdgeOne 覆盖发布 → 私信提建议的朋友「你提的功能上线啦！」。\n\n⚙️ 模型与参数设置：\n【模型】CodeBuddy IDE · 高阶推理代码模型（Agent / Craft 模式）+ EdgeOne Pages｜【开关】必开：Agent / Craft 模式、升级前先拷贝桌面备份文件夹、改动后点 Accept、线上验收加 ?v=2 清微信缓存；必关：一次性合并改完 3 项不逐项验收｜【参数】等效低温度（Temp≈0.1~0.2, Top-P≈0.85）；涉及老版本 LocalStorage 数据结构兼容与默认值补全，高阶模型更不易写崩旧记录｜【省钱替代】3 项改动中若某项只是纯文案/样式微调，该单步可切轻量快速模型省积分", "children": [{"id": "p5-3-cfg1", "title": "⚙️ 模型配置｜CodeBuddy IDE · 高阶推理代码模型（Agent…（等效低温度（Temp≈0.1~0.2, Top-P≈0.85）；涉及…）", "action": "模型：CodeBuddy IDE · 高阶推理代码模型（Agent / Craft 模式）+ EdgeOne Pages\n开关：必开：Agent / Craft 模式、升级前先拷贝桌面备份文件夹、改动后点 Accept、线上验收加 ?v=2 清微信缓存；必关：一次性合并改完 3 项不逐项验收\n参数：等效低温度（Temp≈0.1~0.2, Top-P≈0.85）；涉及老版本 LocalStorage 数据结构兼容与默认值补全，高阶模型更不易写崩旧记录\n省钱替代：3 项改动中若某项只是纯文案/样式微调，该单步可切轻量快速模型省积分"}, {"id": "p5-3-p", "title": "✨ 提示词 5.2｜安全平滑升级 V1.1 指令", "isPrompt": true, "prompt_title": "提示词 5.2｜安全平滑升级 V1.1 指令", "tool": "CodeBuddy IDE", "url": "https://www.codebuddy.cn", "prompt": "根据首批真实用户反馈，我现在要发布 V1.1 优化版。本次只做以下 3 个改动：\n1. 【粘贴改动 1】\n2. 【粘贴改动 2】\n3. 【粘贴改动 3】\n重要约束：\n- 请务必兼容 V1.0 老版本存储在 LocalStorage 里的数据结构，如果老数据缺少新字段请自动给默认值，确保已经使用过的用户刷新后原有记录不会丢失或白屏报错。\n- 请按顺序逐个实现，每改完 1 项告诉我如何在浏览器里验证效果，我确认无误后再继续下一项。"}]}, {"id": "p5-4", "title": "📌 阶段五示范成品：5 条吐槽 → V1.1 决策清单", "action": "必修 Bug：输入法弹出遮挡保存按钮；高频刚需：常见食材快捷胶囊+一键清空示例；砍掉伪需求：拍照识别发票和淘宝比价（太重直接砍）。"}, {"id": "p5-5", "title": "✅ 阶段五验收标准（产品闭环）", "action": "完整跑通一次「收集吐槽 → ima 提炼 → CodeBuddy 平滑升级 → EdgeOne 更新上线 → 回访朋友」飞轮，后续按周循环迭代。"}]}, {"id": "phase-6", "title": "6. 附录：纯小白高频黑话大白话对照表", "color": "#475569", "tag": "随时查阅", "children": [{"id": "p6-1", "title": "MVP（最小可行产品）：先做能跑的毛坯房/滑板车，确认有人用再精装修"}, {"id": "p6-2", "title": "PRD（产品需求文档）：给 AI 看的施工图纸，写清按钮和跳转防跑偏"}, {"id": "p6-3", "title": "HTML（index.html）：网页本体文件，像一张画好界面与按钮逻辑的万能画纸"}, {"id": "p6-4", "title": "LocalStorage（本地存储）：浏览器自带小抽屉，只存当前设备，清缓存会清空"}, {"id": "p6-5", "title": "JSON：电脑记账用的纯文本清单格式，用来做数据备份与恢复"}, {"id": "p6-6", "title": "F12 / Console（控制台）：浏览器后台体检仪，白屏时里面的红字就是故障诊断书"}, {"id": "p6-7", "title": "部署（Deploy）：把桌面文件夹搬到 24 小时开机的云端，变成人人能点开的网址"}, {"id": "p6-8", "title": "HTTPS：网址开头带小锁的安全协议，发进微信不容易被拦截提示风险"}, {"id": "p6-9", "title": "缓存（Cache）：微信偷偷存了旧版网页，更新后看不到新版就在链接后加 ?v=2"}, {"id": "p6-10", "title": "API Key：调用收费 AI 大脑的银行卡密码，绝不能直接写在前端网页代码里"}]}]};
+const GUIDE_KEY = "tencent";
+const DATA = {"id": "root", "title": "腾讯 AI 纯零基础从 0 到 1 保姆级实战手册（2026 混元 Hy4 × Buddy One 最新生态版）", "subtitle": "8 大分支 + 17 组可复制提示词/模板 + 全流程示范与急救包", "color": "#1E293B", "children": [{"id": "phase-0", "title": "文档导读与腾讯 AI 全景工具清单（2026-12 最新生态）", "color": "#7C3AED", "tag": "2026-12 最新", "children": [{"id": "p0-1", "title": "核心工具地图（全部微信扫码登录，Buddy One 数据/积分打通）", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "启蒙 / 调研 / 挑刺 / 生图：腾讯元宝（混元 Hy4 + DeepSeek 最新引擎 + Hy Image 3.5） — 你的「产品合伙人 + 视觉美工」，开「专家模式」穿透公众号/视频；知识大脑 / 决策 Agent：ima 知识库（知识 Agent & Skills） — 你的「可执行项目大脑」，把调研报告、公众号吐槽、用户反馈存进去，；跨应用协同 / 写需求文档：Buddy One（WorkBuddy + 腾讯文档 AI） ", "children": [{"id": "p0-1-b1", "title": "启蒙 / 调研 / 挑刺 / 生图：腾讯元宝（混元 Hy4 + DeepSeek 最新引擎 + Hy Image 3.5） — 你的「产品合伙人 + 视觉美工」，开「专家模式」穿透公众号/视频"}, {"id": "p0-1-b2", "title": "知识大脑 / 决策 Agent：ima 知识库（知识 Agent & Skills） — 你的「可执行项目大脑」，把调研报告、公众号吐槽、用户反馈存进去，"}, {"id": "p0-1-b3", "title": "跨应用协同 / 写需求文档：Buddy One（WorkBuddy + 腾讯文档 AI） — WorkBuddy 是桌面 AI 智能体工作台（多模型切换、跨文"}, {"id": "p0-1-b4", "title": "画界面 / 写代码：CodeBuddy（IDE / CLI / 插件 · Craft 模式） — 核心开发软件。开启明星 Craft 模式，用大白话一键生成单文件"}, {"id": "p0-1-b5", "title": "上线托管 / 云后端：腾讯云 EdgeOne Pages / CloudBase（云开发连接器） — EdgeOne Pages 让网页在国内微信零梯子毫秒秒开；进阶"}]}, {"id": "p0-2", "title": "💡 纯小白速查：2026 最新模型与思考档位怎么选？", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "在腾讯元宝、ima、WorkBuddy 或 CodeBuddy 里看到模型切换菜单别发懵，记住这张按任务直接对号入座的 2026-12 速查表就行：", "children": [{"id": "p0-2-b1", "title": "混元 Hy4（770B MoE · 1M 上下文 · 原生多模态）：腾讯旗舰全能专家（超长记忆 + 精准看图 + 深度思考）（竞品调研（配元宝「专家模式」）、把立项/PRD/几十条用户反馈一次喂）"}, {"id": "p0-2-b2", "title": "混元 Hy4-Flash：极速高性价比快手（响应快、省积分、口语自然）（新手导师开场设定、生成 10 项自测清单、写不带广告味的邀测文案、日）"}, {"id": "p0-2-b3", "title": "DeepSeek R2：新一代深度推理王牌（与混元 Hy4 深度思考互为首选）（想法收敛取舍、复杂需求边界推演、连续改不动的白屏 Bug 根因排查、）"}, {"id": "p0-2-b4", "title": "DeepSeek V4 / V4.1-Flash：代码主力 & 高性价比快手（写代码稳、批量省额度）（DeepSeek V4 用于 CodeBuddy Craft 模式搭）"}, {"id": "p0-2-b5", "title": "Hy Image 3.5：腾讯混元旗舰生图（精准中文排版 + 原生 Alpha 透明图）（一句话生成产品 Logo、原生 Alpha 透明底图标/空状态贴纸、）"}]}]}, {"id": "phase-1", "title": "第 0 阶段：AI 使用启蒙与选品避坑（动手前 15 分钟）", "color": "#4F46E5", "tag": "动手前 15 分钟", "children": [{"id": "p1-1", "title": "1. 纯新手用 AI 的 4 条保命常识", "action": "一件事一个新对话（独立对话原则）：不要在同一个聊天框里既问「今晚吃什么」、又做「竞品调研」、又写「产品文档」。每换一个大步骤，就点一次左上角「新…；随时可以截图发给 AI：遇到看不懂的按钮、页面错位、报错红字，直接用微信或系统截图工具截下来，粘贴（Ctrl + V）发进对话框——混元 Hy4…；AI 会「一本正经胡说八道」（幻觉）：调研数据、竞品收费标准一定要自己点开它附带的参考链接看一眼，或者自己上应用商店搜一下确认，不要 100% ", "children": [{"id": "p1-1-b1", "title": "一件事一个新对话（独立对话原则）：不要在同一个聊天框里既问「今晚吃什么」、又做「竞品调研」、又写「产品文档」。每换一个大步骤，就点一次左上角「新…"}, {"id": "p1-1-b2", "title": "随时可以截图发给 AI：遇到看不懂的按钮、页面错位、报错红字，直接用微信或系统截图工具截下来，粘贴（Ctrl + V）发进对话框——混元 Hy4…"}, {"id": "p1-1-b3", "title": "AI 会「一本正经胡说八道」（幻觉）：调研数据、竞品收费标准一定要自己点开它附带的参考链接看一眼，或者自己上应用商店搜一下确认，不要 100% …"}, {"id": "p1-1-b4", "title": "听不懂立刻打断：只要 AI 回复里开始出现一堆英文缩写和专业词，立刻打断它发一句：「说人话，用生活里的例子给我解释一遍，告诉我鼠标具体点哪里。」"}]}, {"id": "p1-2", "title": "2. 账号与工具提前准备 3 步", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "微信一键登录网页端工具：用 Chrome / Edge 浏览器分别打开 yuanbao.tencent.com、ima.qq.com、docs.…；安装 CodeBuddy IDE（进阶可同步安装 WorkBuddy）：打开 www.codebuddy.cn 下载安装 CodeBuddy I…；提前完成腾讯云实名认证（非常关键）：用微信登录 cloud.tencent.com 或 edgeone.ai，在账号中心完成个人实名认证（通常几", "children": [{"id": "p1-2-b1", "title": "微信一键登录网页端工具：用 Chrome / Edge 浏览器分别打开 yuanbao.tencent.com、ima.qq.com、docs.…"}, {"id": "p1-2-b2", "title": "安装 CodeBuddy IDE（进阶可同步安装 WorkBuddy）：打开 www.codebuddy.cn 下载安装 CodeBuddy I…"}, {"id": "p1-2-b3", "title": "提前完成腾讯云实名认证（非常关键）：用微信登录 cloud.tencent.com 或 edgeone.ai，在账号中心完成个人实名认证（通常几…"}]}, {"id": "p1-3", "title": "3. 案例：新手选品红黑榜（千万别选错题）", "action": "第 1 个产品只求「7 天内做出一个能发给朋友点的真东西」。请对照下表检查你的点子：", "children": [{"id": "p1-3-b1", "title": "🟢 绿灯必成：独居冰箱食材防过期小助手（一个人打开网页就能记录和查看，不需要别人注册，逻辑清晰。）"}, {"id": "p1-3-b2", "title": "🟢 绿灯必成：极简吃药 / 喝水打卡器（每天点一下打卡、看连续天数，单机就能跑通，极易获得成就感。）"}, {"id": "p1-3-b3", "title": "🟢 绿灯必成：出行行李防漏清单（选好出差/旅游天数自动生成勾选列表，实用且没有复杂后端逻辑。）"}, {"id": "p1-3-b4", "title": "🟢 绿灯必成：个人读书金句卡片生成器（输入文字和作者，一键生成好看的图片保存发朋友圈，纯前端就能做得很惊艳）"}, {"id": "p1-3-b5", "title": "🔴 红灯翻车：二手闲置交易 / 陌生人交友社区（涉及多用户发帖、私聊、内容审核、没有真人用户就是空城，新手必卡死。）"}]}, {"id": "p1-4", "title": "4. 新手导师开场设定（防术语轰炸）", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com", "action": "⚙️ 模型与参数设置：\n【模型】腾讯元宝 · 混元 Hy4-Flash（快速对话档）｜【开关】必开：左上角「新建对话」独立会话；必关：「联网搜索」「深度思考」「专家模式」（纯设定沟通风格，开深度思考反而回复冗长）｜【参数】网页端默认免调（等效低思考、中等自然度 Temp≈0.6），先让 AI 回复「准备就绪」锁定零术语人设｜【省钱替代】可切 DeepSeek V4.1-Flash；混元 Hy4-Flash 本身响应极快且单轮消耗极低，无需降档\n\n打开 腾讯元宝 新建对话，第一条先复制发送下面这段话：", "children": [{"id": "p1-4-cfg1", "title": "⚙️ 模型配置｜腾讯元宝 · 混元 Hy4-Flash（快速对话档）（网页端默认免调（等效低思考、中等自然度 Temp≈0.6），先让 A…）", "action": "模型：腾讯元宝 · 混元 Hy4-Flash（快速对话档）\n开关：必开：左上角「新建对话」独立会话；必关：「联网搜索」「深度思考」「专家模式」（纯设定沟通风格，开深度思考反而回复冗长）\n参数：网页端默认免调（等效低思考、中等自然度 Temp≈0.6），先让 AI 回复「准备就绪」锁定零术语人设\n省钱替代：可切 DeepSeek V4.1-Flash；混元 Hy4-Flash 本身响应极快且单轮消耗极低，无需降档"}, {"id": "p1-4-p1", "title": "✨ 提示词 0.1｜腾讯元宝「新手导师防术语轰炸」开场设定", "isPrompt": true, "prompt_title": "提示词 0.1｜腾讯元宝「新手导师防术语轰炸」开场设定", "prompt": "✨ 提示词 0.1｜腾讯元宝「新手导师防术语轰炸」开场设定\n\n你现在是我的专属产品合伙人兼技术导师。我没有任何产品开发和编程经验，也是第一次使用腾讯 AI 产品。\n接下来请你全程遵守 3 条规则和我沟通：\n1. 全部用大白话表达，绝对不堆砌英文缩写和开发黑话；如果必须提到专业词，请用生活例子解释。\n2. 每次只给我 1-3 个明确可执行的小动作，并告诉我具体在网页或软件上点哪里。\n3. 主动帮我做减法、砍掉复杂功能，确保我能在 1 周内做出第一版可用的最小网页产品（MVP）。\n如果明白了，请回复「准备就绪」，接下来我把想法发给你。", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com"}]}]}, {"id": "phase-2", "title": "阶段 1：调研与立项（验证值不值得做｜第 1 天）", "color": "#2563EB", "tag": "第 1 天", "children": [{"id": "p2-1", "title": "1.1 想法聚焦：把模糊点子缩成 1 个具体场景（腾讯元宝）", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com", "action": "⚙️ 模型与参数设置：\n【模型】腾讯元宝 · 深度思考档（混元 Hy4 深度思考 / DeepSeek R2）｜【开关】必开：「深度思考」（帮新手做场景收敛与取舍推理）；必关：「联网搜索」（先围绕你自己的原始想法拆解，防信息太杂）｜【参数】深度思考：开启（自动拆解人群与高频痛点）；网页端默认参数即可，建议回复控制在 1 屏内｜【省钱替代】额度紧张或只想快速发散时，切换 混元 Hy4-Flash 或 DeepSeek V4.1-Flash\n\n不要一上来就说「我要做一个全能生活管家」，先把点子缩成1 类人群的 1 个痛点。", "children": [{"id": "p2-1-cfg1", "title": "⚙️ 模型配置｜腾讯元宝 · 深度思考档（混元 Hy4 深度思考 / Dee…（深度思考：开启（自动拆解人群与高频痛点）；网页端默认参数即可，建议回…）", "action": "模型：腾讯元宝 · 深度思考档（混元 Hy4 深度思考 / DeepSeek R2）\n开关：必开：「深度思考」（帮新手做场景收敛与取舍推理）；必关：「联网搜索」（先围绕你自己的原始想法拆解，防信息太杂）\n参数：深度思考：开启（自动拆解人群与高频痛点）；网页端默认参数即可，建议回复控制在 1 屏内\n省钱替代：额度紧张或只想快速发散时，切换 混元 Hy4-Flash 或 DeepSeek V4.1-Flash"}, {"id": "p2-1-p1", "title": "✨ 提示词 1.1｜聚焦极简切入点（发给腾讯元宝）", "isPrompt": true, "prompt_title": "提示词 1.1｜聚焦极简切入点（发给腾讯元宝）", "prompt": "✨ 提示词 1.1｜聚焦极简切入点（发给腾讯元宝）\n\n我有一个初步的产品想法：【填写你的原始想法，例如：帮独居上班族记录冰箱食材保质期，避免放过期浪费】。\n我没有任何开发经验，想先做一个不用注册登录、打开就能用的极简网页小工具。请帮我分析：\n1. 对这个痛点感受最深的 3 类具体人群分别是谁？\n2. 他们在什么具体生活瞬间最需要这个工具？\n3. 如果我第一版只做 1 个核心功能，最适合零基础新手切入的场景是哪一个？请给出理由。", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com"}]}, {"id": "p2-2", "title": "1.2 全网 + 微信公众号/视频号深度竞品调研（腾讯元宝 · 专家模式）", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com", "action": "⚙️ 模型与参数设置：\n【模型】腾讯元宝 · 混元 Hy4（深度思考 / 专家模式）或 DeepSeek R2｜【开关】必开：「联网搜索」+「深度思考 / 专家模式」（同步穿透公众号、视频号与社区真实吐槽并提炼对比表）；必关：无（务必点开附带参考来源链接复核）｜【参数】深度思考：高（多源竞品归纳与差异化推理）；要求输出「对比表格 + 大白话结论」防空话｜【省钱替代】高峰期排队或轻度速查时，切 混元 Hy4-Flash + 开启「联网搜索」同样可穿透公众号信源\n\n操作动作：在腾讯元宝输入框下方开启 「联网搜索」+「深度思考」（有「专家模式」时建议一并点亮），发送下面提示词。腾讯元宝依托 混元 Hy4 / DeepSeek R2 深度穿透微信公众号文章、视频号评论区、知乎和小红书里的真实中文吐槽，并自带可点击溯源链接。", "children": [{"id": "p2-2-cfg1", "title": "⚙️ 模型配置｜腾讯元宝 · 混元 Hy4（深度思考 / 专家模式）或 De…（深度思考：高（多源竞品归纳与差异化推理）；要求输出「对比表格 + 大…）", "action": "模型：腾讯元宝 · 混元 Hy4（深度思考 / 专家模式）或 DeepSeek R2\n开关：必开：「联网搜索」+「深度思考 / 专家模式」（同步穿透公众号、视频号与社区真实吐槽并提炼对比表）；必关：无（务必点开附带参考来源链接复核）\n参数：深度思考：高（多源竞品归纳与差异化推理）；要求输出「对比表格 + 大白话结论」防空话\n省钱替代：高峰期排队或轻度速查时，切 混元 Hy4-Flash + 开启「联网搜索」同样可穿透公众号信源"}, {"id": "p2-2-p1", "title": "✨ 提示词 1.2｜全网与公众号/视频号竞品调研（发给腾讯元宝）", "isPrompt": true, "prompt_title": "提示词 1.2｜全网与公众号/视频号竞品调研（发给腾讯元宝）", "prompt": "✨ 提示词 1.2｜全网与公众号/视频号竞品调研（发给腾讯元宝）\n\n请帮我做一次完整的市场与竞品调研。我想做的产品方向是：【填写上一步确定的目标人群与场景】。\n请重点全网搜索（尤其是微信公众号文章、视频号用户评论、知乎和小红书真实体验吐槽）并整理：\n1. 市面上最常见的 5 款类似工具/App/小程序，分别主打什么功能、怎么收费？\n2. 总结大家对现有产品最不满的 5 个痛点（例如广告太多、强制登录、功能太重懒得记等）。\n3. 如果我作为一个零基础个人开发者，只做 1 个极简功能实现差异化，最有机会的切入点是什么？\n请用「对比表格 + 通俗大白话结论」输出，并保留可核查的参考来源。", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com"}]}, {"id": "p2-3", "title": "1.3 搭建项目资料库并启用「知识 Agent」敲定立项（ima 知识库手把手步骤）", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】ima 知识库（知识 Agent）· 深度思考档（混元 Hy4 / DeepSeek R2）｜【开关】必开：「基于当前知识库回答」（死锁导入的调研与公众号吐槽，可挂载自定义立项 Skill）；必关：全网发散搜索｜【参数】思考深度：开启深度归纳（依托 混元 Hy4 1M 长上下文跨文档对齐）；检索溯源等效 Temp≈0.2~0.3，严格限制 300 字内输出 4 项结论｜【省钱替代】仅做原文摘抄或快速查资料时，选 ima 默认快速档（混元 Hy4-Flash / DeepSeek V4.1-Flash）\n\n不要把调研报告扔在聊天记录里吃灰，按下面 4 步放进 ima 知识库——2026 年新版 ima 已从静态资料库升级为支持 知识 Agent 与 Skills 扩展的可执行知识工作台，且能通过 Buddy One 统一数据池同步到腾讯文档与 WorkBuddy：", "children": [{"id": "p2-3-cfg1", "title": "⚙️ 模型配置｜ima 知识库（知识 Agent）· 深度思考档（混元 Hy…（思考深度：开启深度归纳（依托 混元 Hy4 1M 长上下文跨文档对齐…）", "action": "模型：ima 知识库（知识 Agent）· 深度思考档（混元 Hy4 / DeepSeek R2）\n开关：必开：「基于当前知识库回答」（死锁导入的调研与公众号吐槽，可挂载自定义立项 Skill）；必关：全网发散搜索\n参数：思考深度：开启深度归纳（依托 混元 Hy4 1M 长上下文跨文档对齐）；检索溯源等效 Temp≈0.2~0.3，严格限制 300 字内输出 4 项结论\n省钱替代：仅做原文摘抄或快速查资料时，选 ima 默认快速档（混元 Hy4-Flash / DeepSeek V4.1-Flash）"}, {"id": "p2-3-p1", "title": "✨ 提示词 1.3｜基于资料生成一页纸立项结论（发给 ima 知识库 / 知识 Agent）", "isPrompt": true, "prompt_title": "提示词 1.3｜基于资料生成一页纸立项结论（发给 ima 知识库 / 知识 Agent）", "prompt": "✨ 提示词 1.3｜基于资料生成一页纸立项结论（发给 ima 知识库 / 知识 Agent）\n\n请严格基于我导入这个知识库的调研资料回答以下问题：\n1. 哪一个痛点被用户反复提到，但现有产品解决得最差？\n2. 如果我要在 1 周内做出最小可用版本（MVP），哪 1 个功能是必须有的？哪些功能第一版绝对不要做？\n3. 请帮我整理一份不超过 300 字的《一页纸立项结论》，固定包含 4 项：目标用户、核心痛点、一句话解决方案、第一版明确不做什么。", "tool": "ima 知识库 (知识 Agent / Skills)", "url": "https://ima.qq.com"}, {"id": "p2-3-b1", "title": "在腾讯元宝回复右下角点击「复制」按钮，把整份调研报告复制下来（也可在微信里顺手把几篇相关痛点文章转发给「ima 知识库」小程序）。"}, {"id": "p2-3-b2", "title": "打开 ima.qq.com 登录，点击左侧 「知识库」 → 「新建知识库」，起名《我的第 1 个产品项目》。"}, {"id": "p2-3-b3", "title": "点进新建的知识库，点击 「添加内容」：把刚才复制的调研报告粘贴成笔记上传，再把搜到的微信文章链接导入进去（进阶效率玩法：可将「立项减法审查」保存…"}, {"id": "p2-3-b4", "title": "关键检查：在知识库右上角或输入框旁，确认已勾选 「基于当前知识库回答」，然后发送下面提示词："}]}, {"id": "p2-4", "title": "1.4 红海 / 伪需求止损决策步骤", "action": "如果调研完发现「市面上已经有 5 款完全免费、无广告、体验极佳的工具」，别硬着头皮写代码，按下面 3 条选一条：", "children": [{"id": "p2-4-b1", "title": "如果大厂免费工具已经做得极好，且你没有更轻的切入点 → 果断换一个更细分的小点子（只损失半天时间，比做完没人用划算 100 倍）。"}, {"id": "p2-4-b2", "title": "如果竞品都太重（要下载 App、要注册、有广告） → 你的差异化就是「免下载、免登录、打开网页 3 秒记完就走」。"}, {"id": "p2-4-b3", "title": "如果是你自己每天都急需的工具 → 当成「个人专属定制小工具」继续做，至少你自己一定是第 1 个真实高频用户。"}]}, {"id": "p2-5", "title": "📌 完整示范案例（阶段 1 成品）", "action": "原始模糊想法：我想做个管家里东西、避免买重和过期的工具。 聚焦后的场景：独居上班族周末逛超市买了一堆菜和酸奶塞进冰箱，周三晚上做饭时才发现酸奶过期了、生菜烂在最底层。 《一页纸立项结论》示范成品（约 260 字）：", "children": [{"id": "p2-5-b1", "title": "目标用户：经常周末采购、记不住冰箱里还有什么快过期食材的独居上班族。"}, {"id": "p2-5-b2", "title": "核心痛点：现有记账/库存 App 需要注册、字段太多（还要填价格、重量、购买渠道），打开 3 次就嫌麻烦放弃了。"}, {"id": "p2-5-b3", "title": "一句话解决方案：一个免登录、打开手机网页就能用的极简清单——点一下「+ 记一个」，填名字和点一下「3天/7天/1个月后过期」快捷按钮，首页用绿/…"}, {"id": "p2-5-b4", "title": "第一版明确不做什么：不做扫码识别条形码、不做拍照 AI 识别、不做账号登录和云同步、不做菜谱推荐、不做多人共享。"}]}, {"id": "p2-6", "title": "✅ 阶段一验收标准", "action": "手里有 1 份完整调研报告 + 1 份 300 字以内的《一页纸立项结论》，能用 1 句话对朋友讲清楚「给谁用、解决什么问题、第一版明确不做什么」。"}]}, {"id": "phase-3", "title": "阶段 2：需求与原型设计（变成可点击界面｜第 2 天）", "color": "#0D9488", "tag": "第 2 天", "children": [{"id": "p3-1", "title": "2.1 撰写极简产品需求文档（腾讯元宝 / 腾讯文档 AI / Buddy One）", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】腾讯元宝 · 混元 Hy4（深度思考）/ DeepSeek R2 + 腾讯文档 AI｜【开关】必开：新对话 +「深度思考」（把交互细节和空状态边界想全）；腾讯文档内选中单段用「AI 改写」；必关：「联网搜索」（防止引入多余外部功能）｜【参数】思考深度：中高（结构化拆解 4 部分需求）；借助 Buddy One 数据池沉淀为标准 PRD 文档，保持无歧义大白话｜【省钱替代】仅润色单句提示语或删减废话时，切 混元 Hy4-Flash 或 DeepSeek V4.1-Flash", "children": [{"id": "p3-1-cfg1", "title": "⚙️ 模型配置｜腾讯元宝 · 混元 Hy4（深度思考）/ DeepSeek …（思考深度：中高（结构化拆解 4 部分需求）；借助 Buddy One…）", "action": "模型：腾讯元宝 · 混元 Hy4（深度思考）/ DeepSeek R2 + 腾讯文档 AI\n开关：必开：新对话 +「深度思考」（把交互细节和空状态边界想全）；腾讯文档内选中单段用「AI 改写」；必关：「联网搜索」（防止引入多余外部功能）\n参数：思考深度：中高（结构化拆解 4 部分需求）；借助 Buddy One 数据池沉淀为标准 PRD 文档，保持无歧义大白话\n省钱替代：仅润色单句提示语或删减废话时，切 混元 Hy4-Flash 或 DeepSeek V4.1-Flash"}, {"id": "p3-1-p1", "title": "✨ 提示词 2.1｜生成给 CodeBuddy Craft 模式看的极简 PRD（发给腾讯元宝 / 腾讯文档 AI）", "isPrompt": true, "prompt_title": "提示词 2.1｜生成给 CodeBuddy Craft 模式看的极简 PRD（发给腾讯元宝 / 腾讯文档 AI）", "prompt": "✨ 提示词 2.1｜生成给 CodeBuddy Craft 模式看的极简 PRD（发给腾讯元宝 / 腾讯文档 AI）\n\n基于以下立项结论：\n【粘贴你的 300 字一页纸立项结论】\n\n请帮我写一份专门用于后续喂给 CodeBuddy Craft 模式生成代码的《极简产品需求文档（MVP 版）》。\n严格限制：总页面数控制在 1-2 个页面（或 1 个主页 + 1 个弹出窗口）以内。\n请按以下 4 个部分输出：\n1. 核心使用路径：按「打开页面 → 执行核心操作 → 看到结果」写成 3-5 步大白话流水账。\n2. 页面元素清单：每个页面上分别有哪些标题文字、输入框、按钮、列表卡片。\n3. 数据存储说明：需要帮用户记住哪几个字段（例如名称、保质期日期、是否已处理）。\n4. 边界与异常：如果用户什么都没填就点保存、或者列表一条数据都没有时，页面应该显示什么提示语。\n请用清晰、无歧义的大白话描述，不要出现技术术语。", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com"}, {"id": "p3-1-b1", "title": "打开腾讯元宝新对话（或直接打开已接入 Buddy One 统一数据池的腾讯文档 docs.qq.com 新建空白文档，也可在 WorkBuddy…"}, {"id": "p3-1-b2", "title": "如果放进腾讯文档，哪几句不满意就用鼠标选中那几句，点击浮出的 「AI 改写」 局部微调，不要整篇推翻重来。"}]}, {"id": "p3-2", "title": "2.2 CodeBuddy IDE 首次开荒手把手步骤（Craft 模式）", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】CodeBuddy IDE · Craft 模式（DeepSeek V4 / 混元 Hy4 代码引擎）｜【开关】必开：右上角切「Craft 模式」、登录与 WorkBuddy 一致的微信账号共享 Buddy One 积分、文件改动后必点 Accept / Apply；必关：仅问答不改文件的普通聊天模式（Chat）｜【参数】工作目录必须为全英文无空格路径（如 fridge-helper）；IDE 内置编程低随机参数（等效 Temp≈0.1~0.2），新手无需手动调采样值｜【省钱替代】本步为环境初始化与模式切换，不消耗高阶模型积分\n\n这一步最容易卡住纯新手，请严格按顺序点鼠标：", "children": [{"id": "p3-2-cfg1", "title": "⚙️ 模型配置｜CodeBuddy IDE · Craft 模式（DeepS…（工作目录必须为全英文无空格路径（如 fridge-helper）；I…）", "action": "模型：CodeBuddy IDE · Craft 模式（DeepSeek V4 / 混元 Hy4 代码引擎）\n开关：必开：右上角切「Craft 模式」、登录与 WorkBuddy 一致的微信账号共享 Buddy One 积分、文件改动后必点 Accept / Apply；必关：仅问答不改文件的普通聊天模式（Chat）\n参数：工作目录必须为全英文无空格路径（如 fridge-helper）；IDE 内置编程低随机参数（等效 Temp≈0.1~0.2），新手无需手动调采样值\n省钱替代：本步为环境初始化与模式切换，不消耗高阶模型积分"}, {"id": "p3-2-b1", "title": "在电脑桌面新建一个全英文文件夹：在电脑桌面空白处右键 → 新建文件夹 → 命名为 fridge-helper（千万不要用中文文件夹名，也不要带空…"}, {"id": "p3-2-b2", "title": "在 CodeBuddy 中打开它：打开安装好的 CodeBuddy IDE（与 WorkBuddy 共享 Buddy One 积分池）→ 点击左…"}, {"id": "p3-2-b3", "title": "找到 AI 对话面板并切对「Craft 模式」：看窗口右侧（如果没有，按快捷键 Ctrl + L 或点击右上角对话框图标）。把模式切换成明星功能…"}, {"id": "p3-2-b4", "title": "确认写入文件：每次 AI 写完代码后，如果文件旁或对话框里出现 「接受 / 应用（Accept / Apply）」 按钮，点一下它，代码才会真正…"}]}, {"id": "p3-3", "title": "2.3 先画静态可点击界面原型（强制锁定单文件 HTML 路线）", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】CodeBuddy IDE · Craft 模式（DeepSeek V4 / 混元 Hy4 旗舰代码档）｜【开关】必开：Craft 模式、生成完毕点 Accept 写入 index.html；必关：多文件脚手架/npm 初始化指令（第 1 版强制单文件）｜【参数】等效低温精确生成（Temp≈0.1~0.2, Top-P≈0.85）；在提示词中锁死单文件 index.html 与 375px 手机竖屏自适应，一次生成完整结构｜【省钱替代】仅需微调配色、圆角或改假数据文字时，切换 DeepSeek V4.1-Flash 或 混元 Hy4-Flash 省 Buddy One 积分\n\n在 CodeBuddy Craft 模式对话框发送下面提示词。注意：第一版我们先只做界面和假数据跳转，不写复杂的保存逻辑，确保界面好看顺眼后再做真功能。（加分提示：如果想给产品配专属透明底 Logo 或空状态小插画，可用腾讯元宝 Hy Image 3.5 直接生成 原生 Alpha 透明图 保存进文件夹备用！）", "children": [{"id": "p3-3-cfg1", "title": "⚙️ 模型配置｜CodeBuddy IDE · Craft 模式（DeepS…（等效低温精确生成（Temp≈0.1~0.2, Top-P≈0.85）…）", "action": "模型：CodeBuddy IDE · Craft 模式（DeepSeek V4 / 混元 Hy4 旗舰代码档）\n开关：必开：Craft 模式、生成完毕点 Accept 写入 index.html；必关：多文件脚手架/npm 初始化指令（第 1 版强制单文件）\n参数：等效低温精确生成（Temp≈0.1~0.2, Top-P≈0.85）；在提示词中锁死单文件 index.html 与 375px 手机竖屏自适应，一次生成完整结构\n省钱替代：仅需微调配色、圆角或改假数据文字时，切换 DeepSeek V4.1-Flash 或 混元 Hy4-Flash 省 Buddy One 积分"}, {"id": "p3-3-p1", "title": "✨ 提示词 2.2｜生成免环境单文件静态原型（发给 CodeBuddy IDE · Craft 模式）", "isPrompt": true, "prompt_title": "提示词 2.2｜生成免环境单文件静态原型（发给 CodeBuddy IDE · Craft 模式）", "prompt": "✨ 提示词 2.2｜生成免环境单文件静态原型（发给 CodeBuddy IDE · Craft 模式）\n\n请基于下面这份《极简 PRD》，先帮我做一个可以在浏览器里直接打开的静态可点击界面原型。\n\n【技术与文件铁律（务必遵守）】：\n1. 请只生成一个单独的 `index.html` 文件（把样式和交互脚本都写在这个文件里，如需图标可用内联 SVG），不要创建需要安装 Node.js 或运行 npm 命令的复杂工程，确保我双击 `index.html` 就能直接运行。\n2. 优先适配手机竖屏（375px 宽度）和电脑桌面居中卡片显示，界面清爽极简、暖白底色、大圆角卡片、按钮够大不容易误触，全部文字使用简体中文。\n3. 这一步先用 3 条贴近生活的假数据填充页面，让我能点击弹窗、点选快捷按钮、查看页面跳转效果即可。\n\n【极简 PRD 内容】：\n【粘贴 2.1 定稿的极简 PRD】", "tool": "CodeBuddy IDE (Craft 模式)", "url": "https://www.codebuddy.cn"}]}, {"id": "p3-4", "title": "2.4 电脑上模拟手机竖屏预览步骤", "action": "AI 生成 index.html 并点击「Accept」后：", "children": [{"id": "p3-4-b1", "title": "打开桌面上的 fridge-helper 文件夹，双击 index.html，它会用 Chrome 或 Edge 浏览器打开。"}, {"id": "p3-4-b2", "title": "模拟手机看排版：在浏览器页面上按键盘 F12（笔记本电脑如果按不动就按 Fn + F12）→ 点击开发者工具左上角的 「手机与平板切换小图标」（…"}, {"id": "p3-4-b3", "title": "看看按钮有没有被挤到屏幕外、文字有没有换行错位。"}]}, {"id": "p3-5", "title": "2.5 小白视角挑刺与需求冻结（腾讯元宝 · 混元 Hy4 多模态看图）", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com", "action": "⚙️ 模型与参数设置：\n【模型】腾讯元宝 · 混元 Hy4（原生多模态视觉理解 + 深度思考）｜【开关】必开：上传手机竖屏（375px）清晰截图 +「深度思考」；必关：「联网搜索」（专注盯着界面截图找体验硬伤）｜【参数】思考深度：开启（利用 Hy4 原生多模态能力模拟 10 秒耐心小白逐区域指出误触与层级问题）；限定只输出最关键的 3 条建议防改散｜【省钱替代】如识图仅做快速排版初检，直接用 混元 Hy4-Flash 识图模式 同样能揪出拥挤与文案歧义\n\n把浏览器手机预览状态下的界面截一张图，发给 腾讯元宝（依托 混元 Hy4 770B MoE 原生多模态视觉理解与视觉指代能力，能精准看出按钮间距、对比度和信息层级问题）： 拿到 3 条建议后，回到 CodeBuddy 让它按建议改完界面，然后冻结需求：记下「第一版界面就长这样，接下来不再随便加新页面」。", "children": [{"id": "p3-5-cfg1", "title": "⚙️ 模型配置｜腾讯元宝 · 混元 Hy4（原生多模态视觉理解 + 深度思考…（思考深度：开启（利用 Hy4 原生多模态能力模拟 10 秒耐心小白逐…）", "action": "模型：腾讯元宝 · 混元 Hy4（原生多模态视觉理解 + 深度思考）\n开关：必开：上传手机竖屏（375px）清晰截图 +「深度思考」；必关：「联网搜索」（专注盯着界面截图找体验硬伤）\n参数：思考深度：开启（利用 Hy4 原生多模态能力模拟 10 秒耐心小白逐区域指出误触与层级问题）；限定只输出最关键的 3 条建议防改散\n省钱替代：如识图仅做快速排版初检，直接用 混元 Hy4-Flash 识图模式 同样能揪出拥挤与文案歧义"}, {"id": "p3-5-p1", "title": "✨ 提示词 2.3｜小白用户视角原型体检（发给腾讯元宝 混元 Hy4 + 附带原型截图）", "isPrompt": true, "prompt_title": "提示词 2.3｜小白用户视角原型体检（发给腾讯元宝 混元 Hy4 + 附带原型截图）", "prompt": "✨ 提示词 2.3｜小白用户视角原型体检（发给腾讯元宝 混元 Hy4 + 附带原型截图）\n\n这是我刚做出来的第 1 版产品界面原型截图【粘贴截图】。\n请你完全站在一个「第一次打开它、只有 10 秒耐心」的普通用户视角，结合画面中具体的按钮位置和视觉层级帮我挑刺：\n1. 第一眼看过去，我能瞬间明白这个工具是干嘛的吗？如果不能，标题和引导语该怎么改？\n2. 画面里哪个按钮位置或操作步骤会让我犹豫「点这里会发生什么」？\n3. 画面里有哪些元素是多余的、可以直接删掉让界面更干净的？\n请只给我最关键的 3 条具体修改建议，方便我直接发回 CodeBuddy 修改。", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com"}]}, {"id": "p3-6", "title": "📌 完整示范案例（阶段 2 成品）", "action": "《独居冰箱食材防过期小助手》极简 MVP PRD 成品示范： * 主界面：顶部标题“冰箱小管家” + 副标题“先吃快过期的，不浪费每一口”；上方 1 张“即将过期提醒”摘要卡片（显示已过期和 3 天内临期数量）；右上角「+ 记一个」主按钮；下方食材列表卡片（每张含名称、到期日期、绿/黄/红状态标签、右侧「已吃掉」按钮）；底部折叠区「已吃掉的食材」。 * 录入弹窗：食材名称输入框；3 个快捷保质期按钮（3 天后 / 7 天后 / 1 个月", "children": [{"id": "p3-6-b1", "title": "核心使用路径：打开网页看到按剩余天数从少到多排好的食材列表 → 点右上角醒目的「+ 记一个」弹出录入框 → 输入食材名（如“鲜牛奶”）、点一下快…"}, {"id": "p3-6-b2", "title": "页面元素清单："}, {"id": "p3-6-b3", "title": "数据存储说明：每条记录记住 4 个字段：唯一编号（id）、食材名称（name）、到期日期（expireDate）、是否已吃掉（done）。"}, {"id": "p3-6-b4", "title": "边界与异常：什么都没填点保存时，按钮下方出现红色小字提示“请先写下食材名称哦”；列表为空时，中间显示大字提示“冰箱空空如也，点右上角记下第一样食…"}]}, {"id": "p3-7", "title": "✅ 阶段二验收标准", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com", "action": "电脑桌面 fridge-helper 文件夹里有一个双击就能在浏览器打开的 index.html；；用 F12 切到手机竖屏宽度后，所有按钮文字清晰不挤压，且经过了腾讯元宝（混元 Hy4 多模态）的「10 秒耐心体检」挑刺微调。", "children": [{"id": "p3-7-b1", "title": "电脑桌面 fridge-helper 文件夹里有一个双击就能在浏览器打开的 index.html；"}, {"id": "p3-7-b2", "title": "用 F12 切到手机竖屏宽度后，所有按钮文字清晰不挤压，且经过了腾讯元宝（混元 Hy4 多模态）的「10 秒耐心体检」挑刺微调。"}]}]}, {"id": "phase-4", "title": "阶段 3：技术方案与研发（对话生成真产品｜第 3～4 天）", "color": "#DC2626", "tag": "第 3～4 天", "children": [{"id": "p4-1", "title": "3.1 技术路线二选一（纯零基础铁律）", "tool": "WorkBuddy (Buddy One)", "url": "https://www.workbuddy.ai", "action": "路线 A（纯零基础第 1 版强烈推荐）：纯前端单文件 index.html + 浏览器 LocalStorage 本地存数据 + 「导出 JSO…；路线 B（进阶全栈）：如果你做的产品必须支持「微信/手机号登录、换台手机也能看到同一份数据」，直接用 CodeBuddy Craft 模式一键生…", "children": [{"id": "p4-1-b1", "title": "路线 A（纯零基础第 1 版强烈推荐）：纯前端单文件 index.html + 浏览器 LocalStorage 本地存数据 + 「导出 JSO…"}, {"id": "p4-1-b2", "title": "路线 B（进阶全栈）：如果你做的产品必须支持「微信/手机号登录、换台手机也能看到同一份数据」，直接用 CodeBuddy Craft 模式一键生…"}]}, {"id": "p4-2", "title": "3.2 首轮构建：跑通真实功能与双保险备份（CodeBuddy IDE · Craft 模式）", "tool": "CodeBuddy IDE (Craft 模式)", "url": "https://www.codebuddy.cn", "action": "⚙️ 模型与参数设置：\n【模型】CodeBuddy IDE · Craft 模式（DeepSeek V4 / 混元 Hy4 代码旗舰）｜【开关】必开：Craft 模式、允许读取当前 index.html 上下文、生成后点 Accept；必关：联网引入海外 CDN 外链｜【参数】等效超低温度稳态编码（Temp≈0.1~0.2, Top-P≈0.85）；首次把静态页改真功能逻辑较多，优先用旗舰代码档一次性写对本地存储、防连点与双备份｜【省钱替代】跑通主流程后，如只微调示例数据文案，可切回 DeepSeek V4.1-Flash 或 混元 Hy4-Flash 省积分\n\n在当前已通过界面验收的 index.html 基础上，向 CodeBuddy 发送下面提示词：", "children": [{"id": "p4-2-cfg1", "title": "⚙️ 模型配置｜CodeBuddy IDE · Craft 模式（DeepS…（等效超低温度稳态编码（Temp≈0.1~0.2, Top-P≈0.8…）", "action": "模型：CodeBuddy IDE · Craft 模式（DeepSeek V4 / 混元 Hy4 代码旗舰）\n开关：必开：Craft 模式、允许读取当前 index.html 上下文、生成后点 Accept；必关：联网引入海外 CDN 外链\n参数：等效超低温度稳态编码（Temp≈0.1~0.2, Top-P≈0.85）；首次把静态页改真功能逻辑较多，优先用旗舰代码档一次性写对本地存储、防连点与双备份\n省钱替代：跑通主流程后，如只微调示例数据文案，可切回 DeepSeek V4.1-Flash 或 混元 Hy4-Flash 省积分"}, {"id": "p4-2-p1", "title": "✨ 提示词 3.1｜把静态原型变成真产品（发给 CodeBuddy IDE · Craft 模式）", "isPrompt": true, "prompt_title": "提示词 3.1｜把静态原型变成真产品（发给 CodeBuddy IDE · Craft 模式）", "prompt": "✨ 提示词 3.1｜把静态原型变成真产品（发给 CodeBuddy IDE · Craft 模式）\n\n当前 `index.html` 的界面布局和风格我很满意，请完全保留现有视觉样式，在此基础上帮我把所有真实功能跑通：\n1. 数据持久化（路线 A）：请使用浏览器本地存储（LocalStorage）保存用户的所有新增、修改和删除操作，刷新页面后数据必须保留。\n2. 首次打开体验：如果用户是第一次打开（本地还没有数据时），自动预置 3 条贴近生活的示例食材（分别处于已过期、2天后临期、10天后新鲜状态），方便立刻看到效果，并支持用户点击「已吃掉」或一键清空示例。\n3. 防止连续误点重复提交：点击「保存」按钮后立刻关闭弹窗，防止手抖连点生成两条一模一样的数据。\n4. 数据防丢失双备份（非常关键）：请在页面角落或「设置/备份」弹窗里提供两个功能：\n   - 「导出文件备份」与「导入文件恢复」（JSON 格式）；\n   - 「一键复制备份口令（纯文本）」与「粘贴口令恢复」（专门防止在微信浏览器里下载文件被拦截时，用户也能靠复制粘贴一段文本保存数据）。\n5. 移动端防坑细节：日期计算严格按本地年月日零点（避免时区差 1 天），所有输入框字号 ≥ `16px`（防止苹果手机自动放大页面），且禁止引入国内可能超时的海外 CDN 外链。\n6. 全部提示语和报错提醒使用自然流畅的简体中文。", "tool": "CodeBuddy IDE (Craft 模式)", "url": "https://www.codebuddy.cn"}]}, {"id": "p4-3", "title": "3.3 小步微调铁律 + 正反提示词对比", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】CodeBuddy IDE · Craft 轻量档（DeepSeek V4.1-Flash / 混元 Hy4-Flash）｜【开关】必开：Craft 模式 + 点 Accept 前扫一眼改动行数（确认只改了局部）；必关：大范围自动重构选项｜【参数】单点小改切快模型响应极快且大幅省 Buddy One 积分（等效 Temp≈0.1~0.2）；严格遵守「1 轮只改 1 个小点」｜【省钱替代】本步本身即为省积分主力档；仅当单点改动涉及复杂状态联动改不动时，再临时切回 DeepSeek V4 / 混元 Hy4\n\n铁律：永远一次只改 1 个小点，在浏览器刷新验证没问题后，再提下一个要求。", "children": [{"id": "p4-3-cfg1", "title": "⚙️ 模型配置｜CodeBuddy IDE · Craft 轻量档（Deep…（单点小改切快模型响应极快且大幅省 Buddy One 积分（等效 T…）", "action": "模型：CodeBuddy IDE · Craft 轻量档（DeepSeek V4.1-Flash / 混元 Hy4-Flash）\n开关：必开：Craft 模式 + 点 Accept 前扫一眼改动行数（确认只改了局部）；必关：大范围自动重构选项\n参数：单点小改切快模型响应极快且大幅省 Buddy One 积分（等效 Temp≈0.1~0.2）；严格遵守「1 轮只改 1 个小点」\n省钱替代：本步本身即为省积分主力档；仅当单点改动涉及复杂状态联动改不动时，再临时切回 DeepSeek V4 / 混元 Hy4"}, {"id": "p4-3-p1", "title": "✨ 提示词 3.2｜防改乱的精准局部修改（发给 CodeBuddy IDE）", "isPrompt": true, "prompt_title": "提示词 3.2｜防改乱的精准局部修改（发给 CodeBuddy IDE）", "prompt": "✨ 提示词 3.2｜防改乱的精准局部修改（发给 CodeBuddy IDE）\n\n当前版本运行正常，我现在只需要做 1 个具体优化：\n【描述你想改的 1 个点，例如：在主列表上方增加「全部 / 临期」两个筛选小标签，点击「临期」时只显示已过期和 3 天内即将过期的食材】。\n重要要求：请只改动与这个小功能相关的代码，完全保留其他已经正常的页面布局、配色、本地存储和备份逻辑，不要破坏原有功能。", "tool": "CodeBuddy IDE (Craft 模式)", "url": "https://www.codebuddy.cn"}, {"id": "p4-3-b1", "title": "写法：“这个列表看着不够高级，帮我改成日历视图，顺便加上分类筛选、过期微信提醒和夜间模式。”（“当前版本运行正常，请只改动 1 个小地方：在主列表上方增加「全部 ）"}, {"id": "p4-3-b2", "title": "后果：AI 同时改 5 个模块，旧的保存按钮突然失效，你还不知道是哪句改坏的。（AI 只改过滤展示那一小段代码，就算出错也一眼能定位恢复。）"}]}, {"id": "p4-4", "title": "3.4 里程碑存档、新开对话与崩溃回退流程", "tool": "CodeBuddy IDE (Craft 模式)", "url": "https://www.codebuddy.cn", "action": "⚙️ 模型与参数设置：\n【模型】CodeBuddy IDE · 深度推理代码档（DeepSeek R2 / 混元 Hy4 深度思考）｜【开关】必开：连续修 3 次失败后必点「新建对话」清空混乱上下文、先让 AI 解释原因再点 Accept；必关：盲目连点继续打补丁｜【参数】等效低温度（Temp≈0.1）+ 高推理深度，用于对比旧逻辑、剥离冲突代码并恢复稳定基线｜【省钱替代】已有桌面备份文件夹时，直接手工覆盖还原最快，零积分消耗\n\nAI 连续聊超过 15 轮后，历史修补痕迹容易互相打架，出现「修好 B 却改坏 A」。请严格遵守以下 3 条保命流程： 如果刚改坏、还没关当前对话，可用下面急救回退指令：", "children": [{"id": "p4-4-cfg1", "title": "⚙️ 模型配置｜CodeBuddy IDE · 深度推理代码档（DeepSe…（等效低温度（Temp≈0.1）+ 高推理深度，用于对比旧逻辑、剥离冲…）", "action": "模型：CodeBuddy IDE · 深度推理代码档（DeepSeek R2 / 混元 Hy4 深度思考）\n开关：必开：连续修 3 次失败后必点「新建对话」清空混乱上下文、先让 AI 解释原因再点 Accept；必关：盲目连点继续打补丁\n参数：等效低温度（Temp≈0.1）+ 高推理深度，用于对比旧逻辑、剥离冲突代码并恢复稳定基线\n省钱替代：已有桌面备份文件夹时，直接手工覆盖还原最快，零积分消耗"}, {"id": "p4-4-p1", "title": "✨ 提示词 3.3｜改崩时的优雅回退重构指令（发给 CodeBuddy IDE）", "isPrompt": true, "prompt_title": "提示词 3.3｜改崩时的优雅回退重构指令（发给 CodeBuddy IDE）", "prompt": "✨ 提示词 3.3｜改崩时的优雅回退重构指令（发给 CodeBuddy IDE）\n\n刚才连续修改后，页面出现了新问题/原有功能被破坏了，我们不要继续打补丁了。\n请帮我做一次干净的回退与整理：\n1. 先用 2 句大白话说明刚才的改动为什么破坏了原有功能；\n2. 撤销刚才导致异常的逻辑，恢复到核心主流程完全正常的稳定状态；\n3. 确认恢复正常后，再告诉我如果想实现【一句话重述刚才想加的小功能】，最稳妥、不伤及旧功能的实现方案是什么，等我确认后再动手改。", "tool": "CodeBuddy IDE (Craft 模式)", "url": "https://www.codebuddy.cn"}, {"id": "p4-4-b1", "title": "文件夹拷贝存档法：每当完成一个重要里程碑（比如：原型定稿、保存跑通、备份跑通），立刻去桌面把 fridge-helper 文件夹复制粘贴一份改名…"}, {"id": "p4-4-b2", "title": "连续修 3 次没修好 = 立刻停手：同一个 Bug 让 AI 修了 3 次还是报错，绝对不要继续往下聊第 4 次！直接把当前改乱的文件夹删掉，把…"}, {"id": "p4-4-b3", "title": "对话太长变傻 = 新开对话交接：在 CodeBuddy 里点新建对话，先说一句：「请先阅读当前文件夹里的 index.html，我们已跑通核心功…"}]}, {"id": "p4-5", "title": "3.5 白屏 / 报错急救步骤（含抓 F12 Console 红字）", "tool": "CodeBuddy IDE (Craft 模式)", "url": "https://www.codebuddy.cn", "action": "⚙️ 模型与参数设置：\n【模型】CodeBuddy IDE · 深度推理代码档（DeepSeek R2 / 混元 Hy4 深度思考）｜【开关】必开：Craft 模式 + 粘贴完整 F12 Console 红字报错（或附截图）、修复后点 Accept；必关：凭感觉只发“页面坏了”的模糊提问｜【参数】等效低温度精确排障（Temp≈0.1, Top-P≈0.85）；排错务必用深度推理档一次定位根因，避免快模型乱改引发连环报错｜【省钱替代】如仅是简单拼写/样式错位，可用 DeepSeek V4.1-Flash / 混元 Hy4-Flash；逻辑白屏强烈建议坚持深度推理档\n\n很多时候页面白屏或者按钮点了没反应，网页上是看不到任何提示的。按下面 3 步抓出真凶：", "children": [{"id": "p4-5-cfg1", "title": "⚙️ 模型配置｜CodeBuddy IDE · 深度推理代码档（DeepSe…（等效低温度精确排障（Temp≈0.1, Top-P≈0.85）；排错…）", "action": "模型：CodeBuddy IDE · 深度推理代码档（DeepSeek R2 / 混元 Hy4 深度思考）\n开关：必开：Craft 模式 + 粘贴完整 F12 Console 红字报错（或附截图）、修复后点 Accept；必关：凭感觉只发“页面坏了”的模糊提问\n参数：等效低温度精确排障（Temp≈0.1, Top-P≈0.85）；排错务必用深度推理档一次定位根因，避免快模型乱改引发连环报错\n省钱替代：如仅是简单拼写/样式错位，可用 DeepSeek V4.1-Flash / 混元 Hy4-Flash；逻辑白屏强烈建议坚持深度推理档"}, {"id": "p4-5-p1", "title": "✨ 提示词 3.4｜零基础修 Bug 急救指令（发给 CodeBuddy IDE）", "isPrompt": true, "prompt_title": "提示词 3.4｜零基础修 Bug 急救指令（发给 CodeBuddy IDE）", "prompt": "✨ 提示词 3.4｜零基础修 Bug 急救指令（发给 CodeBuddy IDE）\n\n刚才操作时页面出错了，我完全不懂代码，以下是具体现象和 F12 控制台里的报错信息：\n- 我做了什么操作：【例如：我填写完名称点击「保存」按钮】\n- 实际发生的现象：【例如：页面变白屏 / 按钮点了没反应】\n- 控制台红字报错或截图：【直接粘贴红色报错或上传截图】\n请你：1) 先用 1 句大白话告诉我大概是哪里出了问题；2) 直接帮我彻底修复，并确保不破坏其他正常功能。", "tool": "CodeBuddy IDE (Craft 模式)", "url": "https://www.codebuddy.cn"}, {"id": "p4-5-b1", "title": "在浏览器里按 F12（或右键网页空白处 → 点最下面的「检查」）。"}, {"id": "p4-5-b2", "title": "在弹出的窗口顶部点击 Console（控制台） 标签页。"}, {"id": "p4-5-b3", "title": "看看里面有没有红色背景的英文报错字，用鼠标选中复制（或直接截图——混元 Hy4 原生多模态可直接读懂报错截图），连同下面提示词发给 CodeBu…"}]}, {"id": "p4-6", "title": "3.6 安全与防刷三件套（仅调用 AI 接口或走路线 B 必做）", "tool": "WorkBuddy (Buddy One)", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】CodeBuddy / WorkBuddy · 深度推理审计（DeepSeek R2 / 混元 Hy4）+ CloudBase 连接器｜【开关】必开：API Key 放 CloudBase 云函数环境变量、数据库规则设「仅创建者读写」、腾讯云费用中心免费额度告警；必关：前端明文写 Key、云库「所有人可读写」测试模式｜【参数】CloudBase 云函数超时必调 30～60s（防大模型超时）；若云函数调混元/DeepSeek API，设 temperature=0.2~0.3, top_p=0.85、单用户每日限流 5 次｜【省钱替代】安全审计不可省档位；产品自身后端调用大模型时，早期压测与高并发优选 混元 Hy4-Flash 或 DeepSeek V4.1-Flash 极低成本调用\n\n注意：如果你是纯前端单机工具（路线 A），可以跳过 3.6。只有当你的产品要调用混元/DeepSeek 等 AI 接口，或者用 CloudBase 连接器（直连 WorkBuddy / CodeBuddy）驱动云数据库与云函数时才需要做。(⚠️ 特别提醒：启用 CloudBase 云函数调用大模型时，务必在控制台把云函数默认 3 秒 超时时间调大至 30～60 秒，并把正式公网域名加入 CloudBase「安全配置 → Web 安全域名", "children": [{"id": "p4-6-cfg1", "title": "⚙️ 模型配置｜CodeBuddy / WorkBuddy · 深度推理审计…（CloudBase 云函数超时必调 30～60s（防大模型超时）；若…）", "action": "模型：CodeBuddy / WorkBuddy · 深度推理审计（DeepSeek R2 / 混元 Hy4）+ CloudBase 连接器\n开关：必开：API Key 放 CloudBase 云函数环境变量、数据库规则设「仅创建者读写」、腾讯云费用中心免费额度告警；必关：前端明文写 Key、云库「所有人可读写」测试模式\n参数：CloudBase 云函数超时必调 30～60s（防大模型超时）；若云函数调混元/DeepSeek API，设 temperature=0.2~0.3, top_p=0.85、单用户每日限流 5 次\n省钱替代：安全审计不可省档位；产品自身后端调用大模型时，早期压测与高并发优选 混元 Hy4-Flash 或 DeepSeek V4.1-Flash 极低成本调用"}, {"id": "p4-6-p1", "title": "✨ 提示词 3.5｜安全自检与 CloudBase 防刷账单加固（发给 CodeBuddy / WorkBuddy）", "isPrompt": true, "prompt_title": "提示词 3.5｜安全自检与 CloudBase 防刷账单加固（发给 CodeBuddy / WorkBuddy）", "prompt": "✨ 提示词 3.5｜安全自检与 CloudBase 防刷账单加固（发给 CodeBuddy / WorkBuddy）\n\n我准备把这个应用部署到公网给陌生人试用，我完全不懂后端安全，请帮我做一次全面的上线前安全与成本体检：\n1. 【若产品调用了混元 Hy4 / DeepSeek 等大模型 API】：检查代码中是否把 API Key 暴露在前端网页里；如果有，请通过 CloudBase 连接器帮我改用腾讯云开发云函数转发请求，并加上「每位访客每天最多体验 5 次」的防刷限流与友好提示。\n2. 【若使用了 CloudBase 云数据库】：帮我检查数据库安全规则，确保设置成「仅创建者本人可读写自己的数据」，绝对不能留在「所有人可读写」状态。\n3. 【防意外账单】：给我 3 步极简操作清单，教我在腾讯云控制台哪里设置免费额度告警和费用封顶提醒。", "tool": "WorkBuddy (Buddy One)", "url": "https://www.workbuddy.ai"}]}, {"id": "p4-7", "title": "📌 完整示范案例（阶段 3：3 个高频翻车现场急救实录）", "tool": "CodeBuddy IDE (Craft 模式)", "url": "https://www.codebuddy.cn", "action": "翻车实录 A（点击保存页面变白屏）；现象：填好“牛奶”点保存，整个页面变白。；操作：按 F12 点 Console，看到一行红字：Uncaught TypeError: Cannot read properties of …", "children": [{"id": "p4-7-b1", "title": "翻车实录 A（点击保存页面变白屏）"}, {"id": "p4-7-b2", "title": "现象：填好“牛奶”点保存，整个页面变白。"}, {"id": "p4-7-b3", "title": "操作：按 F12 点 Console，看到一行红字：Uncaught TypeError: Cannot read properties of …"}, {"id": "p4-7-b4", "title": "处理：复制这行红字贴进 提示词 3.4 发给 CodeBuddy → AI 用大白话解释「有一条旧示例数据没有日期字段，排序时直接比较日期就卡死…"}, {"id": "p4-7-b5", "title": "翻车实录 B（在手机微信里点「导出备份」没反应）"}]}, {"id": "p4-8", "title": "✅ 阶段三验收标准", "action": "在浏览器里完整走通「新增 → 刷新页面数据还在 → 点已吃掉 → 筛选 → 清空示例」全部动作且无任何红字报错；；切到 F12 手机竖屏（375px）排版正常；；亲手验证备份：点一次「复制备份口令」存进记事本 → 把网页里的数据全部清空 → 点「粘贴口令恢复」，确认数据完整回来了；", "children": [{"id": "p4-8-b1", "title": "在浏览器里完整走通「新增 → 刷新页面数据还在 → 点已吃掉 → 筛选 → 清空示例」全部动作且无任何红字报错；"}, {"id": "p4-8-b2", "title": "切到 F12 手机竖屏（375px）排版正常；"}, {"id": "p4-8-b3", "title": "亲手验证备份：点一次「复制备份口令」存进记事本 → 把网页里的数据全部清空 → 点「粘贴口令恢复」，确认数据完整回来了；"}, {"id": "p4-8-b4", "title": "桌面已保留一份完整的当前正常版本备份文件夹。"}]}]}, {"id": "phase-5", "title": "阶段 4：测试上线（发公网链接给别人用｜第 5 天）", "color": "#EA580C", "tag": "第 5 天", "children": [{"id": "p5-1", "title": "4.1 生成上线前 10 项必查自测清单（腾讯元宝）", "tool": "腾讯云开发 CloudBase", "url": "https://cloudbase.net", "action": "⚙️ 模型与参数设置：\n【模型】腾讯元宝 · 混元 Hy4-Flash（快速档）｜【开关】必开：新开独立对话（避免前文代码干扰）；必关：「联网搜索」「深度思考」（标准清单模板成熟，快速档输出最利落）｜【参数】网页端默认参数（等效 Temp≈0.4~0.5），指定勾选清单格式，每项带「怎么测 + 正常表现」｜【省钱替代】可选 DeepSeek V4.1-Flash；若产品含复杂 CloudBase 云同步逻辑，再临时点亮 混元 Hy4 深度思考 / DeepSeek R2 补齐边界用例", "children": [{"id": "p5-1-cfg1", "title": "⚙️ 模型配置｜腾讯元宝 · 混元 Hy4-Flash（快速档）（网页端默认参数（等效 Temp≈0.4~0.5），指定勾选清单格式，…）", "action": "模型：腾讯元宝 · 混元 Hy4-Flash（快速档）\n开关：必开：新开独立对话（避免前文代码干扰）；必关：「联网搜索」「深度思考」（标准清单模板成熟，快速档输出最利落）\n参数：网页端默认参数（等效 Temp≈0.4~0.5），指定勾选清单格式，每项带「怎么测 + 正常表现」\n省钱替代：可选 DeepSeek V4.1-Flash；若产品含复杂 CloudBase 云同步逻辑，再临时点亮 混元 Hy4 深度思考 / DeepSeek R2 补齐边界用例"}, {"id": "p5-1-p1", "title": "✨ 提示词 4.1｜生成 10 项上线必查自测清单（发给腾讯元宝）", "isPrompt": true, "prompt_title": "提示词 4.1｜生成 10 项上线必查自测清单（发给腾讯元宝）", "prompt": "✨ 提示词 4.1｜生成 10 项上线必查自测清单（发给腾讯元宝）\n\n我已经做出了第一版单文件网页产品，核心功能如下：【用 3-5 句话列出你的功能】。\n我从未做过软件测试，请帮我生成一份《上线前 10 项必查自测清单》，重点覆盖：\n1. 核心主流程走通；2. 什么都不填就点提交；3. 输入超长文字或表情符号（Emoji）；4. 刷新浏览器数据是否还在；5. 手机竖屏打开有没有按钮被遮挡；6. 连续快速点击保存会不会重复生成两条；7. 备份口令导出与清空后恢复是否成功。\n请用勾选清单格式写出每项「怎么测」和「正常应该是什么表现」。", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com"}]}, {"id": "p5-2", "title": "4.2 建反馈问卷 + 补齐上手引导、Hy Image 3.5 品牌视觉与微信分享观感", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com", "action": "⚙️ 模型与参数设置：\n【模型】腾讯问卷 AI + CodeBuddy IDE（DeepSeek V4.1-Flash / 混元 Hy4-Flash）+ Hy Image 3.5｜【开关】必开：腾讯问卷「AI 生成问卷」（限 4 题内、以单选/多选为主）；CodeBuddy 切 Craft 模式并点 Accept；生成图标时开启 Hy Image 3.5 原生 Alpha 透明底；必关：重改核心业务代码｜【参数】属界面细节与元信息补齐（<title>、Favicon、Open Graph、帮助弹窗），快模型等效 Temp≈0.2 精准增量改动即可｜【省钱替代】本步已为最省积分配置；如 375px 手机键盘遮挡问题难修，再单次切 DeepSeek V4 / 混元 Hy4 处理", "children": [{"id": "p5-2-cfg1", "title": "⚙️ 模型配置｜腾讯问卷 AI + CodeBuddy IDE（DeepSe…（属界面细节与元信息补齐（<title>、Favicon、Open G…）", "action": "模型：腾讯问卷 AI + CodeBuddy IDE（DeepSeek V4.1-Flash / 混元 Hy4-Flash）+ Hy Image 3.5\n开关：必开：腾讯问卷「AI 生成问卷」（限 4 题内、以单选/多选为主）；CodeBuddy 切 Craft 模式并点 Accept；生成图标时开启 Hy Image 3.5 原生 Alpha 透明底；必关：重改核心业务代码\n参数：属界面细节与元信息补齐（<title>、Favicon、Open Graph、帮助弹窗），快模型等效 Temp≈0.2 精准增量改动即可\n省钱替代：本步已为最省积分配置；如 375px 手机键盘遮挡问题难修，再单次切 DeepSeek V4 / 混元 Hy4 处理"}, {"id": "p5-2-p1", "title": "✨ 提示词 4.2｜添加上线体验细节、分享卡片与反馈入口（发给 CodeBuddy IDE）", "isPrompt": true, "prompt_title": "提示词 4.2｜添加上线体验细节、分享卡片与反馈入口（发给 CodeBuddy IDE）", "prompt": "✨ 提示词 4.2｜添加上线体验细节、分享卡片与反馈入口（发给 CodeBuddy IDE）\n\n在正式发布前，请帮我补充 4 个上线体验细节，不要破坏原有功能：\n1. 在页面右上角或底部加一个低调的「帮助与反馈」小按钮，点击后弹出简洁说明卡片：用 3 句话教新用户怎么上手，并附带一个「提建议/报 Bug」按钮，点击后在新标签页打开我的腾讯问卷链接：【粘贴你的腾讯问卷链接】。\n2. 请全面检查手机窄屏（375px 宽度）下的按钮文字是否换行错位、底部按钮是否容易误触，并帮我优化排版。\n3. 网页品牌与外部分享信息：请把网页标题（<title>）改成我的中文产品名【例如：冰箱小管家｜防过期提醒】，配一个清爽的 Emoji/SVG 网页图标（或引用我用 Hy Image 3.5 生成的透明底 Logo），并补齐 Open Graph（og:title / og:description）供浏览器标签页、微信收藏转发及外部平台识别。*(注：微信聊天里直接发裸网址不会自动变成图文卡片，发群推广建议配一张用 Hy Image 3.5 制作的带中文大字与网址二维码的截图海报！)*\n4. 极简隐私提示：在帮助卡片底部加一句「你的数据仅保存在当前设备浏览器中，建议定期点击备份口令保存」。", "tool": "CodeBuddy IDE (Craft 模式)", "url": "https://www.codebuddy.cn"}, {"id": "p5-2-b1", "title": "1 分钟建问卷：打开 wj.qq.com（腾讯问卷），点击「创建问卷 → AI 生成问卷」，生成一份不超过 4 题的极简问卷，点击发布拿到问卷链…"}, {"id": "p5-2-b2", "title": "用 Hy Image 3.5 打造专业门面（可选惊艳加分项）：打开腾讯元宝切至 Hy Image 3.5，一句话生成 原生 Alpha 透明底产…"}, {"id": "p5-2-b3", "title": "给产品加上说明书、问卷入口与分享名片：回到 CodeBuddy 发送下面提示词："}]}, {"id": "p5-3", "title": "4.3 EdgeOne Pages 一键部署上线手把手步骤（国内微信零梯子毫秒秒开）", "tool": "ChatGPT Projects 工作区", "url": "https://chatgpt.com", "action": "⚙️ 模型与参数设置：\n【模型】腾讯云 EdgeOne Pages（托管部署，可由 CodeBuddy 直连部署）｜【开关】必开：「Direct Upload 直接上传」（仅上传含最新 index.html 的纯英文目录）+ 个人实名认证；必关：未备案先折腾自定义域名绑定｜【参数】核心参数：构建命令留空（纯单文件免编译）、默认开启 HTTPS、保留「部署历史」以便上线异常时 30 秒一键回滚｜【省钱替代】个人免费测试域名与基础静态托管额度完全免费，无需购买付费套餐", "children": [{"id": "p5-3-cfg1", "title": "⚙️ 模型配置｜腾讯云 EdgeOne Pages（托管部署，可由 Code…（核心参数：构建命令留空（纯单文件免编译）、默认开启 HTTPS、保留…）", "action": "模型：腾讯云 EdgeOne Pages（托管部署，可由 CodeBuddy 直连部署）\n开关：必开：「Direct Upload 直接上传」（仅上传含最新 index.html 的纯英文目录）+ 个人实名认证；必关：未备案先折腾自定义域名绑定\n参数：核心参数：构建命令留空（纯单文件免编译）、默认开启 HTTPS、保留「部署历史」以便上线异常时 30 秒一键回滚\n省钱替代：个人免费测试域名与基础静态托管额度完全免费，无需购买付费套餐"}, {"id": "p5-3-b1", "title": "打开 https://edgeone.ai（或腾讯云控制台搜索 EdgeOne Pages），用已实名认证的微信号登录。"}, {"id": "p5-3-b2", "title": "点击 「新建项目（Create Project）」 → 选择「直接上传（Direct Upload）」（或者直接在 CodeBuddy IDE …"}, {"id": "p5-3-b3", "title": "把电脑桌面整理好的 fridge-helper 文件夹（里面只要有最新的 index.html 与可选本地图片即可）直接拖进网页上传区，点击 「…"}, {"id": "p5-3-b4", "title": "等待约 10～30 秒，页面上就会生成一条以 https:// 开头的公网访问网址——国内微信点击无需任何海外网络，边缘节点毫秒秒开。"}, {"id": "p5-3-b5", "title": "域名说明：第一版发给朋友测试，直接用这个免费测试域名即可，不需要买域名也不需要备案；等以后你验证产品真有人用、想发小红书大规模推广时，再花几十元…"}]}, {"id": "p5-4", "title": "4.4 微信真机排雷验收步骤", "tool": "腾讯云 EdgeOne Pages", "url": "https://edgeone.ai", "action": "拿到公网链接后，第一件事不是发群，而是先发到自己微信「文件传输助手」：", "children": [{"id": "p5-4-b1", "title": "在手机微信里点开链接，完整走一遍「新增 → 刷新 → 已吃掉 → 点帮助按钮跳腾讯问卷 → 复制备份口令」（注意：微信内置浏览器与系统浏览器的本…"}, {"id": "p5-4-b2", "title": "微信强缓存排雷：如果你之后更新了版本重新部署，自己在微信里点开却发现界面还是老样子，别慌——在链接末尾加上 ?v=2（例如 https://xx…"}, {"id": "p5-4-b3", "title": "微信拦截页与线上发崩一键回滚：若免费测试域名在微信里提示“如需浏览请复制网址”，可改发带二维码的 Hy Image 3.5 产品宣传海报引导扫码…"}]}, {"id": "p5-5", "title": "4.5 冷启动破冰步骤（别只发大群等点赞！）", "tool": "腾讯云 EdgeOne Pages", "url": "https://edgeone.ai", "action": "⚙️ 模型与参数设置：\n【模型】腾讯元宝 · 混元 Hy4-Flash（快速对话档）｜【开关】必关：「深度思考」与「联网搜索」（关闭深度思考能避免官腔和说教味，让邀测文案更像真人朋友聊天）｜【参数】网页端默认中高表达自然度（等效 Temp≈0.7）；严格限制 60 / 100 / 150 字三档长度，口语真诚不硬广｜【省钱替代】可选 DeepSeek V4.1-Flash；混元 Hy4-Flash 免费极速档即最佳选择，可连刷 2~3 版挑最顺口的一句\n\n现实中把链接丢进 200 人的微信群，往往只有 2 个点赞、0 个人点进去填问卷。请用下面这个更有效的方法：", "children": [{"id": "p5-5-cfg1", "title": "⚙️ 模型配置｜腾讯元宝 · 混元 Hy4-Flash（快速对话档）（网页端默认中高表达自然度（等效 Temp≈0.7）；严格限制 60 …）", "action": "模型：腾讯元宝 · 混元 Hy4-Flash（快速对话档）\n开关：必关：「深度思考」与「联网搜索」（关闭深度思考能避免官腔和说教味，让邀测文案更像真人朋友聊天）\n参数：网页端默认中高表达自然度（等效 Temp≈0.7）；严格限制 60 / 100 / 150 字三档长度，口语真诚不硬广\n省钱替代：可选 DeepSeek V4.1-Flash；混元 Hy4-Flash 免费极速档即最佳选择，可连刷 2~3 版挑最顺口的一句"}, {"id": "p5-5-p1", "title": "✨ 提示词 4.3｜生成真诚的种子用户邀测文案（发给腾讯元宝）", "isPrompt": true, "prompt_title": "提示词 4.3｜生成真诚的种子用户邀测文案（发给腾讯元宝）", "prompt": "✨ 提示词 4.3｜生成真诚的种子用户邀测文案（发给腾讯元宝）\n\n我用 AI 零基础做出了自己人生第一个小工具，用来解决【核心痛点】，线上网址是：【粘贴 EdgeOne Pages 部署后的网址】。\n请帮我写 3 版简短、真诚、完全不像硬广告的邀测文案：\n1. 1 对 1 私聊好朋友的版本（60 字以内）；\n2. 发给微信朋友群的版本（100 字以内）；\n3. 发在小红书或兴趣社群的版本（150 字以内）。\n重点表达：这是刚做出来的 V1.0 测试版，免登录完全免费，特别希望对方花 1 分钟点一点并狠狠挑刺，告诉我哪里不好用。", "tool": "腾讯元宝 (Hy4 / DeepSeek V4·R2)", "url": "https://yuanbao.tencent.com"}, {"id": "p5-5-b1", "title": "1 对 1 私聊 5 位符合目标人群的朋友：把链接发给他，加一句「帮我点 1 分钟，告诉我哪一步看着最懵」，如果方便甚至直接语音/当面看着他点，…"}, {"id": "p5-5-b2", "title": "需要发朋友圈、小红书或兴趣群时，用腾讯元宝生成真诚文案（配上 Hy Image 3.5 生成的清晰中文推广海报图，点击率翻倍）："}]}, {"id": "p5-6", "title": "📌 完整示范案例（阶段 4 成品）", "tool": "腾讯问卷 AI", "url": "https://wj.qq.com", "action": "1. 完整 4 题腾讯问卷成品示范（可直接复制进腾讯问卷）： * A. 一眼就懂 / B. 点了两下才懂 / C. 有点懵，不知道怎么开始 * A. 没有，很顺滑 / B. 录入步骤还是有点麻烦 / C. 按钮太小或排版看不清 / D. 担心数据丢了 * A. 按食物分类（果蔬/奶制品/肉类） / B. 到期前发微信提醒 / C. 常见食材一键快捷录入 / D. 其他（可在下题补充） 2. 1 对 1 私聊邀测文案成品： 「我用 AI ", "children": [{"id": "p5-6-b1", "title": "Q1（单选）：你第一眼打开这个工具，能立刻明白它是干嘛的吗？"}, {"id": "p5-6-b2", "title": "Q2（多选）：刚上手试用的这 1 分钟里，有没有遇到卡住或别扭的地方？"}, {"id": "p5-6-b3", "title": "Q3（单选）：如果下一版只能新增 1 个功能，你最希望加什么？"}, {"id": "p5-6-b4", "title": "Q4（简答-选填）：还有什么想狠狠吐槽的？哪怕只写几个字也行：______"}]}, {"id": "p5-7", "title": "✅ 阶段四验收标准", "action": "拥有 1 个手机微信与普通浏览器均能秒开、标题和图标正常的 HTTPS 公网链接；；至少完成 5 位真实用户（优先 1 对 1 私聊）的上手试用，并收回了真实的聊天吐槽或问卷结果。", "children": [{"id": "p5-7-b1", "title": "拥有 1 个手机微信与普通浏览器均能秒开、标题和图标正常的 HTTPS 公网链接；"}, {"id": "p5-7-b2", "title": "至少完成 5 位真实用户（优先 1 对 1 私聊）的上手试用，并收回了真实的聊天吐槽或问卷结果。"}]}]}, {"id": "phase-6", "title": "阶段 5：反馈与迭代（持续进化飞轮｜第 6～7 天及长期）", "color": "#059669", "tag": "第 6～7 天及长期", "children": [{"id": "p6-1", "title": "5.1 收集反馈与看基础访问量（腾讯问卷 AI + EdgeOne 统计 + WorkBuddy）", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】腾讯问卷 AI 分析 + EdgeOne Pages 统计 + WorkBuddy（选配汇总）｜【开关】必开：问卷后台「AI 词云 / 主观题聚类」与 EdgeOne「访问统计（PV/UV）」；必关：在样本不足 10 份时盲信百分比图表｜【参数】核心观测指标：PV/UV（判断分享文案吸引力）+ 高频吐槽词（判断卡点）；收集满 5 位以上真实反馈即可导出｜【省钱替代】腾讯问卷与 EdgeOne 基础统计分析均为免费功能；WorkBuddy 表格汇总可用 混元 Hy4-Flash 极低成本处理", "children": [{"id": "p6-1-cfg1", "title": "⚙️ 模型配置｜腾讯问卷 AI 分析 + EdgeOne Pages 统计 …（核心观测指标：PV/UV（判断分享文案吸引力）+ 高频吐槽词（判断卡…）", "action": "模型：腾讯问卷 AI 分析 + EdgeOne Pages 统计 + WorkBuddy（选配汇总）\n开关：必开：问卷后台「AI 词云 / 主观题聚类」与 EdgeOne「访问统计（PV/UV）」；必关：在样本不足 10 份时盲信百分比图表\n参数：核心观测指标：PV/UV（判断分享文案吸引力）+ 高频吐槽词（判断卡点）；收集满 5 位以上真实反馈即可导出\n省钱替代：腾讯问卷与 EdgeOne 基础统计分析均为免费功能；WorkBuddy 表格汇总可用 混元 Hy4-Flash 极低成本处理"}, {"id": "p6-1-b1", "title": "先看有没有人点开：登录 EdgeOne Pages 控制台，点进你的项目查看基础访问量（PV/UV）统计。如果发出去 50 个人看但访问量只有 …"}, {"id": "p6-1-b2", "title": "用腾讯问卷 AI 与 WorkBuddy 看重点：在腾讯问卷后台点击「统计分析」，使用自带的 AI 词云 / 主观题聚类总结；如果你已安装 Wo…"}]}, {"id": "p6-2", "title": "5.2 把问卷与微信吐槽导回 ima 知识库（知识 Agent & Skills 复盘）", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】ima 知识库（知识 Agent）· 深度思考档（混元 Hy4 / DeepSeek R2）｜【开关】必开：「基于当前知识库回答」（同时关联阶段 1《立项结论》与阶段 5《用户反馈汇总》，可挂载迭代排期 Skill）；必关：外部自由联网发散｜【参数】深度思考：开启（借助 混元 Hy4 1M 长上下文对照原定位砍掉伪需求，按投入产出比排出 Top 3）；知识库溯源机制保证每条决策有原话依据｜【省钱替代】反馈条数较少（≤5 条）时，可切 ima 快速档（混元 Hy4-Flash / DeepSeek V4.1-Flash） 迅速归类\n\n不要看着十条聊天记录拍脑袋改功能！按下面 3 步交回 ima 知识库做理性决策（依托 混元 Hy4 1M 超长上下文，无论你收集了 5 条还是 500 条反馈都能一次完整消化，还可把这份决策模板保存成固定 「V1.x 迭代排期 Skill」）：", "children": [{"id": "p6-2-cfg1", "title": "⚙️ 模型配置｜ima 知识库（知识 Agent）· 深度思考档（混元 Hy…（深度思考：开启（借助 混元 Hy4 1M 长上下文对照原定位砍掉伪需…）", "action": "模型：ima 知识库（知识 Agent）· 深度思考档（混元 Hy4 / DeepSeek R2）\n开关：必开：「基于当前知识库回答」（同时关联阶段 1《立项结论》与阶段 5《用户反馈汇总》，可挂载迭代排期 Skill）；必关：外部自由联网发散\n参数：深度思考：开启（借助 混元 Hy4 1M 长上下文对照原定位砍掉伪需求，按投入产出比排出 Top 3）；知识库溯源机制保证每条决策有原话依据\n省钱替代：反馈条数较少（≤5 条）时，可切 ima 快速档（混元 Hy4-Flash / DeepSeek V4.1-Flash） 迅速归类"}, {"id": "p6-2-p1", "title": "✨ 提示词 5.1｜反馈归因与 V1.1 排期分析（发给 ima 知识库 / 知识 Agent）", "isPrompt": true, "prompt_title": "提示词 5.1｜反馈归因与 V1.1 排期分析（发给 ima 知识库 / 知识 Agent）", "prompt": "✨ 提示词 5.1｜反馈归因与 V1.1 排期分析（发给 ima 知识库 / 知识 Agent）\n\n请结合我最初的《一页纸立项结论》，重点分析我刚刚新导入的这批真实用户反馈，输出一份《V1.1 迭代决策清单》：\n1. 高频吐槽归类：按被提到的次数从高到低排序。\n2. 需求分级：明确区分「必须立刻修的 Bug」「高频真实刚需」「违背极简定位的伪需求/暂不做」。\n3. 最终行动建议：按「开发改动最小、用户体验提升最大」的原则，帮我挑出 V1.1 最值得优先做的 Top 3 改动，并把每条写成可以直接发给 CodeBuddy Craft 模式改代码的清晰描述。", "tool": "ima 知识库 (知识 Agent / Skills)", "url": "https://ima.qq.com"}, {"id": "p6-2-b1", "title": "在腾讯问卷后台点 「导出数据（Excel / 文本）」；同时把微信里朋友私聊给你的吐槽文字整理进 V1.0用户反馈汇总.txt（或直接通过 Bu…"}, {"id": "p6-2-b2", "title": "打开第 1 阶段建好的 ima《我的第 1 个产品项目》知识库，点击「添加内容」，把这份反馈汇总和问卷导出文件传进去。"}, {"id": "p6-2-b3", "title": "确认勾选 「基于当前知识库回答」（让 ima 知识 Agent 同时对照最初的《一页纸立项结论》与本轮反馈，防止被单个用户的奇怪需求带偏），发送…"}]}, {"id": "p6-3", "title": "5.3 执行 V1.1 平滑升级并回访提建议的用户（CodeBuddy Craft + EdgeOne）", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "⚙️ 模型与参数设置：\n【模型】CodeBuddy IDE · Craft 模式（DeepSeek V4 / 混元 Hy4）+ EdgeOne Pages｜【开关】必开：Craft 模式、升级前先拷贝桌面备份文件夹、改动后点 Accept、线上验收加 ?v=2 清微信缓存；必关：一次性合并改完 3 项不逐项验收｜【参数】等效低温度（Temp≈0.1~0.2, Top-P≈0.85）；涉及老版本 LocalStorage 数据结构兼容与默认值补全，旗舰代码档更不易写崩旧记录｜【省钱替代】3 项改动中若某项只是纯文案/样式微调，该单步可切 DeepSeek V4.1-Flash / 混元 Hy4-Flash 省 Buddy One 积分", "children": [{"id": "p6-3-cfg1", "title": "⚙️ 模型配置｜CodeBuddy IDE · Craft 模式（DeepS…（等效低温度（Temp≈0.1~0.2, Top-P≈0.85）；涉及…）", "action": "模型：CodeBuddy IDE · Craft 模式（DeepSeek V4 / 混元 Hy4）+ EdgeOne Pages\n开关：必开：Craft 模式、升级前先拷贝桌面备份文件夹、改动后点 Accept、线上验收加 ?v=2 清微信缓存；必关：一次性合并改完 3 项不逐项验收\n参数：等效低温度（Temp≈0.1~0.2, Top-P≈0.85）；涉及老版本 LocalStorage 数据结构兼容与默认值补全，旗舰代码档更不易写崩旧记录\n省钱替代：3 项改动中若某项只是纯文案/样式微调，该单步可切 DeepSeek V4.1-Flash / 混元 Hy4-Flash 省 Buddy One 积分"}, {"id": "p6-3-p1", "title": "✨ 提示词 5.2｜安全平滑升级 V1.1 指令（发给 CodeBuddy IDE · Craft 模式）", "isPrompt": true, "prompt_title": "提示词 5.2｜安全平滑升级 V1.1 指令（发给 CodeBuddy IDE · Craft 模式）", "prompt": "✨ 提示词 5.2｜安全平滑升级 V1.1 指令（发给 CodeBuddy IDE · Craft 模式）\n\n根据首批真实用户反馈，我现在要发布 V1.1 优化版。本次只做以下 3 个改动：\n1. 【粘贴改动 1】\n2. 【粘贴改动 2】\n3. 【粘贴改动 3】\n重要约束：\n- 请务必兼容 V1.0 老版本存储在 LocalStorage 里的数据结构，如果老数据缺少新字段请自动给默认值，确保已经使用过的用户刷新后原有记录不会丢失或白屏报错。\n- 请按顺序逐个实现，每改完 1 项告诉我如何在浏览器里验证效果，我确认无误后再继续下一项。", "tool": "CodeBuddy IDE (Craft 模式)", "url": "https://www.codebuddy.cn"}, {"id": "p6-3-b1", "title": "先把桌面的 fridge-helper 文件夹再复制备份一版（如 fridge-helper-v1.0-上线版）。"}, {"id": "p6-3-b2", "title": "回到 CodeBuddy Craft 模式发送下面提示词，逐条实现、自测通过后，重新拖进 EdgeOne Pages 覆盖发布。"}, {"id": "p6-3-b3", "title": "最关键的收尾动作：私信之前给你提过建议的朋友：「你上次提的那个【常见食材快捷点选】，我昨晚已经上线啦，点开链接刷新看看是不是顺手多了！」——这是…"}]}, {"id": "p6-4", "title": "📌 完整示范案例（阶段 5 成品）", "tool": "ima 知识库 (知识 Agent / Skills)", "url": "https://ima.qq.com", "action": "模拟收回的 5 条真实微信朋友吐槽： ima 知识库输出的《V1.1 迭代决策清单》示范成品：", "children": [{"id": "p6-4-b1", "title": "朋友 A：“每次都要打字输入‘牛奶’‘鸡蛋’，有点烦，能不能直接点一下现成的常见食材？”"}, {"id": "p6-4-b2", "title": "朋友 B：“刚打开看到 3 条示例数据，我不知道怎么一次全清掉，点 3 下删完才开始用。”"}, {"id": "p6-4-b3", "title": "朋友 C：“微信里点那个‘记一个’弹窗出来后，下面按钮差点被手机输入法挡住。”"}, {"id": "p6-4-b4", "title": "朋友 D：“能不能做个 AI 拍照识别发票自动录入？顺便再接个淘宝买菜比价？”"}, {"id": "p6-4-b5", "title": "朋友 E：“如果能按蔬菜、水果、奶制品分个类就更好了。”"}]}, {"id": "p6-5", "title": "✅ 阶段五验收标准", "tool": "腾讯云开发 CloudBase", "url": "https://cloudbase.net", "action": "完整跑通一次「收集吐槽 → ima 知识 Agent 提炼决策 → CodeBuddy Craft 平滑改代码 → EdgeOne 重新上线 → 回访提建议的朋友」闭环。之后每周重复一次这个飞轮即可。(提示：若未来决定放弃某项目或停止测试路线 B，记得在腾讯云控制台及时释放不再使用的 CloudBase 云函数/云数据库并删除 API Key，避免免费体验包到期后产生意外扣费。)"}]}, {"id": "phase-7", "title": "阶段 6（附录）：纯小白高频黑话大白话对照表（随时查阅）", "color": "#475569", "tag": "附录", "children": [{"id": "p7-1", "title": "核心工具矩阵与分工总览", "tool": "腾讯 Buddy One 协同套件", "url": "https://www.workbuddy.ai", "action": "MVP（最小可行产品）：先做出能开能跑的「毛坯房 / 滑板车」，确认有人爱坐，再慢慢装修成「精装房 / 小汽车」。；PRD（产品需求文档）：给 AI 看的「施工图纸」，写清楚页面上有几个按钮、点完发生什么，防止 AI 自由发挥跑偏。；Buddy One / WorkBuddy：腾讯 2026 推出的跨应用 AI 协同套件；WorkBuddy 是桌面总控台，用「统一账号、统一积分池、统一数据池」把腾讯文档、网盘、会议、ima 与 Code", "children": [{"id": "p7-1-b1", "title": "MVP（最小可行产品）：先做出能开能跑的「毛坯房 / 滑板车」，确认有人爱坐，再慢慢装修成「精装房 / 小汽车」。"}, {"id": "p7-1-b2", "title": "PRD（产品需求文档）：给 AI 看的「施工图纸」，写清楚页面上有几个按钮、点完发生什么，防止 AI 自由发挥跑偏。"}, {"id": "p7-1-b3", "title": "Buddy One / WorkBuddy：腾讯 2026 推出的跨应用 AI 协同套件；WorkBuddy 是桌面总控台，用「统一账号、统一积分池、统一数据池」把腾讯文档、网盘、会议、ima 与 CodeBuddy 串成一个整体。"}, {"id": "p7-1-b4", "title": "CodeBuddy Craft 模式：CodeBuddy 的明星自动建造模式——你只说大白话需求，它就能自己建文件、写代码、改界面，甚至一键搭好前后端项目骨架。"}, {"id": "p7-1-b5", "title": "ima 知识 Agent & Skills：升级后的 ima 不只是存资料的仓库，还能把固定任务（如“按我的定位砍伪需求”）装成可随时一键执行的技能卡片（Skills）与智能助手。"}]}]}]};
+
+// ============================================================================
+// Theme & Cross-Page Step Progress Sync (localStorage + ?theme= pass-through)
+// ============================================================================
+const THEME_KEY = "aipdf_v1_theme";
+const PROGRESS_KEY = "aipdf_v1_progress";
+let onlyPending = false;
+
+function normStep(s) {
+  return String(s || "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function getPreferredTheme() {
+  const params = new URLSearchParams(window.location.search);
+  const urlTheme = params.get("theme");
+  if (urlTheme === "dark" || urlTheme === "light") {
+    try { localStorage.setItem(THEME_KEY, urlTheme); } catch (e) {}
+    return urlTheme;
+  }
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch (e) {}
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function applyTheme(mode, reRender = false) {
+  document.documentElement.setAttribute("data-color-mode", mode);
+  try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+  const btn = document.getElementById("btnThemeToggle");
+  if (btn) btn.textContent = mode === "dark" ? "☀️" : "🌙";
+  const backLink = document.getElementById("backPortalLink");
+  if (backLink) backLink.href = `../index.html?theme=${mode}`;
+  if (reRender) render();
+}
+
+function loadAllProgress() {
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+function saveAllProgress(obj) {
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(obj)); } catch (e) {}
+}
+function isStepDone(stepTitle) {
+  const map = loadAllProgress()[GUIDE_KEY] || {};
+  return !!map[normStep(stepTitle)];
+}
+function toggleStepDone(stepTitle) {
+  const all = loadAllProgress();
+  if (!all[GUIDE_KEY]) all[GUIDE_KEY] = {};
+  const k = normStep(stepTitle);
+  if (all[GUIDE_KEY][k]) delete all[GUIDE_KEY][k];
+  else all[GUIDE_KEY][k] = true;
+  saveAllProgress(all);
+  updateProgressPill();
+  render();
+  buildPlaybook();
+  return !!all[GUIDE_KEY][k];
+}
+function getAllTrackableSteps() {
+  const steps = [];
+  (DATA.children || []).forEach(ph => {
+    (ph.children || []).forEach(st => {
+      if (st.title && st.title !== "核心工具矩阵与分工总览") steps.push(st);
+    });
+  });
+  return steps;
+}
+function updateProgressPill() {
+  const steps = getAllTrackableSteps();
+  const doneCnt = steps.filter(s => isStepDone(s.title)).length;
+  const pill = document.getElementById("btnProgressFilter");
+  if (pill) {
+    pill.textContent = onlyPending ? `⏳ 仅看未完成 (${doneCnt}/${steps.length})` : `✅ ${doneCnt}/${steps.length}`;
+    pill.classList.toggle("active", onlyPending);
+  }
+}
+
+applyTheme(getPreferredTheme(), false);
+document.getElementById("btnThemeToggle").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-color-mode") === "dark" ? "dark" : "light";
+  applyTheme(cur === "dark" ? "light" : "dark", true);
+});
+document.getElementById("btnProgressFilter").addEventListener("click", () => {
+  onlyPending = !onlyPending;
+  updateProgressPill();
+  render();
+  showToast(onlyPending ? "已淡化已完成步骤，聚焦待推进节点" : "已恢复显示全部步骤");
+});
 
 // ============================================================================
 // State & Helpers
@@ -450,24 +610,33 @@ function render() {
       drawNode(c);
     });
 
+    const isDark = document.documentElement.getAttribute("data-color-mode") === "dark";
+    const stepDone = node._depth === 2 && isStepDone(node.title);
+    const parentStep = node._depth > 2 ? parentMap.get(node.id) : null;
+    const isDimmed = onlyPending && (stepDone || (parentStep && parentStep._depth === 2 && isStepDone(parentStep.title)));
+
     const g = el("g", {
-      class: `node-group${selectedId === node.id ? " selected" : ""}${matchedIds.has(node.id) ? " matched" : ""}`,
+      class: `node-group${selectedId === node.id ? " selected" : ""}${matchedIds.has(node.id) ? " matched" : ""}${isDimmed ? " dimmed" : ""}`,
       transform: `translate(${node._x}, ${node._y})`
     }, nodesLayer);
 
-    // Style by depth / type
+    // Style by depth / type (light & dark mode aware)
     const d = node._depth;
-    let fill = "#FFFFFF", stroke = node._color, strokeW = 1.6, textFill = "#0F172A", rx = 10;
+    let fill = isDark ? "#1E293B" : "#FFFFFF", stroke = node._color, strokeW = 1.6, textFill = isDark ? "#F1F5F9" : "#0F172A", rx = 10;
     if (d === 0) {
-      fill = "#1E293B"; stroke = "#0F172A"; strokeW = 2; textFill = "#FFFFFF"; rx = 14;
+      fill = isDark ? "#0F172A" : "#1E293B"; stroke = isDark ? "#38BDF8" : "#0F172A"; strokeW = 2; textFill = "#FFFFFF"; rx = 14;
     } else if (d === 1) {
       fill = node._color; stroke = node._color; strokeW = 1.5; textFill = "#FFFFFF"; rx = 11;
     } else if (node.isPrompt) {
-      fill = "#FFFBEB"; stroke = "#F59E0B"; strokeW = 1.8; textFill = "#92400E"; rx = 9;
+      fill = isDark ? "#2C2210" : "#FFFBEB"; stroke = "#F59E0B"; strokeW = 1.8; textFill = isDark ? "#FDE68A" : "#92400E"; rx = 9;
     } else if (d === 2) {
-      fill = "#FFFFFF"; stroke = node._color; strokeW = 1.6; textFill = "#0F172A"; rx = 10;
+      fill = stepDone ? (isDark ? "#0B2922" : "#F0FDF4") : (isDark ? "#172033" : "#FFFFFF");
+      stroke = stepDone ? "#10B981" : node._color;
+      strokeW = stepDone ? 2 : 1.6;
+      textFill = isDark ? "#F1F5F9" : "#0F172A";
+      rx = 10;
     } else {
-      fill = "#F8FAFC"; stroke = "#CBD5E1"; strokeW = 1.3; textFill = "#334155"; rx = 8;
+      fill = isDark ? "#111827" : "#F8FAFC"; stroke = isDark ? "#334155" : "#CBD5E1"; strokeW = 1.3; textFill = isDark ? "#CBD5E1" : "#334155"; rx = 8;
     }
 
     el("rect", {
@@ -480,8 +649,14 @@ function render() {
     if (d === 2) {
       el("rect", {
         x: 0, y: 0, width: 5, height: node._h, rx: 3,
-        fill: node._color
+        fill: stepDone ? "#10B981" : node._color
       }, g);
+      if (stepDone) {
+        const badge = el("g", { transform: `translate(${node._w - 13}, 12)` }, g);
+        el("circle", { r: 8, fill: "#10B981" }, badge);
+        const bt = el("text", { fill: "#FFFFFF", "font-size": 10, "font-weight": "800", "text-anchor": "middle", "dominant-baseline": "central" }, badge);
+        bt.textContent = "✓";
+      }
     }
 
     const padX = d === 0 ? 20 : 14;
@@ -587,6 +762,24 @@ function selectNode(node) {
   document.getElementById("drawerTitle").textContent = node.title;
   const body = document.getElementById("drawerBody");
   body.innerHTML = "";
+
+  // Step completion toggle button (for depth-2 step or its direct child)
+  let stepNodeForCheck = node._depth === 2 ? node : (parentMap.get(node.id) && parentMap.get(node.id)._depth === 2 ? parentMap.get(node.id) : null);
+  if (stepNodeForCheck && stepNodeForCheck.title !== "核心工具矩阵与分工总览") {
+    const doneBtn = document.createElement("button");
+    const refreshDoneBtn = () => {
+      const done = isStepDone(stepNodeForCheck.title);
+      doneBtn.className = "step-done-btn" + (done ? " is-done" : "");
+      doneBtn.textContent = done ? "✅ 本步已完成（点击取消打卡）" : "○ 标记本步已完成（同步至指南中心）";
+    };
+    refreshDoneBtn();
+    doneBtn.addEventListener("click", () => {
+      const nowDone = toggleStepDone(stepNodeForCheck.title);
+      refreshDoneBtn();
+      showToast(nowDone ? "✅ 已打卡完成本步！" : "已取消本步完成状态");
+    });
+    body.appendChild(doneBtn);
+  }
 
   // Tool & URL pill
   const tool = node.tool || (parentMap.get(node.id) && parentMap.get(node.id).tool);
@@ -735,14 +928,26 @@ function buildPlaybook() {
     (phase.children || []).forEach(step => {
       const item = document.createElement("div");
       item.className = "pb-item";
-      const toolHtml = step.tool ? `<span class="pill" style="background:#F1F5F9;color:#334155">🛠 ${escapeHtml(step.tool)}</span>` : "";
+      const trackable = step.title && step.title !== "核心工具矩阵与分工总览";
+      const done = trackable && isStepDone(step.title);
+      const toolHtml = step.tool ? `<span class="pill">🛠 ${escapeHtml(step.tool)}</span>` : "";
       item.innerHTML = `
         <div class="pb-step-head">
-          <div class="pb-step-title">${escapeHtml(step.title)}</div>
+          <div class="pb-step-title-wrap">
+            ${trackable ? `<button class="pb-check${done ? " is-done" : ""}" title="标记本步完成">✓</button>` : ""}
+            <div class="pb-step-title">${escapeHtml(step.title)}</div>
+          </div>
           ${toolHtml}
         </div>
-        ${step.action ? `<div style="font-size:13px;color:#475569;line-height:1.65;margin-bottom:10px">${escapeHtml(step.action)}</div>` : ""}
+        ${step.action ? `<div style="font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:10px;white-space:pre-wrap">${escapeHtml(step.action)}</div>` : ""}
       `;
+      const chk = item.querySelector(".pb-check");
+      if (chk) {
+        chk.addEventListener("click", () => {
+          const nowDone = toggleStepDone(step.title);
+          showToast(nowDone ? "✅ 已打卡完成本步！" : "已取消本步完成状态");
+        });
+      }
       const pChildren = (step.children || []).filter(c => c.prompt);
       pChildren.forEach(pc => {
         const pCard = document.createElement("div");
@@ -807,7 +1012,20 @@ document.getElementById("btnCopyMD").onclick = () => {
   copyText(toMarkdown(DATA), "完整 Markdown 大纲（含全部提示词）已复制，可直接导入 XMind / 幕布！");
 };
 
+// Keyboard shortcuts
+document.addEventListener("keydown", e => {
+  if ((e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) && document.activeElement.tagName !== "INPUT") {
+    e.preventDefault();
+    document.getElementById("searchInput").focus();
+  } else if (e.key === "Escape") {
+    document.getElementById("drawer").classList.remove("open");
+    selectedId = null;
+    render();
+  }
+});
+
 // Initial render
+updateProgressPill();
 render();
 setTimeout(fitToScreen, 40);
 window.addEventListener("resize", () => setTimeout(fitToScreen, 60));

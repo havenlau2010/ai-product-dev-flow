@@ -1,35 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <opml version="2.0">
   <head>
-    <title>AI 产品开发纯零基础起步与排雷总纲（第 -1 阶段必读）</title>
+    <title>AI 产品开发纯零基础起步与排雷总纲（第 -1 阶段必读 · 2026-12 版）</title>
   </head>
   <body>
-    <outline text="AI 产品开发纯零基础起步与排雷总纲（第 -1 阶段必读）">
-      <outline text="阶段 -1.1：30 秒新手选型决策树与真实成本边界（拒绝选择瘫痪）">
-        <outline text="1. 4 个问题锁定你唯一的起步手册" _note="工具：OpenAI ChatGPT (https://chatgpt.com)&#10;执行动作：你的现状（按顺序对照）：唯一推荐起步手册（真实花销与网络门槛）；① 没海外网络、不想花钱、只有 1 个微信号、只想最快做出网页小工具：🟢 [腾讯 AI 纯零基础保姆级实战手册](腾讯AI纯零基础从0到1保姆级实战手册.md)（走路线 A 单文件）（¥0，100% 国内直连，仅需微信扫码 + 腾讯云个人实名）；② 没海外网络、不想花钱、想 1 小时做个带 AI 回答的小应用：🟠 [字节跳动 AI 纯零基础保姆级实战手册](字节跳动AI纯零">
+    <outline text="AI 产品开发纯零基础起步与排雷总纲（第 -1 阶段必读 · 2026-12 版）">
+      <outline text="阶段 -1.1：30 秒新手选型决策树与 2026-12 四大生态费用/工具速览（拒绝选择瘫痪）">
+        <outline text="1. 4 个问题锁定你唯一的起步手册" _note="工具：OpenAI Codex (Cloud / CLI / Desktop) (https://chatgpt.com/codex)&#10;执行动作：你的现状（按顺序对照）：唯一推荐起步手册（真实花销与网络门槛）；① 没海外网络、不想花钱、只有 1 个微信号、只想最快做出网页小工具：🟢 [腾讯 AI 纯零基础保姆级实战手册](腾讯AI纯零基础从0到1保姆级实战手册.md)（走路线 A 单文件：CodeBuddy / 元宝 + EdgeOne Pages）（¥0，100% 国内直连，仅需微信扫码登录 Buddy One 统一）；② 没海外网络、不想花钱、想 1 小时做个带 AI 回答的">
           <outline text="你的现状（按顺序对照）：唯一推荐起步手册（真实花销与网络门槛）"/>
-          <outline text="① 没海外网络、不想花钱、只有 1 个微信号、只想最快做出网页小工具：🟢 [腾讯 AI 纯零基础保姆级实战手册](腾讯AI纯零基础从0到1保姆级实战手册.md)（走路线 A 单文件）（¥0，100% 国内直连，仅需微信扫码 + 腾讯云个人实名）"/>
-          <outline text="② 没海外网络、不想花钱、想 1 小时做个带 AI 回答的小应用：🟠 [字节跳动 AI 纯零基础保姆级实战手册](字节跳动AI纯零基础从0到1保姆级实战手册.md)（走路线 A 扣子零代码）（¥0，100% 国内直连，手机号/抖音登录）"/>
-          <outline text="③ 有稳定海外网络 + Google 账号、不想装任何桌面软件：🔵 [Google AI 纯零基础保姆级实战手册](GoogleAI纯零基础从0到1保姆级实战手册.md)（走路线 A + Cloudflare Pages）（¥0（研发免费，不绑卡不产生费用），需海外网络）"/>
-          <outline text="④ 已经付费订了 ChatGPT Plus/Pro，不想再花第二份钱：🩵 [ChatGPT 会员 AI 产品从 0 到 1 开发实战手册](ChatGPT会员AI产品从0到1开发保姆级实战手册.md)（走路线 A Canvas 单文件）（仅用已有 ChatGPT 会员（$20/月），上线 ¥0，需海外网络）"/>
+          <outline text="① 没海外网络、不想花钱、只有 1 个微信号、只想最快做出网页小工具：🟢 [腾讯 AI 纯零基础保姆级实战手册](腾讯AI纯零基础从0到1保姆级实战手册.md)（走路线 A 单文件：CodeBuddy / 元宝 + EdgeOne Pages）（¥0，100% 国内直连，仅需微信扫码登录 Buddy One 统一）"/>
+          <outline text="② 没海外网络、不想花钱、想 1 小时做个带 AI 回答的小应用：🟠 [字节跳动 AI 纯零基础保姆级实战手册](字节跳动AI纯零基础从0到1保姆级实战手册.md)（走路线 A：豆包工作 技能/连接器零代码试水，兼容扣子个人版）（¥0，100% 国内直连，手机号/抖音登录）"/>
+          <outline text="③ 有稳定海外网络 + Google 账号、不想装任何桌面软件：🔵 [Google AI 纯零基础保姆级实战手册](GoogleAI纯零基础从0到1保姆级实战手册.md)（走路线 A：Google AI Studio (Build) + Stitch + Cloudflare Pages）（¥0（研发与免费层均不绑卡不扣费），需海外网络）"/>
+          <outline text="④ 已经付费订了 ChatGPT Plus/Pro，不想再花第二份钱：🩵 [ChatGPT 会员 AI 产品从 0 到 1 开发实战手册](ChatGPT会员AI产品从0到1开发保姆级实战手册.md)（走路线 A：GPT-6 家族 + Canvas 单文件）（仅用已有 ChatGPT 会员（Plus $20/月起），上线 ¥0）"/>
         </outline>
-        <outline text="2. 纯新手必须提前看清的 3 条费用与账号真相" _note="工具：OpenAI ChatGPT (https://chatgpt.com)&#10;执行动作：海外订阅与卡墙：ChatGPT Plus / Google AI Pro / Cloud Run 结算均需要外币信用卡或海外支付渠道；若你没有外…；国内云服务的“免费体验包”不是永久免费：腾讯云开发 CloudBase 等服务新用户通常有短期免费体验包/资源包，到期后若未释放资源可能会停服或…；有没有电脑？：用手机可以做立项调研和体验，但真正写代码、管理文件、F12 抓报错与部署上线，强烈建议使用 Windows 或 Mac 电脑（浏览">
-          <outline text="海外订阅与卡墙：ChatGPT Plus / Google AI Pro / Cloud Run 结算均需要外币信用卡或海外支付渠道；若你没有外…"/>
+        <outline text="2. 2026 年 12 月四大 AI 生态最新模型、工具与变动速览（纯新手防踩旧教程坑）" _note="工具：OpenAI Codex (Cloud / CLI / Desktop) (https://chatgpt.com/codex)&#10;执行动作：网上很多旧教程还在讲半年前已退役的模型或下线工具，动手前扫一眼这张 2026-12 最新现状表，绝不走弯路：">
+          <outline text="厂商生态：2026-12 现役主力模型（新手必识核心工具链）"/>
+          <outline text="🔵 Google AI：Gemini 4 Carbon（1M 上下文旗舰深思考）、Gemini 4 Neon（全能主力）、Gemini 4 Hydrogen / Helium（极速通用）、Gemini 3.5 Flash-Lite（低成本 API）；视觉视频：Nano Banana 2.1 / Gemini 3 Pro Image / Gemini Omni 1.2 Flash（Google AI Studio (Build 全栈)（免安装网页做）"/>
+          <outline text="🩵 OpenAI / ChatGPT：GPT-6 家族：GPT-6.3 Astra（旗舰深思考/审图/排错）、GPT-6.2 Sol（全能工程）、GPT-6.1 Terra（自然人话/日常视觉）、GPT-6 Luna（轻量省配额）；视觉视频：Images 2.6（修图+GIF）、Sora 2（ChatGPT Canvas（纯新手单文件实时预览）、Project）"/>
+          <outline text="🟠 字节火山 AI：豆包大模型 2.1 Pro（旗舰推理/编程/线上 API）、豆包 2.1 标准 / Lite（快写/低成本 API）；语音视觉：SeedRealtime（全双工语音）、即梦 Seedream 5.5（中文大字/RGBA 透明图）、Seedance 2.5（30 秒长镜头）（豆包工作 (Doubao Work)（技能/连接器，兼容扣子个人版工）"/>
+          <outline text="🟢 腾讯 AI：混元 Hy4（1M 上下文/原生多模态/Computer Use）、混元 Hy4-Flash、Hy Image 3.5（中文排版+原生 Alpha 透明图）；以及 DeepSeek V4 / V4.1-Flash 与 DeepSeek R2（Buddy One 跨应用协同套件（统一账号/积分池/数据池）：Co）"/>
+        </outline>
+        <outline text="3. 纯新手必须提前看清的 3 条费用与账号真相" _note="工具：OpenAI ChatGPT (GPT-6) (https://chatgpt.com)&#10;执行动作：海外订阅与卡墙：ChatGPT Plus/Pro、Google AI Pro 或 Cloud Run 结算均需要外币信用卡或海外支付渠道；若你没…；国内云服务的“免费体验包”不是永久免费：腾讯云开发 CloudBase 等服务新用户通常有短期免费体验包/资源包，到期后若未释放资源可能会停服或…；有没有电脑？：用手机可以做立项调研和体验，但真正写代码、管理文件、F12 抓报错与部署上线，强烈建议使用 Windows 或 Mac 电脑（浏览">
+          <outline text="海外订阅与卡墙：ChatGPT Plus/Pro、Google AI Pro 或 Cloud Run 结算均需要外币信用卡或海外支付渠道；若你没…"/>
           <outline text="国内云服务的“免费体验包”不是永久免费：腾讯云开发 CloudBase 等服务新用户通常有短期免费体验包/资源包，到期后若未释放资源可能会停服或…"/>
           <outline text="有没有电脑？：用手机可以做立项调研和体验，但真正写代码、管理文件、F12 抓报错与部署上线，强烈建议使用 Windows 或 Mac 电脑（浏览…"/>
         </outline>
       </outline>
       <outline text="阶段 -1.2：零基础电脑与文件操作 5 分钟扫盲（Win / Mac 双系统对照）">
-        <outline text="1. Windows 必做：打开“文件扩展名”（根治 index.html.txt 死坑！）" _note="工具：字节 TRAE Pro (https://www.trae.cn)&#10;执行动作：翻车现场：你在桌面右键“新建文本文档”，改名叫 index.html，结果双击永远打开记事本而不是浏览器——因为 Windows 默认藏起了 .…；10 秒开启步骤：；Windows 11：打开任意文件夹 → 点顶部菜单栏 「查看（View）」→「显示（Show）」→ 勾选「文件扩展名（File name ex…">
+        <outline text="1. Windows 必做：打开“文件扩展名”（根治 index.html.txt 死坑！）" _note="工具：Google Antigravity (https://antigravity.google)&#10;执行动作：翻车现场：你在桌面右键“新建文本文档”，改名叫 index.html，结果双击永远打开记事本而不是浏览器——因为 Windows 默认藏起了 .…；10 秒开启步骤：；Windows 11：打开任意文件夹 → 点顶部菜单栏 「查看（View）」→「显示（Show）」→ 勾选「文件扩展名（File name ex…">
           <outline text="翻车现场：你在桌面右键“新建文本文档”，改名叫 index.html，结果双击永远打开记事本而不是浏览器——因为 Windows 默认藏起了 .…"/>
           <outline text="10 秒开启步骤："/>
           <outline text="Windows 11：打开任意文件夹 → 点顶部菜单栏 「查看（View）」→「显示（Show）」→ 勾选「文件扩展名（File name ex…"/>
           <outline text="Windows 10：打开任意文件夹 → 点顶部 「查看」 标签 → 勾选右侧 「文件扩展名」。"/>
           <outline text="Windows 创建 .env 文件报错怎么办？：在资源管理器直接把文件改名为 .env 会弹窗提示“必须键入文件名”。正确改法：重命名时在末尾…"/>
         </outline>
-        <outline text="2. Mac 用户必做：别用系统“文本编辑”直接存代码！" _note='工具：字节 TRAE Pro (https://www.trae.cn)&#10;执行动作：Mac 自带的「文本编辑（TextEdit）」默认保存为富文本（.rtf），还会把英文直引号 " 自动变成中文弯引号 “，导致代码直接报废。；正确做法：用 CodeBuddy / TRAE 直接新建和编辑文件；若临时用 TextEdit，必须先点菜单栏 「格式 → 制作纯文本（Shif…'>
+        <outline text="2. Mac 用户必做：别用系统“文本编辑”直接存代码！" _note='工具：Google Antigravity (https://antigravity.google)&#10;执行动作：Mac 自带的「文本编辑（TextEdit）」默认保存为富文本（.rtf），还会把英文直引号 " 自动变成中文弯引号 “，导致代码直接报废。；正确做法：用 CodeBuddy / TRAE / Google Antigravity 直接新建和编辑文件；若临时用 TextEdit，必须先…'>
           <outline text='Mac 自带的「文本编辑（TextEdit）」默认保存为富文本（.rtf），还会把英文直引号 " 自动变成中文弯引号 “，导致代码直接报废。'/>
-          <outline text="正确做法：用 CodeBuddy / TRAE 直接新建和编辑文件；若临时用 TextEdit，必须先点菜单栏 「格式 → 制作纯文本（Shif…"/>
+          <outline text="正确做法：用 CodeBuddy / TRAE / Google Antigravity 直接新建和编辑文件；若临时用 TextEdit，必须先…"/>
         </outline>
         <outline text="3. 解压 ZIP、浏览器打开与编码防乱码" _note="执行动作：下载的 ZIP 必须先完整解压：右键压缩包选 「全部解压缩」（Mac 直接双击解压）到一个全英文无空格文件夹（如 fridge-helper），…；双击 index.html 没用 Chrome/Edge 打开怎么办？：右键 index.html → 点 「打开方式」 → 选择 Chrome…；打开网页中文全是乱码（如 Ã©Â£ÂŸ）怎么办？：用编辑器打开该文件，把文件编码保存为 UTF-8，并确认代码 &lt;head&gt; 里有 &lt;meta ">
           <outline text="下载的 ZIP 必须先完整解压：右键压缩包选 「全部解压缩」（Mac 直接双击解压）到一个全英文无空格文件夹（如 fridge-helper），…"/>
@@ -50,15 +57,15 @@
           <outline text="现象：AI 正在吐一份 500 行的 index.html，突然停在了半截（比如末尾看不到 &lt;/html&gt; 闭合标签），或者按钮从“停止生成”变…"/>
           <outline text="千万别直接复制半截代码去运行！ 立刻发送下方续写指令："/>
         </outline>
-        <outline text="2. 抓出 AI 偷懒吞代码（// ...其余代码保持不变）" _note="工具：字节 TRAE Pro (https://www.trae.cn)&#10;执行动作：现象：你让 AI 给网页加个小功能，它吐出来的代码里夹着一句 // ... 之前样式和函数保持不变 ...。如果你直接全选覆盖保存，整个网页立刻…；预防与急救：在 IDE（CodeBuddy / TRAE）里点「Accept」前扫一眼改动对比——如果大片绿色/红色删掉了几百行旧代码，立刻点「…">
+        <outline text="2. 抓出 AI 偷懒吞代码（// ...其余代码保持不变）" _note="工具：Google Antigravity (https://antigravity.google)&#10;执行动作：现象：你让 AI 给网页加个小功能，它吐出来的代码里夹着一句 // ... 之前样式和函数保持不变 ...。如果你直接全选覆盖保存，整个网页立刻…；预防与急救：在 IDE（CodeBuddy / TRAE / Google Antigravity）里点「Accept」前扫一眼改动对比——如果…">
           <outline text="现象：你让 AI 给网页加个小功能，它吐出来的代码里夹着一句 // ... 之前样式和函数保持不变 ...。如果你直接全选覆盖保存，整个网页立刻…"/>
-          <outline text="预防与急救：在 IDE（CodeBuddy / TRAE）里点「Accept」前扫一眼改动对比——如果大片绿色/红色删掉了几百行旧代码，立刻点「…"/>
+          <outline text="预防与急救：在 IDE（CodeBuddy / TRAE / Google Antigravity）里点「Accept」前扫一眼改动对比——如果…"/>
         </outline>
         <outline text="3. 揪出“假功能 / 空按钮”和“偷插海外 CDN”" _note="工具：Cloudflare Pages (https://pages.cloudflare.com)&#10;执行动作：拿到 AI 写好的第一版产品，不要只看界面漂不漂亮，立刻发一条防伪验收指令：">
           <outline text="✨ 提示词 -1.2｜防假功能 &amp; 防海外慢外链一键自检指令（发给写代码的 AI）" _note="工具：Cloudflare Pages (https://pages.cloudflare.com)&#10;提示词：&#10;✨ 提示词 -1.2｜防假功能 &amp; 防海外慢外链一键自检指令（发给写代码的 AI）&#10;&#10;请帮我严格检查刚刚生成的全部代码，逐项核实并如实回答（如果有问题请直接改好）：&#10;1. 【防假功能】：页面上所有按钮（新增、编辑、删除、筛选、备份导出/口令复制）是不是都已经连上了真实逻辑，有没有哪个按钮目前只是空的 `alert` 或假数据占位？&#10;2. 【防海外慢外链】：源码里有没有偷偷引入 `fonts.googleapis.com`、`cdn.tailwindcss.com`、`unpkg.com`、`cdnjs.cloudflare.com` 等可能导致国内手机打不开或加载超时的外部链接？如果有，全部改成内联样式和内联 `&lt;svg&gt;`。&#10;3. 【防时区与 iOS 缩放坑】：日期计算是否严格使用用户设备本地日期（避免 `new Date('YYYY-MM-DD')` 的 UTC 时差导致差 1 天）？所有 `&lt;input&gt;` 和 `&lt;textarea&gt;` 字号是否 ≥ `16px`（防止苹果手机一点输入框页面自动放大不缩回）？"/>
           <outline text="拿到 AI 写好的第一版产品，不要只看界面漂不漂亮，立刻发一条防伪验收指令："/>
         </outline>
-        <outline text="4. 没学过设计，怎么用大白话指挥 AI 把丑界面改高级？" _note="执行动作：不要只对 AI 说“帮我改高级一点/好看一点”（它只会给你加花哨的紫蓝渐变和发光阴影）。照着下面 大白话改造词典 直接提要求：">
+        <outline text="4. 没学过设计，怎么用大白话指挥 AI 把丑界面改高级？" _note="工具：Google Stitch (DESIGN.md / MCP) (https://stitch.withgoogle.com)&#10;执行动作：不要只对 AI 说“帮我改高级一点/好看一点”（它只会给你加花哨的紫蓝渐变和发光阴影）。照着下面 大白话改造词典 直接提要求（或者用免费的 Google Stitch 生成视觉基准和 DESIGN.md 规范）：">
           <outline text="你心里觉得别扭的感觉：❌ 无效抱怨（✅ AI 一听就懂的精准大白话指令）"/>
           <outline text="挤得喘不过气：“排版太丑了”（“把卡片内边距加大到 20px，卡片之间留出 14px 缝隙，删掉多）"/>
           <outline text="看不出先点哪里：“界面太乱了”（“全屏只保留 1 个高饱和实色主按钮（放最显眼位置），其他次要按钮全）"/>
@@ -77,10 +84,10 @@
         </outline>
       </outline>
       <outline text="阶段 -1.5：路线 B 本地环境（Node.js / Git / 终端）零基础开荒排雷">
-        <outline text="1. 安装 Node.js 与 Git（避坑版）" _note="工具：字节 TRAE Pro (https://www.trae.cn)&#10;执行动作：Node.js：去官网 https://nodejs.org 下载标注 LTS（长期支持版） 的安装包，一路点 Next 安装。；Git：Windows 去 https://git-scm.com/downloads 下载安装（一路保持默认点 Next）；Mac 打开终端输…；验证安装成功：必须关闭并重新打开 TRAE / CodeBuddy（否则新装的环境变量不生效！），在软件终端黑框输入 node -v 和 git…">
+        <outline text="1. 安装 Node.js 与 Git（避坑版）" _note="工具：Google Antigravity (https://antigravity.google)&#10;执行动作：Node.js：去官网 https://nodejs.org 下载标注 LTS（长期支持版） 的安装包，一路点 Next 安装。；Git：Windows 去 https://git-scm.com/downloads 下载安装（一路保持默认点 Next）；Mac 打开终端输…；验证安装成功：必须关闭并重新打开 TRAE / CodeBuddy / Google Antigravity（否则新装的环境变量不生效！），在软…">
           <outline text="Node.js：去官网 https://nodejs.org 下载标注 LTS（长期支持版） 的安装包，一路点 Next 安装。"/>
           <outline text="Git：Windows 去 https://git-scm.com/downloads 下载安装（一路保持默认点 Next）；Mac 打开终端输…"/>
-          <outline text="验证安装成功：必须关闭并重新打开 TRAE / CodeBuddy（否则新装的环境变量不生效！），在软件终端黑框输入 node -v 和 git…"/>
+          <outline text="验证安装成功：必须关闭并重新打开 TRAE / CodeBuddy / Google Antigravity（否则新装的环境变量不生效！），在软…"/>
         </outline>
         <outline text="2. Windows 必踩 2 大红字报错 10 秒解锁" _note="执行动作：报错 ①：无法加载文件 npm.ps1，因为在此系统上禁止运行脚本（Windows PowerShell 安全策略拦截）：；在开始菜单搜 PowerShell → 右键 「以管理员身份运行」 → 粘贴执行下面这行并输入 Y 回车：；报错 ②：npm install 卡住不动或报 ETIMEDOUT（国内连海外源超时）：">
           <outline text="✨ 2. Windows 必踩 2 大红字报错 10 秒解锁 · 可复制模板" _note="提示词：&#10;Set-ExecutionPolicy -Scope CurrentUser RemoteSigned"/>
@@ -95,18 +102,18 @@
           <outline text="电脑第一次用 git commit 时，一定会报错 Author identity unknown（Git 不认识你是谁）。在终端运行这两行（名…"/>
           <outline text="GitHub 注册与推送：若国内直连 github.com 偶尔刷不开，可多刷新几次或使用国内替代代码托管（如 Gitee / 腾讯 CNB，搭…"/>
         </outline>
-        <outline text="4. 纯小白必须搞懂的「本地开发服务器生命周期」" _note="工具：字节 TRAE Pro (https://www.trae.cn)&#10;执行动作：启动预览：在终端运行 npm run dev 后，会出现 http://localhost:3000（或 5173）——此时终端窗口不能关！关了…；改了 .env 密钥必须重启：修改项目根目录的 .env 文件后，刷新网页是不生效的！必须在终端按 Ctrl + C 停掉旧服务，再重新运行 n…；第二天开机 localhost:3000 打不开了？：你的代码没丢！只是电脑重启后本地服务停了。打开 TRAE / CodeBuddy 回到你的">
+        <outline text="4. 纯小白必须搞懂的「本地开发服务器生命周期」" _note="工具：Google Antigravity (https://antigravity.google)&#10;执行动作：启动预览：在终端运行 npm run dev 后，会出现 http://localhost:3000（或 5173）——此时终端窗口不能关！关了…；改了 .env 密钥必须重启：修改项目根目录的 .env 文件后，刷新网页是不生效的！必须在终端按 Ctrl + C 停掉旧服务，再重新运行 n…；第二天开机 localhost:3000 打不开了？：你的代码没丢！只是电脑重启后本地服务停了。打开 TRAE / CodeBuddy / Go">
           <outline text="启动预览：在终端运行 npm run dev 后，会出现 http://localhost:3000（或 5173）——此时终端窗口不能关！关了…"/>
           <outline text="改了 .env 密钥必须重启：修改项目根目录的 .env 文件后，刷新网页是不生效的！必须在终端按 Ctrl + C 停掉旧服务，再重新运行 n…"/>
-          <outline text="第二天开机 localhost:3000 打不开了？：你的代码没丢！只是电脑重启后本地服务停了。打开 TRAE / CodeBuddy 回到你的…"/>
+          <outline text="第二天开机 localhost:3000 打不开了？：你的代码没丢！只是电脑重启后本地服务停了。打开 TRAE / CodeBuddy / Go…"/>
           <outline text="端口被占用（Port 3000 is already in use）：说明上一个窗口还没关掉服务，关掉旧终端或直接换一个端口（Vite 会自动跳…"/>
         </outline>
       </outline>
       <outline text="阶段 -1.6：云端部署硬坑、微信真相、Prompt 调优与线上运维善后">
         <outline text="1. 隔离联调铁律：先测通 API / 云函数，再接前端" _note="工具：腾讯云开发 CloudBase (https://cloudbase.net)&#10;执行动作：不要等前后端全部写完点按钮报错时才排查（那时候你根本分不清是前端写错了、跨域 CORS 错了、还是 API Key 填错了）。">
-          <outline text="正确顺序：① 先在火山方舟/AI Studio 控制台自带的「在线体验」确认模型本身能通 → ② 部署完 CloudBase 云函数 / Clo…"/>
+          <outline text="正确顺序：① 先在火山方舟（豆包大模型 2.1 Pro / DeepSeek V4.1-Flash）或 Google AI Studio（Gem…"/>
         </outline>
-        <outline text="2. 云函数与静态托管的 3 个必配隐藏项" _note="工具：字节 TRAE Pro (https://www.trae.cn)&#10;执行动作：CloudBase 云函数超时时间必改（极其重要！）：CloudBase 新建云函数默认执行超时常常只有 3 秒，而大模型生成回答通常需要 5~…；多页面/路由刷新报 404（SPA 重写配置）：如果是 React/Vite 多路由项目，直接打开子路径或刷新网页可能报 404。部署到 Clo…；火山引擎应用托管 / veFaaS 填表排雷：首次部署只需盯紧 4 项：运行时选 Node.js 18/20、启动命令与 package.jso">
+        <outline text="2. 云函数与静态托管的 3 个必配隐藏项" _note="工具：字节 TRAE IDE / CLI (https://www.trae.cn)&#10;执行动作：CloudBase 云函数超时时间必改（极其重要！）：CloudBase 新建云函数默认执行超时常常只有 3 秒，而大模型生成回答通常需要 5~…；多页面/路由刷新报 404（SPA 重写配置）：如果是 React/Vite 多路由项目，直接打开子路径或刷新网页可能报 404。部署到 Clo…；火山引擎应用托管 / veFaaS 填表排雷：首次部署只需盯紧 4 项：运行时选 Node.js 18/20、启动命令与 package.jso">
           <outline text="CloudBase 云函数超时时间必改（极其重要！）：CloudBase 新建云函数默认执行超时常常只有 3 秒，而大模型生成回答通常需要 5~…"/>
           <outline text="多页面/路由刷新报 404（SPA 重写配置）：如果是 React/Vite 多路由项目，直接打开子路径或刷新网页可能报 404。部署到 Clo…"/>
           <outline text="火山引擎应用托管 / veFaaS 填表排雷：首次部署只需盯紧 4 项：运行时选 Node.js 18/20、启动命令与 package.jso…"/>
@@ -133,14 +140,14 @@
           <outline text="零成本“看真人操作”法：约 2 位朋友开微信语音共享屏幕（或当面坐旁边），什么都别教，只看他打开链接前 30 秒手指在哪停顿——看 2 个真人，…"/>
         </outline>
         <outline text="7. 项目结束或止损后的「资产复盘与防扣费善后清单」" _note="工具：腾讯云开发 CloudBase (https://cloudbase.net)&#10;执行动作：无论你的第一个产品大获成功，还是验证伪需求决定换题，收尾时务必花 5 分钟完成这 4 件事：">
-          <outline text="沉淀可复用资产：把你打磨好的 AGENTS.md、高颜值单文件排版模板、以及调优成功的 System Prompt 存进你的飞书/ima/本地模…"/>
+          <outline text="沉淀可复用资产：把你打磨好的 AGENTS.md、DESIGN.md、高颜值单文件排版模板、以及调优成功的 System Prompt 存进你的…"/>
           <outline text="清理不再维护的云端付费风险点："/>
-          <outline text="登录火山方舟 / OpenAI / Gemini 后台，删除或禁用不再使用的 API Key；"/>
+          <outline text="登录火山方舟 / OpenAI / Google AI Studio 后台，删除或禁用不再使用的 API Key；"/>
           <outline text="登录腾讯云开发 CloudBase / 火山引擎 / Firebase，销毁或释放不再使用的云函数、云数据库和按量实例，防止半年后免费额度到期产…"/>
           <outline text="确认所有云平台的消费预警或月度上限仍处于开启状态。"/>
         </outline>
-        <outline text="✅ 第 -1 阶段验收标准（准备起跑！）" _note="执行动作：已对照 30 秒选型表锁定唯一一份起步手册（不再在 14 套手册里犹豫）；；已开启 Windows 文件扩展名（或确认 Mac 纯文本编辑习惯），并建好纯英文无空格项目文件夹；；手里已有 1 个通过“过去事实追问”初步确认的极简点子；">
-          <outline text="已对照 30 秒选型表锁定唯一一份起步手册（不再在 14 套手册里犹豫）；"/>
+        <outline text="✅ 第 -1 阶段验收标准（准备起跑！）" _note="执行动作：已对照 30 秒选型表与 2026-12 四大生态速览锁定唯一一份起步手册（不再在十几套手册里犹豫）；；已开启 Windows 文件扩展名（或确认 Mac 纯文本编辑习惯），并建好纯英文无空格项目文件夹；；手里已有 1 个通过“过去事实追问”初步确认的极简点子；">
+          <outline text="已对照 30 秒选型表与 2026-12 四大生态速览锁定唯一一份起步手册（不再在十几套手册里犹豫）；"/>
           <outline text="已开启 Windows 文件扩展名（或确认 Mac 纯文本编辑习惯），并建好纯英文无空格项目文件夹；"/>
           <outline text="手里已有 1 个通过“过去事实追问”初步确认的极简点子；"/>
           <outline text="收藏好本手册与 [《全场景真实案例与翻车实录库》](AI产品开发全场景真实案例与翻车实录库.md)，随时翻查急救。"/>
